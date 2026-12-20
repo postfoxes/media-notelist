@@ -2,6 +2,14 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [0.2.0] - 2026-12-20
+
+### Ditambahkan
+- Lapisan data: IndexedDB `anime-diary` skema v1 (store `anime`, `entries` + index `byWatched`/`byAnime`, `meta`) dengan migrasi berurutan.
+- Modul `entries`: tambah, ubah, hapus dengan urungkan, ambil, diary berhalaman + filter, catatan per anime + rata-rata rating, cek duplikat tanggal.
+- Aturan bisnis R1–R8 dan validasi isian; `AppError` dengan kode error bersama.
+- Panel "Alat pengembang" sementara di Pengaturan untuk menguji penyimpanan.
+
 ## [0.1.0] - 2026-12-20
 
 ### Ditambahkan

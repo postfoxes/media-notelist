@@ -2,6 +2,7 @@
 // (see docs/implementation/README.md).
 import { h } from '../dom.js';
 import { href } from '../router.js';
+import { devtoolsSection } from './devtools.js';
 
 function empty(title, text, action) {
   return h('section', { class: 'empty' },
@@ -44,6 +45,8 @@ export const views = {
   }),
   settings: () => ({
     title: 'Pengaturan',
-    body: empty('Backup & kesehatan', 'Ekspor/impor dan info penyimpanan hadir di langkah 06.'),
+    body: h('div', null,
+      empty('Backup & kesehatan', 'Ekspor/impor dan info penyimpanan hadir di langkah 06.'),
+      devtoolsSection()),
   }),
 };

@@ -1,0 +1,105 @@
+// IndexedDB wrapper for database "anime-diary" (docs/design/04-database-design.md).
+import { AppError, ErrorCode } from './errors.js';
+
+export const DB_NAME = 'anime-diary';
+export const SCHEMA_VERSION = 1;
+
+/**
+ * Ordered migrations. Index i upgrades version i → i+1 and runs inside the versionchange
+ * transaction, so a failure aborts the whole upgrade (K3).
+ */
+export const MIGRATIONS = [
+  // v0 → v1
+  (db) => {
+    db.createObjectStore('anime', { keyPath: 'id' });
+    const entries = db.createObjectStore('entries', { keyPath: 'id' });
+    entries.createIndex('byWatched', ['watchedOn', 'createdAt']);
+    entries.createIndex('byAnime', 'animeId');
+    db.createObjectStore('meta', { keyPath: 'key' });
+  },
+];
+
+let dbPromise = null;
+
+/** Open (and upgrade) the database once per page. */
+export function openDB({ name = DB_NAME, version = SCHEMA_VERSION } = {}) {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    if (!globalThis.indexedDB) {
+      reject(new AppError(ErrorCode.STORAGE_FAILED, undefined, { cause: 'indexedDB tidak tersedia' }));
+      return;
+    }
+    let req;
+    try {
+      req = indexedDB.open(name, version);
+    } catch (e) {
+      reject(new AppError(ErrorCode.STORAGE_FAILED, undefined, { cause: String(e) }));
+      return;
+    }
+    req.onupgradeneeded = (ev) => {
+      const db = req.result;
+      for (let v = ev.oldVersion; v < version; v++) MIGRATIONS[v](db, req.transaction);
+    };
+    req.onsuccess = () => {
+      const db = req.result;
+      // Another tab opened a newer version: close so it can upgrade; reload picks up new code.
+      db.onversionchange = () => { db.close(); dbPromise = null; };
+      resolve(db);
+    };
+    req.onerror = () => reject(new AppError(ErrorCode.STORAGE_FAILED, undefined, { cause: String(req.error) }));
+    req.onblocked = () => reject(new AppError(ErrorCode.STORAGE_FAILED, 'Tutup tab Anime diary lain lalu muat ulang.', { cause: 'blocked' }));
+  });
+  dbPromise.catch(() => { dbPromise = null; });
+  return dbPromise;
+}
+
+/** Promise for a single IDBRequest. */
+export function req(r) {
+  return new Promise((resolve, reject) => {
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+
+/**
+ * Run fn inside one transaction; resolves with fn's result after the transaction commits.
+ * If fn throws or a request fails, the whole transaction is aborted (atomic writes, Q6).
+ * @template T
+ * @param {string[]} stores
+ * @param {'readonly'|'readwrite'} mode
+ * @param {(stores: Record<string, IDBObjectStore>, tx: IDBTransaction) => Promise<T>|T} fn
+ * @returns {Promise<T>}
+ */
+export async function tx(stores, mode, fn) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    let t;
+    try {
+      t = db.transaction(stores, mode);
+    } catch (e) {
+      reject(new AppError(ErrorCode.STORAGE_FAILED, undefined, { cause: String(e) }));
+      return;
+    }
+    const map = Object.fromEntries(stores.map(s => [s, t.objectStore(s)]));
+    let result;
+    let failed = null;
+    t.oncomplete = () => (failed ? reject(failed) : resolve(result));
+    t.onabort = () => reject(failed || new AppError(ErrorCode.STORAGE_FAILED, undefined, { cause: String(t.error) }));
+    t.onerror = (ev) => ev.preventDefault(); // handled by onabort
+    Promise.resolve()
+      .then(() => fn(map, t))
+      .then(r => { result = r; })
+      .catch(err => {
+        failed = err;
+        try { t.abort(); } catch { /* already finished */ }
+      });
+  });
+}
+
+/** Close and forget the connection (used by tests and before deleting the database). */
+export async function closeDB() {
+  if (!dbPromise) return;
+  const db = await dbPromise.catch(() => null);
+  db?.close();
+  dbPromise = null;
+}

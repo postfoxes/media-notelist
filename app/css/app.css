@@ -112,3 +112,16 @@ main {
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Buttons: variants */
+.btn-ghost { background: var(--surface-2); color: var(--ink); }
+.btn-small { min-height: 36px; padding: 0 14px; font-size: 14px; }
+
+/* Temporary developer panel (step 02, removed in step 06) */
+.dev { margin-top: 24px; padding: 20px; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--line); }
+.dev h2 { margin: 0 0 4px; font: 700 20px/1.2 var(--display); }
+.dev h3 { margin: 20px 0 8px; font-size: 15px; }
+.dev-note, .dev-count { margin: 0 0 12px; color: var(--mute); font-size: 14px; }
+.dev-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.dev-status { min-height: 1.5em; margin: 12px 0 0; font-size: 14px; }
+.dev-list { margin: 0; padding-left: 20px; font-size: 14px; display: grid; gap: 6px; }
