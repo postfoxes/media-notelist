@@ -2,6 +2,13 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [0.3.0] - 2026-12-21
+
+### Ditambahkan
+- Klien AniList GraphQL: pencarian & ambil per ID, pemetaan ke snapshot anime, timeout 10 detik, 1× coba ulang saat jaringan gagal, penanganan offline / 429 (hitung mundur) / error AniList.
+- Halaman Cari: debounce 400 ms, minimal 2 huruf, batalkan pencarian lama, cache sesi 5 menit, "Muat lagi", cover dengan fallback warna + inisial, lencana "Sudah dicatat", hasil tetap ada saat kembali.
+- Pratinjau anime terpilih di rute catatan baru (editor lengkap di 0.4.0).
+
 ## [0.2.0] - 2026-12-20
 
 ### Ditambahkan

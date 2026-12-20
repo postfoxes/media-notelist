@@ -178,6 +178,14 @@ export async function checkDuplicate(animeId, watchedOn, exceptId) {
   return false;
 }
 
+/** Number of entries per animeId (search results show "sudah dicatat"). */
+export async function countsByAnime() {
+  const c = await load();
+  const m = new Map();
+  for (const e of c.entries.values()) m.set(e.animeId, (m.get(e.animeId) || 0) + 1);
+  return m;
+}
+
 /** Counts for the settings/health view. */
 export async function counts() {
   const c = await load();
