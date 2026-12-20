@@ -132,3 +132,7 @@ Alasan memilih B: biaya join praktis nol di skala ini (Langkah 2), sementara A m
 ## Komponen berbayar
 
 Tidak ada (IndexedDB bawaan browser). [pricing-estimate.md](pricing-estimate.md) tidak berubah.
+
+## Catatan revisi saat implementasi
+
+- **2026-12-21, Langkah 02:** diary (Q1) dibaca dari salinan data di memori (bukan cursor `byWatched`), konsisten dengan B2/B3 di desain 06; index `byWatched` tetap dibuat. Detail: [log Langkah 02](../implementation/logs/step-02-data-layer-log.md).

@@ -189,3 +189,7 @@ Semua kontrak di atas sudah diperiksa ulang: penamaan field camelCase, satu daft
 ## Komponen berbayar
 
 Tidak ada. AniList gratis tanpa API key. [pricing-estimate.md](pricing-estimate.md) tidak berubah.
+
+## Catatan revisi saat implementasi
+
+- **2026-12-21, Langkah 02:** `entries.update(id, patch, animeSnapshot?)` menerima snapshot anime opsional untuk memperbarui data anime (R8); `entries.remove` memberi `{ undo, expiresAt }` dengan jendela 6 detik (UI 5 detik); ditambah `entries.counts()`, `onChange()`, `invalidate()`. Detail: [log Langkah 02](../implementation/logs/step-02-data-layer-log.md).
