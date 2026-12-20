@@ -1,0 +1,62 @@
+// Minimal DOM builder. Never parses HTML: all text becomes text nodes (docs/design/08 S1).
+
+const FORBIDDEN = new Set(['innerHTML', 'outerHTML', 'srcdoc']);
+
+/**
+ * Create an element.
+ * @param {string} tag
+ * @param {Record<string, any>|null} [attrs] class, style (object), dataset (object),
+ *   on<Event> (function), boolean attributes (true/false), other attributes (string/number).
+ * @param {...any} children strings, numbers, Nodes, arrays, null/false (skipped)
+ * @returns {HTMLElement}
+ */
+export function h(tag, attrs, ...children) {
+  const el = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs || {})) {
+    if (FORBIDDEN.has(key)) throw new Error(`h(): attribute "${key}" is not allowed`);
+    if (value == null || value === false) continue;
+    if (key === 'class') el.className = Array.isArray(value) ? value.filter(Boolean).join(' ') : value;
+    else if (key === 'style') Object.assign(el.style, value);
+    else if (key === 'dataset') Object.assign(el.dataset, value);
+    else if (key.startsWith('on') && typeof value === 'function') el.addEventListener(key.slice(2).toLowerCase(), value);
+    else if (value === true) el.setAttribute(key, '');
+    else el.setAttribute(key, String(value));
+  }
+  append(el, children);
+  return el;
+}
+
+/** Append children (same rules as h) to a parent. */
+export function append(parent, children) {
+  for (const child of children.flat(Infinity)) {
+    if (child == null || child === false) continue;
+    parent.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  }
+  return parent;
+}
+
+/** Replace all children of a parent. */
+export function mount(parent, ...children) {
+  parent.replaceChildren();
+  return append(parent, children);
+}
+
+/** Inline SVG icon from the sprite-free icon set below (paths are static, trusted strings). */
+const ICONS = {
+  diary: 'M5 3h11l3 3v15H5zM8 8h8M8 12h8M8 16h5',
+  search: 'M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5 20 20',
+  settings: 'M12 8.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1',
+  back: 'M15 5 8 12l7 7',
+};
+
+export function icon(name) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', 'icon');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', ICONS[name] || '');
+  svg.append(path);
+  return svg;
+}
