@@ -10,8 +10,8 @@ Lingkungan uji user: **Windows, PowerShell** (skrip uji ditulis untuk PowerShell
 
 | Langkah | Judul | Cakupan fitur | Status | Dikonfirmasi user | Log |
 |---|---|---|---|---|---|
-| 01 | [Fondasi proyek](step-01-foundation.md) | Git, struktur `app/`, shell HTML, router hash, gaya dasar, helper DOM, CSP, manifest, tes runner | Menunggu konfirmasi | — | — |
-| 02 | [Lapisan data](step-02-data-layer.md) | IndexedDB v1 + migrasi, modul `entries`, `AppError`, validasi | Belum | — | — |
+| 01 | [Fondasi proyek](step-01-foundation.md) | Git, struktur `app/`, shell HTML, router hash, gaya dasar, helper DOM, CSP, manifest, tes runner | Selesai | 2026-12-20 | [log](logs/step-01-foundation-log.md) |
+| 02 | [Lapisan data](step-02-data-layer.md) | IndexedDB v1 + migrasi, modul `entries`, `AppError`, validasi | Sedang dikerjakan | — | — |
 | 03 | [Pencarian AniList](step-03-anilist-search.md) | Modul `anilist`, view Cari | Belum | — | — |
 | 04 | [Catatan & diary](step-04-entries-diary.md) | Editor (bintang setengah, spoiler), Detail, Diary, filter, urungkan hapus | Belum | — | — |
 | 05 | [Kartu Instagram Story](step-05-story-card.md) | `storycard` (3 tema), `share`, view Kartu Story | Belum | — | — |
