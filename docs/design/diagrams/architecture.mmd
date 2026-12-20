@@ -1,0 +1,76 @@
+---
+config:
+  layout: elk
+  elk:
+    mergeEdges: false
+    nodePlacementStrategy: BRANDES_KOEPF
+---
+flowchart TB
+  user(["User<br/>(pemilik, 1 orang)"])
+
+  subgraph device["Perangkat user — browser / PWA terinstal (tepercaya)"]
+    direction TB
+    subgraph ui["UI — view + hash router"]
+      direction LR
+      cari["Cari anime<br/>(debounce 400 ms)"]
+      editor["Detail / Editor<br/>(rating, review, spoiler)"]
+      diary["Diary<br/>(per bulan, filter)"]
+      story["Kartu Story<br/>(pratinjau, tema)"]
+      setting["Pengaturan<br/>(backup, kesehatan, log)"]
+    end
+    subgraph svc["Modul layanan (JS)"]
+      direction LR
+      anilistm["anilist<br/>(klien GraphQL, 429/offline)"]
+      entries["entries<br/>(aturan bisnis, satu-satunya penulis)"]
+      storycard["storycard<br/>(Canvas 2D 1080×1920)"]
+      share["share<br/>(Web Share / unduh PNG)"]
+      backup["backup<br/>(ekspor/impor JSON berversi)"]
+    end
+    subgraph data["Penyimpanan lokal"]
+      direction LR
+      idb[("IndexedDB anime-diary<br/>(anime, entries, meta)")]
+      ls[("localStorage<br/>(preferensi, log error)")]
+      swc[("Cache service worker<br/>(app shell, cover)")]
+    end
+    sw["Service worker<br/>(offline, cache cover)"]
+  end
+
+  subgraph ext["Luar perangkat — data tidak tepercaya"]
+    direction LR
+    gql["AniList GraphQL API<br/>(cari & metadata, 30 req/menit)"]
+    cdn["AniList CDN<br/>(gambar cover, CORS)"]
+    pages["GitHub Pages<br/>(hosting statis HTTPS)"]
+    impfile[/"File backup JSON<br/>(Drive / Files)"/]
+  end
+
+  subgraph os["Sistem operasi HP"]
+    direction LR
+    sheet["Share sheet OS"]
+    ig["Instagram<br/>(editor Story)"]
+  end
+
+  gha["GitHub Actions<br/>(tes, cek keamanan, deploy app/)"]
+
+  user -->|mengetik, mengetuk| diary
+  cari -->|kata kunci| anilistm
+  editor -->|simpan / ubah / hapus| entries
+  diary -->|listDiary, filter| entries
+  story -->|render entry| storycard
+  story -->|PNG| share
+  setting -->|ekspor / impor| backup
+  setting -->|preferensi, log| ls
+
+  entries -->|transaksi readwrite| idb
+  backup -->|baca / tulis semua store| idb
+  sw -->|cache-first| swc
+
+  anilistm <-->|POST query / hasil anime| gql
+  storycard -->|muat cover besar| cdn
+  sw -->|thumbnail cover| cdn
+  pages -->|file app saat install/update| sw
+  impfile -->|impor, divalidasi| backup
+  gha -->|deploy app/| pages
+
+  share -->|file PNG| sheet
+  backup -->|file JSON| sheet
+  sheet -->|pilih Story| ig

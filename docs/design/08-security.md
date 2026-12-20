@@ -1,0 +1,72 @@
+Status: DISETUJUI user (2026-12-20)
+
+# Langkah 8 — Security
+
+> Dokumen ini disusun dengan bantuan AI. AI bisa melewatkan konteks spesifik proyek; bagian yang ditandai **[review manual]** perlu dicek sendiri sebelum dan sesudah implementasi.
+
+## Threat model (perlu konfirmasi user)
+
+### Aset & sensitivitas
+
+| Aset | Sensitivitas | Alasan |
+|---|---|---|
+| Catatan: rating, tanggal tonton, status | Rendah | Selera tontonan; tidak memuat identitas |
+| Review/komentar | Rendah–sedang | Opini pribadi; bisa memuat hal personal bila user menulisnya |
+| File backup JSON | Sama dengan isi catatan | Salinan lengkap seluruh data |
+| Kartu Story PNG | Publik setelah dibagikan | Sengaja dipublikasikan oleh user |
+| Akun GitHub (pemilik repo & hosting) | **Tinggi** | Siapa pun yang menguasainya bisa mengganti kode app yang dijalankan di HP user |
+
+Tidak ada kata sandi, token, data pembayaran, atau data identitas di dalam app.
+
+### Siapa yang boleh mengakses
+
+| Pihak | Akses | Keputusan |
+|---|---|---|
+| Pemilik (user) | Penuh, dari perangkatnya sendiri | Tanpa login (keputusan Langkah 1) |
+| Orang yang memegang HP tak terkunci | Penuh | **Diterima sebagai risiko**: perlindungan bergantung pada kunci layar HP. Kunci PIN di dalam app tidak memberi keamanan nyata karena data IndexedDB tetap terbaca lewat DevTools |
+| Pengunjung lain URL GitHub Pages | Hanya kode app; data mereka sendiri (kosong) | Data tidak pernah ada di server |
+| AniList | Hanya kata kunci pencarian & ID anime | |
+| Penonton Story Instagram | Isi kartu yang dibagikan | |
+
+### Penyerang yang dipertimbangkan
+
+1. **Data berbahaya dari luar**: judul/genre dari AniList atau file impor yang berisi HTML/skrip (XSS).
+2. **File impor jahat**: JSON yang dirancang untuk merusak data atau membuat app hang.
+3. **Rantai pasok**: kode pihak ketiga yang dimuat app berubah jadi jahat.
+4. **Pengambilalihan akun GitHub** → app di-deploy ulang dengan kode jahat.
+5. **Kebocoran tak sengaja**: backup/data uji ter-commit ke repo publik, spoiler/privasi lewat kartu Story, isi review masuk log.
+
+Di luar cakupan: penyerang dengan akses fisik ke HP tak terkunci atau malware di perangkat.
+
+## Celah umum & mitigasi
+
+| # | Ancaman | Mitigasi |
+|---|---|---|
+| S1 | **XSS** dari data AniList, review, atau file impor | Semua data dirender dengan `textContent` / `createElement`, **tidak pernah** `innerHTML` dengan data. Satu helper `h(tag, attrs, children)` untuk membangun DOM. Atribut `href`/`src` hanya diisi URL yang lolos cek: `https://s4.anilist.co/` untuk cover, `https://anilist.co/anime/<id>` untuk tautan. **[review manual]**: grep `innerHTML`, `insertAdjacentHTML`, `outerHTML`, `document.write` sebelum rilis |
+| S2 | **Content Security Policy** sebagai lapisan kedua | `<meta http-equiv="Content-Security-Policy">` (GitHub Pages tidak bisa memasang header): `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://s4.anilist.co blob: data:; connect-src 'self' https://graphql.anilist.co https://s4.anilist.co; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'`. Tanpa skrip/gaya inline |
+| S3 | **File impor jahat** | Batas ukuran 50 MB sebelum dibaca; `JSON.parse` lalu **salin field yang dikenal saja** ke objek baru (bukan spread/assign objek mentah → mencegah `__proto__`/prototype pollution); validasi tipe & panjang tiap field (Langkah 5); string dipotong ke batas (judul 500, review 10.000); pratinjau sebelum menulis |
+| S4 | **Rantai pasok** | Tanpa dependensi runtime dari npm/CDN: semua kode & font ada di repo. Alat pengembangan (tes) memakai Node bawaan. Bila nanti ada library, di-vendor dengan versi tetap dan dicek manual |
+| S5 | **Akun GitHub diambil alih** | **[review manual — tindakan user]**: aktifkan 2FA di akun GitHub, jangan pakai token akses yang tidak perlu, aktifkan branch protection untuk branch yang di-deploy |
+| S6 | **Backup/data pribadi ter-commit** | `.gitignore` memuat `*.backup.json`, `anime-diary-*.json`, folder `local-data/`; data uji hanya sintetis; cek `git status` sebelum commit (aturan Fase 2) |
+| S7 | **Spoiler / privasi lewat kartu Story** | Review bertanda spoiler tidak ditampilkan di kartu; kutipan dibatasi 280 karakter; pratinjau penuh sebelum Bagikan; PNG dari canvas tidak membawa metadata lokasi/EXIF |
+| S8 | **Isi review bocor ke log** | Log error lokal hanya berisi kode, pesan teknis, rute, versi; tidak ada isi review atau judul |
+| S9 | **Kebocoran via referrer** | `<meta name="referrer" content="no-referrer">` agar AniList tidak menerima URL halaman (yang bisa memuat ID catatan) |
+| S10 | **Tautan eksternal** | Tautan ke AniList memakai `rel="noopener noreferrer"` |
+| S11 | **Service worker menyajikan konten salah** | SW hanya menangani same-origin + daftar origin AniList yang diizinkan; respons cover di-cache hanya bila `ok` dan `Content-Type` `image/*` |
+| S12 | **Clickjacking** | Risiko rendah (tidak ada aksi berbahaya satu-klik tanpa konfirmasi); `frame-ancestors` tidak bisa lewat meta. Aksi destruktif (impor `replace`, hapus) butuh konfirmasi |
+| S13 | **Konten dewasa di hasil cari** | `isAdult: false` di query AniList (Langkah 5) |
+
+## Autentikasi & otorisasi
+
+Tidak ada (keputusan Langkah 1). Tidak ada endpoint, sesi, atau token yang bisa dicuri. Bila nanti ada sinkronisasi/akun, bagian ini harus dirancang ulang — **[review manual]** wajib di titik itu.
+
+## Pemeriksaan keamanan di Fase 2
+
+- Tes unit untuk validator impor: file dengan `__proto__`, tipe salah, string sangat panjang, `<script>` di judul.
+- Grep sebelum setiap rilis: `innerHTML|insertAdjacentHTML|outerHTML|document\.write|eval\(|new Function`.
+- Cek console browser bebas pelanggaran CSP.
+- **[review manual]** satu kali oleh user: baca daftar S1–S13 dan cocokkan dengan perilaku app nyata sebelum dipakai rutin.
+
+## Komponen berbayar
+
+Tidak ada. 2FA GitHub gratis; tidak perlu WAF, secret manager, atau layanan scanning. [pricing-estimate.md](pricing-estimate.md) tidak berubah.

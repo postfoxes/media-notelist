@@ -1,0 +1,191 @@
+Status: DISETUJUI user (2026-12-20)
+
+# Langkah 5 — API design
+
+Aplikasi ini **tidak punya server**, jadi tidak ada endpoint HTTP milik sendiri. "API" di proyek ini adalah empat kontrak:
+
+| # | Kontrak | Konsumen | Gaya |
+|---|---|---|---|
+| A | Rute halaman (hash URL) | User, tautan bookmark, share sheet | URL hash |
+| B | Antarmuka modul internal (`entries`, `anilist`, `storycard`, `share`, `backup`) | View UI | Fungsi JS async (RPC lokal) |
+| C | Format file backup JSON | User sendiri (pindah HP, arsip) | File data berversi |
+| D | AniList GraphQL (eksternal, dikonsumsi) | Modul `anilist` | GraphQL |
+
+## Style guide (diterapkan & penyesuaiannya)
+
+| Aturan default | Penerapan di proyek ini | Alasan menyimpang |
+|---|---|---|
+| Field JSON camelCase | Dipakai di semua objek modul dan file backup (`animeId`, `watchedOn`, `createdAt`) | — |
+| Error terstruktur `{ error: { code, message, details } }` | Modul melempar `AppError` dengan `code`, `message`, `details`; bentuk JSON-nya `{ "error": { ... } }` dipakai saat error ditampilkan/dicatat | Tidak ada response HTTP; bentuk dipertahankan |
+| Versioning lewat path `/v1/...` | **Diganti** `format` + `schemaVersion` di file backup; rute hash tidak diberi versi | Tidak ada path HTTP. Yang perlu kompatibel lintas versi hanyalah file backup |
+| Pagination `page`/`limit` + total | Dipakai di `entries.listDiary({ page, limit })` → `{ items, page, limit, total, totalPages }` | — |
+
+Kode error (dipakai bersama semua modul, huruf besar dengan garis bawah):
+
+| `code` | Dari | Arti untuk user |
+|---|---|---|
+| `VALIDATION_FAILED` | entries, backup | Isian tidak valid; `details.fields` berisi daftar field |
+| `ENTRY_NOT_FOUND` | entries | Catatan sudah dihapus / tidak ada |
+| `ANIME_NOT_FOUND` | anilist, entries | ID AniList tidak ditemukan |
+| `NETWORK_OFFLINE` | anilist, storycard | Tidak ada internet |
+| `RATE_LIMITED` | anilist | Terlalu banyak pencarian; `details.retryAfterSec` |
+| `UPSTREAM_ERROR` | anilist | AniList error 5xx / respons tak terduga |
+| `STORAGE_FAILED` | store | IndexedDB gagal (kuota penuh, mode privat) |
+| `IMPORT_UNSUPPORTED_VERSION` | backup | File dari versi app yang lebih baru |
+| `IMPORT_INVALID_FILE` | backup | Bukan file backup Anime diary / rusak |
+| `SHARE_UNSUPPORTED` | share | Browser tak bisa share file → fallback unduh |
+| `SHARE_CANCELLED` | share | User menutup share sheet (bukan error untuk ditampilkan) |
+
+## A. Rute halaman
+
+| Rute | View | Keterangan |
+|---|---|---|
+| `#/diary` (default) | Diary | Query opsional: tidak ada (filter disimpan di state, bukan URL) |
+| `#/cari` | Cari anime | |
+| `#/catatan/baru/<animeId>` | Editor (tambah) | Snapshot anime diambil dari hasil cari / AniList |
+| `#/catatan/<entryId>` | Detail | |
+| `#/catatan/<entryId>/ubah` | Editor (ubah) | |
+| `#/anime/<animeId>` | Semua catatan satu anime + rata-rata rating | |
+| `#/story/<entryId>` | Kartu Story | |
+| `#/pengaturan` | Pengaturan & backup | |
+
+Rute tak dikenal → `#/diary`. `<entryId>` yang tidak ada → halaman "Catatan tidak ditemukan" dengan tautan kembali.
+
+## B. Antarmuka modul internal
+
+Tipe ringkas (notasi TypeScript, hanya untuk dokumentasi; kode tetap JavaScript):
+
+```ts
+type AnimeSnapshot = {
+  id: number; title: { romaji: string; english: string|null; native: string|null };
+  year: number|null; season: string|null; format: string|null; episodes: number|null;
+  genres: string[]; cover: { medium: string; large: string; color: string|null }; fetchedAt: number;
+};
+type Entry = {
+  id: string; animeId: number; rating: number|null /* 1–10 */; status: 'completed'|'watching'|'dropped';
+  watchedOn: string /* YYYY-MM-DD */; liked: boolean; rewatch: boolean; review: string; spoiler: boolean;
+  createdAt: number; updatedAt: number;
+};
+type EntryInput = Omit<Entry, 'id'|'createdAt'|'updatedAt'|'rewatch'> & { rewatch?: boolean };
+type EntryView = Entry & { anime: AnimeSnapshot };
+type Page<T> = { items: T[]; page: number; limit: number; total: number; totalPages: number };
+```
+
+### `entries`
+
+| Fungsi | Masukan | Keluaran | Error |
+|---|---|---|---|
+| `create(input, anime)` | `EntryInput`, `AnimeSnapshot` | `EntryView` | `VALIDATION_FAILED`, `STORAGE_FAILED` |
+| `update(id, patch)` | `id`, sebagian `EntryInput` | `EntryView` | `ENTRY_NOT_FOUND`, `VALIDATION_FAILED` |
+| `remove(id)` | `id` | `{ undo: () => Promise<EntryView> }` (berlaku ±5 detik, R6) | `ENTRY_NOT_FOUND` |
+| `get(id)` | `id` | `EntryView` | `ENTRY_NOT_FOUND` |
+| `listDiary({ page=1, limit=100, filter })` | `filter: { q?, status?, ratingMin?, ratingMax?, year?, liked? }` | `Page<EntryView>` urut `watchedOn` lalu `createdAt` menurun | — |
+| `listByAnime(animeId)` | `animeId` | `{ anime, entries: Entry[], avgRating: number\|null }` | `ANIME_NOT_FOUND` |
+| `checkDuplicate(animeId, watchedOn)` | | `boolean` (R3, peringatan saja) | — |
+| `stats()` | | `{ perYear, ratingHistogram, topGenres, total }` | — |
+
+Aturan validasi (`VALIDATION_FAILED`, `details.fields`): `rating` null atau bilangan bulat 1–10; `status` salah satu dari tiga nilai; `watchedOn` tanggal valid `YYYY-MM-DD` dan tidak di masa depan; `review` ≤ 10.000 karakter; `spoiler` dipaksa `false` bila `review` kosong.
+
+### `anilist`
+
+| Fungsi | Masukan | Keluaran | Error |
+|---|---|---|---|
+| `search(query, { page=1, limit=20 })` | teks ≥ 2 huruf | `Page<AnimeSnapshot> & { hasNextPage }` (`total`/`totalPages` dari `pageInfo`, hanya perkiraan) | `NETWORK_OFFLINE`, `RATE_LIMITED`, `UPSTREAM_ERROR` |
+| `getById(id)` | ID AniList | `AnimeSnapshot` | `ANIME_NOT_FOUND`, + di atas |
+
+Debounce (400 ms) dan pembatalan pencarian lama (`AbortController`) dilakukan di view Cari, bukan di modul.
+
+### `storycard`
+
+| Fungsi | Masukan | Keluaran |
+|---|---|---|
+| `render(entryView, { theme })` | `theme`: `cover` (warna dari cover) \| `dark` \| `light` | `HTMLCanvasElement` 1080×1920 |
+| `toFile(canvas)` | | `File` PNG bernama `anime-diary-<judul-singkat>.png` |
+
+Isi kartu: cover besar, judul (romaji, + inggris bila beda), tahun & format, bintang, ikon hati bila disukai, label "tonton ulang", tanggal tonton, kutipan review ≤ 280 karakter (disembunyikan bila `spoiler`, diganti "Review mengandung spoiler"), tanda kecil "Anime diary". Semua teks berada di area aman (250 px dari atas dan bawah, N9). Cover gagal dimuat → kartu tetap dibuat dengan latar warna cover.
+
+### `share`
+
+| Fungsi | Masukan | Keluaran | Error |
+|---|---|---|---|
+| `shareFile(file, { title })` | `File` | `'shared'` | `SHARE_UNSUPPORTED`, `SHARE_CANCELLED` |
+| `download(file)` | `File` | `'downloaded'` | — |
+
+View memanggil `shareFile`; bila `SHARE_UNSUPPORTED` → `download`. Harus dipanggil langsung dari gestur klik.
+
+### `backup`
+
+| Fungsi | Masukan | Keluaran | Error |
+|---|---|---|---|
+| `exportAll()` | | `File` JSON `anime-diary-YYYY-MM-DD.json`; mencatat `meta.lastBackupAt` | `STORAGE_FAILED` |
+| `inspect(file)` | `File` | `{ schemaVersion, exportedAt, counts: { anime, entries, rankings }, newEntries }` (pratinjau sebelum impor) | `IMPORT_INVALID_FILE`, `IMPORT_UNSUPPORTED_VERSION` |
+| `importAll(file, { mode })` | `mode`: `merge` \| `replace` | `{ added, skipped, replaced }` | sama + `VALIDATION_FAILED` |
+
+## C. Format file backup
+
+```json
+{
+  "format": "anime-diary-backup",
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "exportedAt": "2026-12-20T21:30:00+07:00",
+  "data": {
+    "anime":    [ { "id": 154587, "title": { "romaji": "Sousou no Frieren", "english": "Frieren: Beyond Journey’s End", "native": "葬送のフリーレン" }, "year": 2023, "season": "FALL", "format": "TV", "episodes": 28, "genres": ["Adventure", "Drama", "Fantasy"], "cover": { "medium": "https://s4.anilist.co/...", "large": "https://s4.anilist.co/...", "color": "#bbf1a1" }, "fetchedAt": 1797777000000 } ],
+    "entries":  [ { "id": "3f2c…", "animeId": 154587, "rating": 9, "status": "completed", "watchedOn": "2026-12-18", "liked": true, "rewatch": false, "review": "…", "spoiler": false, "createdAt": 1797777000000, "updatedAt": 1797777000000 } ],
+    "rankings": []
+  }
+}
+```
+
+Aturan:
+- `format` wajib persis `anime-diary-backup`, kalau tidak → `IMPORT_INVALID_FILE`.
+- `schemaVersion` lebih besar dari versi app → `IMPORT_UNSUPPORTED_VERSION`; lebih kecil → dimigrasi dengan fungsi migrasi Langkah 4.
+- Setiap catatan divalidasi dengan aturan `entries`; catatan tidak valid dilewati dan dilaporkan, bukan menggagalkan seluruh impor. Catatan yang `animeId`-nya tidak ada di `data.anime` juga dilewati.
+- `merge`: catatan dengan `id` yang sudah ada dilewati; anime ditimpa bila `fetchedAt` di file lebih baru. `replace`: kosongkan semua store lalu tulis isi file, dalam satu transaksi.
+- `exportedAt` ISO 8601 dengan offset lokal; timestamp lain epoch ms.
+
+## D. AniList GraphQL (eksternal)
+
+Endpoint: `POST https://graphql.anilist.co`, `Content-Type: application/json`, tanpa autentikasi.
+
+```graphql
+query Search($q: String, $page: Int, $perPage: Int) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo { total currentPage lastPage hasNextPage }
+    media(search: $q, type: ANIME, sort: SEARCH_MATCH, isAdult: false) {
+      id title { romaji english native } seasonYear season format episodes genres
+      coverImage { medium large extraLarge color }
+    }
+  }
+}
+
+query ById($id: Int) {
+  Media(id: $id, type: ANIME) {
+    id title { romaji english native } seasonYear season format episodes genres
+    coverImage { medium large extraLarge color }
+  }
+}
+```
+
+Pemetaan ke `AnimeSnapshot`: `seasonYear → year`; `coverImage.medium → cover.medium`; `coverImage.extraLarge ?? large → cover.large`; `coverImage.color → cover.color`; `fetchedAt = Date.now()`.
+
+Penanganan respons:
+
+| Kondisi | Hasil |
+|---|---|
+| `fetch` gagal / `navigator.onLine === false` | `NETWORK_OFFLINE` |
+| HTTP 429 | `RATE_LIMITED`, `details.retryAfterSec` dari header `Retry-After` (default 60) |
+| HTTP 404 atau `Media: null` | `ANIME_NOT_FOUND` |
+| HTTP 5xx, `errors` di body, atau JSON tak terduga | `UPSTREAM_ERROR` (pesan asli di `details`) |
+
+Catatan (diuji 2026-12-20): `pageInfo.total` dari AniList bukan angka pasti (pencarian "frieren" mengembalikan 5000), jadi UI memakai `hasNextPage` untuk tombol "Muat lagi" dan tidak menampilkan total hasil.
+
+`isAdult: false` menyaring konten dewasa dari hasil pencarian (bisa dijadikan pengaturan nanti).
+
+## Tinjauan konsistensi
+
+Semua kontrak di atas sudah diperiksa ulang: penamaan field camelCase, satu daftar kode error bersama, pagination `page`/`limit` + `total`/`totalPages` di `listDiary` dan `anilist.search`. Penyimpangan satu-satunya dari style guide adalah versioning (file backup, bukan path URL), dengan alasan di atas.
+
+## Komponen berbayar
+
+Tidak ada. AniList gratis tanpa API key. [pricing-estimate.md](pricing-estimate.md) tidak berubah.

@@ -1,0 +1,79 @@
+Status: DISETUJUI user (2026-12-20)
+
+# Langkah 1 — Brainstorm: Requirements
+
+Aplikasi pribadi untuk mencatat penilaian (rating) dan komentar terhadap anime yang sudah/sedang ditonton, terinspirasi Letterboxd (diary + review) dan Podiums (peringkat favorit), dengan kemampuan membagikan kartu penilaian ke Instagram Story.
+
+## Konteks & keputusan awal dari user
+
+| Topik | Keputusan | Dampak |
+|---|---|---|
+| Platform | Web app / PWA, mobile-first | Satu kode untuk HP & laptop, bisa di-install ke home screen |
+| Penyimpanan | Lokal di perangkat | Tanpa server/akun; perlu ekspor/impor backup |
+| Deploy | Hosting statis gratis (GitHub Pages/Netlify/Vercel) | HTTPS gratis, syarat Web Share API di HP |
+| Skala & SLA | 1 pengguna, santai, tanpa target uptime | Tidak perlu backend, cache, atau monitoring |
+| Pengguna | Hanya pemilik (pribadi) | Tidak ada autentikasi, tidak ada fitur sosial |
+
+## Sumber data anime
+
+- **AniList GraphQL API** (`https://graphql.anilist.co`): gratis, tanpa API key, mendukung CORS. Dipakai untuk pencarian judul, cover, tahun, jumlah episode, genre, dan warna dominan cover.
+- Gambar cover AniList (`s4.anilist.co`) mengirim header CORS — sudah diuji — sehingga bisa digambar ke `<canvas>` untuk kartu Instagram Story tanpa proxy.
+- Data anime yang dipakai disalin (snapshot) ke catatan lokal, supaya daftar tetap tampil saat offline.
+
+## Functional requirements
+
+Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could.
+
+| ID | Kebutuhan | Prioritas |
+|---|---|---|
+| F1 | Cari anime berdasarkan judul (romaji/inggris/native) dari AniList, tampilkan cover, tahun, format, episode | M |
+| F2 | Tambah catatan penilaian: rating 0,5–5 bintang (kelipatan setengah), tanggal tonton, status (Selesai / Sedang ditonton / Drop) | M |
+| F3 | Tulis komentar/review teks bebas pada setiap catatan, dengan penanda "mengandung spoiler" | M |
+| F4 | Tandai "suka" (hati) dan "tonton ulang" (rewatch) pada catatan | S |
+| F5 | Diary: daftar catatan urut tanggal tonton terbaru, dikelompokkan per bulan | M |
+| F6 | Lihat detail, ubah, dan hapus catatan | M |
+| F7 | Satu anime bisa punya lebih dari satu catatan (tonton ulang = catatan baru, seperti Letterboxd) | S |
+| F8 | Buat kartu Instagram Story 1080×1920 dari satu catatan: cover, judul, tahun, bintang, kutipan review, tanggal | M |
+| F9 | Bagikan kartu lewat menu share HP (Web Share API, pilih Instagram → Story); fallback unduh PNG | M |
+| F10 | Ekspor seluruh data ke file JSON dan impor kembali (backup/pindah perangkat) | M |
+| F11 | Filter & cari di koleksi sendiri: berdasarkan judul, rating, status, tahun tonton | S |
+| F12 | Peringkat favorit ala Podiums: susun Top 10 / podium juara 1-2-3 dengan drag, bisa dibagikan sebagai kartu Story | C |
+| F13 | Statistik sederhana: jumlah ditonton per tahun, distribusi rating, genre terbanyak | C |
+| F14 | Pilihan tema kartu Story (warna diambil dari warna cover, atau gelap/terang) | C |
+
+## Non-functional requirements
+
+| ID | Kebutuhan | Ukuran keberhasilan |
+|---|---|---|
+| N1 | Mobile-first & responsif | Nyaman dipakai di layar 360 px sampai desktop |
+| N2 | Offline | Diary, detail, dan edit tetap jalan tanpa internet; hanya pencarian AniList dan cover baru yang butuh internet |
+| N3 | Installable (PWA) | Ada manifest + service worker; bisa "Add to Home Screen" |
+| N4 | Performa | Buka aplikasi < 2 detik di HP menengah; daftar 2.000 catatan tetap lancar di-scroll |
+| N5 | Privasi | Data penilaian tidak pernah dikirim ke server mana pun; satu-satunya permintaan keluar adalah pencarian ke AniList dan unduh cover |
+| N6 | Biaya | Rp0: tanpa backend, tanpa layanan berbayar |
+| N7 | Ketahanan data | Ekspor JSON kapan saja; pengingat backup bila belum ekspor > 30 hari |
+| N8 | Bahasa UI | Bahasa Indonesia |
+| N9 | Kualitas kartu Story | PNG 1080×1920, teks terbaca, aman dari area UI Instagram (±250 px atas & bawah) |
+| N10 | Kemudahan rawat | Kode sederhana tanpa build step berat; mudah di-deploy ulang ke hosting statis |
+
+## Di luar cakupan (tahap ini)
+
+- Akun, login, sinkronisasi antar perangkat.
+- Fitur sosial (follow, like review orang lain, feed).
+- Aplikasi native Android/iOS.
+- Pelacakan per episode secara detail (cukup status + tanggal).
+
+## Batasan & risiko yang sudah diketahui
+
+- **Share langsung ke Instagram Story** dari web hanya lewat menu share sistem (Web Share API Level 2 dengan file). Didukung Chrome Android dan Safari iOS ≥ 15; di desktop jatuh ke unduh PNG. Butuh HTTPS.
+- **Data lokal bisa hilang** bila cache browser dibersihkan atau Safari iOS menghapus data situs yang lama tidak dibuka (kebijakan 7 hari untuk situs yang tidak di-install). Mitigasi: install sebagai PWA, minta `navigator.storage.persist()`, dan backup JSON.
+- **AniList rate limit** ±90 request/menit; pencarian diberi jeda ketik (debounce) supaya jauh di bawah batas.
+
+## Keputusan atas pertanyaan terbuka
+
+User menyetujui dokumen tanpa jawaban khusus, sehingga dipakai usulan default berikut. Bisa diubah kapan saja sebelum implementasi fitur terkait.
+
+1. Skala rating: **0,5–5 bintang** (kelipatan setengah, gaya Letterboxd). Rating boleh kosong.
+2. Peringkat ala Podiums (F12): tetap **Could**, dikerjakan setelah fitur Must selesai.
+3. Satuan catatan: **per entri AniList** (tiap season sudah entri terpisah); tidak ada pelacakan per episode.
+4. Field tambahan: **tidak ada** untuk tahap pertama; tag bebas dicatat sebagai kandidat Could.

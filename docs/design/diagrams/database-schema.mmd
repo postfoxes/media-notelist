@@ -1,0 +1,43 @@
+erDiagram
+  ANIME ||--o{ ENTRIES : "dicatat dalam"
+  RANKINGS }o--o{ ANIME : "mengurutkan (items[], v2)"
+
+  ANIME {
+    number id PK "ID AniList"
+    object title "romaji, english, native"
+    number year "nullable"
+    string season "WINTER|SPRING|SUMMER|FALL, nullable"
+    string format "TV, MOVIE, OVA, ... nullable"
+    number episodes "nullable"
+    stringArray genres
+    object cover "medium, large, color"
+    number fetchedAt "epoch ms"
+  }
+
+  ENTRIES {
+    string id PK "UUID"
+    number animeId FK "ke ANIME.id, index byAnime"
+    number rating "1-10 setengah bintang, nullable"
+    string status "completed|watching|dropped"
+    string watchedOn "YYYY-MM-DD lokal, index byWatched"
+    boolean liked
+    boolean rewatch
+    string review "maks 10.000 karakter"
+    boolean spoiler
+    number createdAt "epoch ms, index byWatched"
+    number updatedAt "epoch ms"
+  }
+
+  RANKINGS {
+    string id PK "UUID, store versi 2"
+    string title
+    string kind "podium|top"
+    numberArray items "animeId berurutan"
+    number createdAt
+    number updatedAt
+  }
+
+  META {
+    string key PK "lastBackupAt, persistRequested"
+    any value
+  }
