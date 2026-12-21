@@ -12,7 +12,8 @@ flowchart TB
     direction TB
     subgraph ui["UI — view + hash router"]
       direction LR
-      cari["Cari anime<br/>(debounce 400 ms)"]
+      cari["Cari<br/>(anime, film, series; 400 ms)"]
+      musim["Pilih musim / Isi manual<br/>(series per musim)"]
       editor["Detail / Editor<br/>(rating, review, spoiler)"]
       diary["Diary<br/>(per bulan, filter)"]
       story["Kartu Story<br/>(pratinjau, tema)"]
@@ -22,6 +23,8 @@ flowchart TB
     subgraph svc["Modul layanan (JS)"]
       direction LR
       anilistm["anilist<br/>(klien GraphQL, 429/offline)"]
+      tmdbm["tmdb<br/>(klien REST, token user di header)"]
+      sources["sources<br/>(pilih sumber judul)"]
       entries["entries<br/>(aturan bisnis, satu-satunya penulis)"]
       storycard["storycard<br/>(Canvas 2D 1080×1920)"]
       slidesm["slides + longreviews<br/>(carousel 1080×1920, maks 20)"]
@@ -30,8 +33,8 @@ flowchart TB
     end
     subgraph data["Penyimpanan lokal"]
       direction LR
-      idb[("IndexedDB cinescope v3<br/>(anime, entries, longReviews, meta)")]
-      ls[("localStorage<br/>(preferensi, log error)")]
+      idb[("IndexedDB cinescope v5<br/>(titles, entries, longReviews, rankings, credits, meta)")]
+      ls[("localStorage<br/>(preferensi, token TMDB, log error)")]
       swc[("Cache service worker<br/>(app shell, cover)")]
     end
     sw["Service worker<br/>(offline, cache cover)"]
@@ -41,6 +44,8 @@ flowchart TB
     direction LR
     gql["AniList GraphQL API<br/>(cari & metadata, 30 req/menit)"]
     cdn["AniList CDN<br/>(gambar cover, CORS)"]
+    tmdbapi["TMDB API<br/>(cari film & series, musim)"]
+    tmdbcdn["TMDB CDN<br/>(poster, CORS)"]
     pages["GitHub Pages<br/>(hosting statis HTTPS)"]
     impfile[/"File backup JSON<br/>(Drive / Files)"/]
   end
@@ -55,7 +60,12 @@ flowchart TB
   gha["GitHub Actions<br/>(tes, cek keamanan, deploy app/)"]
 
   user -->|mengetik, mengetuk| diary
-  cari -->|kata kunci| anilistm
+  cari -->|kata kunci anime| anilistm
+  cari -->|kata kunci film/series| tmdbm
+  musim -->|musim, judul manual| tmdbm
+  editor -->|judul baru| sources
+  sources --> anilistm
+  sources --> tmdbm
   editor -->|simpan / ubah / hapus| entries
   diary -->|listDiary, filter| entries
   story -->|render entry| storycard
@@ -72,6 +82,9 @@ flowchart TB
   sw -->|cache-first| swc
 
   anilistm <-->|POST query / hasil anime| gql
+  tmdbm <-->|GET + Bearer token / hasil| tmdbapi
+  storycard -->|muat poster besar| tmdbcdn
+  sw -->|poster kecil| tmdbcdn
   storycard -->|muat cover besar| cdn
   sw -->|thumbnail cover| cdn
   pages -->|file app saat install/update| sw

@@ -10,7 +10,7 @@ Mata uang: USD per bulan, kecuali disebut lain. Estimasi berdasarkan harga publi
 |---|---|---|---|---|---|
 | GitHub Pages (hosting statis) | Langkah 3, dikonfirmasi T6 | Gratis, repo publik | $0 | < 50 MB bandwidth/bulan, app < 350 KB (Langkah 2, 6) | Batas lunak 100 GB/bulan & 1 GB situs |
 | AniList GraphQL API + CDN cover | Langkah 3, dikonfirmasi T4 | Gratis, tanpa API key | $0 | < 30 request/menit, ±5–20 request per sesi | Risiko: batas rate atau ketentuan berubah |
-| TMDB API + CDN poster (F16, rencana Langkah 13) | Revisi 2026-12-21 | Gratis, pemakaian non-komersial dengan atribusi; token milik user | $0 | Beberapa puluh request per sesi pencarian | Butuh akun TMDB; ketentuan bisa berubah |
+| TMDB API + CDN poster (F16, Langkah 13, dipakai sejak 2.1.0) | Revisi 2026-12-21 | Gratis, pemakaian non-komersial dengan atribusi; token milik user | $0 | Beberapa puluh request per sesi pencarian | Butuh akun TMDB; ketentuan bisa berubah |
 | Instagram (share Story) | Langkah 3 | — | $0 | Lewat share sheet OS | Tidak ada API berbayar |
 | IndexedDB / service worker | Langkah 4, 6 | Bawaan browser | $0 | ≤ 10 MB data + ≤ 90 MB cache gambar | Memakai kuota penyimpanan HP |
 | Penyimpanan backup (Google Drive/Files) | Langkah 7 | Milik user | $0 | File JSON ≤ 10 MB | Masuk kuota Drive gratis 15 GB |

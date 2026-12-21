@@ -105,3 +105,4 @@ Tidak ada. Lihat [pricing-estimate.md](pricing-estimate.md).
 ## Catatan revisi saat implementasi
 
 - **2026-12-21, Langkah 05 (ganti nama):** aplikasi berganti nama dari *Anime diary* menjadi **Cinescope**, ditampilkan sebagai **CS** di UI (judul tab, merek di top bar, `short_name` manifest). Nama file ekspor menjadi `cinescope-YYYY-MM-DD.json`. Detail: [log Langkah 05](../implementation/logs/step-05-story-card-log.md).
+- **2026-12-21, Langkah 13 (film dan series):** komponen baru `tmdb` (klien REST TMDB, token user di header) dan `sources` (memilih sumber judul untuk editor). Layanan luar baru: TMDB API (`api.themoviedb.org`) dan CDN poster (`image.tmdb.org`), keduanya dianggap tidak tepercaya seperti AniList. View baru: Pilih musim dan Isi manual. Diagram arsitektur diperbarui. Detail: [log Langkah 13](../implementation/logs/step-13-film-series-log.md).
