@@ -4,6 +4,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi
 
 ## [0.6.0] - 2026-12-21
 
+### Diperbaiki
+- Judul anime yang sangat panjang di detail catatan dan halaman anime dipotong dengan "…" supaya kolom teks tidak lebih tinggi dari cover; judul lengkap muncul saat judul disorot (hover) atau difokus.
+
 ### Ditambahkan
 - **Ulasan Panjang**: tulisan panjang untuk satu catatan, dijadikan carousel slide 1080×1920 untuk postingan foto TikTok. Kalimat pembuka, sampai 8 bagian (Cerita, Karakter, Animasi, Musik, Kesimpulan, atau judul sendiri) dengan rating aspek 1,0–10,0 opsional, slide kutipan, dan peringatan spoiler sebelum bagian spoiler. Tersimpan otomatis.
 - Slide: pembuka (cover, judul, rating, pembuka), bagian (dipecah per slide tanpa memotong kata), kutipan, peringatan spoiler, penutup (rating akhir, rating aspek, tanggal), bernomor "n/N", maksimal 20 slide. Teks dijauhkan dari tab, tombol kanan, dan caption TikTok.

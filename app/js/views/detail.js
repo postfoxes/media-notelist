@@ -8,15 +8,49 @@ import { score, heart, toast, confirmDialog, formatDate, STATUS_LABEL } from './
 
 const anilistUrl = id => `https://anilist.co/anime/${encodeURIComponent(id)}`;
 
+/**
+ * Clamp the title so the text column is never taller than the cover; the full title shows on hover
+ * (title attribute) only when it was cut.
+ */
+function fitHeroTitle(heroEl, coverEl, textEl, titleEl, full) {
+  const fit = () => {
+    if (!heroEl.isConnected) return;
+    titleEl.style.removeProperty('-webkit-line-clamp');
+    titleEl.classList.remove('is-clamped');
+    const lineH = parseFloat(getComputedStyle(titleEl).lineHeight) || 34;
+    const room = coverEl.offsetHeight - (textEl.offsetHeight - titleEl.offsetHeight);
+    const lines = Math.max(1, Math.floor((room + 1) / lineH));
+    const cut = titleEl.scrollHeight > lines * lineH + 1;
+    if (cut) {
+      titleEl.classList.add('is-clamped');
+      titleEl.style.setProperty('-webkit-line-clamp', String(lines));
+      titleEl.title = full;
+      titleEl.tabIndex = 0;   // keyboard users can focus it to read the tooltip
+    } else {
+      titleEl.removeAttribute('title');
+      titleEl.removeAttribute('tabindex');
+    }
+  };
+  let lastW = -1;   // refit on width changes only; clamping changes the height and must not loop
+  new ResizeObserver(([e]) => {
+    const w = Math.round(e.contentRect.width);
+    if (w !== lastW) { lastW = w; fit(); }
+  }).observe(heroEl);
+  coverEl.querySelector?.('img')?.addEventListener('load', fit);
+}
+
 function hero(a) {
   const sub = a.title.english && a.title.english.toLowerCase() !== a.title.romaji.toLowerCase() ? a.title.english : null;
-  return h('div', { class: 'hero' },
-    cover(a, { size: 'large', className: 'cover cover-lg' }),
-    h('div', null,
-      h('h2', null, a.title.romaji),
-      sub && h('p', null, sub),
-      h('p', null, [a.year, a.format, a.episodes && `${a.episodes} eps`, ...a.genres.slice(0, 3)].filter(Boolean).join(' · ')),
-      h('a', { class: 'link-btn', href: anilistUrl(a.id), target: '_blank', rel: 'noopener noreferrer' }, 'AniList', icon('external'))));
+  const coverEl = cover(a, { size: 'large', className: 'cover cover-lg' });
+  const titleEl = h('h2', null, a.title.romaji);
+  const textEl = h('div', { class: 'hero-text' },
+    titleEl,
+    sub && h('p', null, sub),
+    h('p', null, [a.year, a.format, a.episodes && `${a.episodes} eps`, ...a.genres.slice(0, 3)].filter(Boolean).join(' · ')),
+    h('a', { class: 'link-btn', href: anilistUrl(a.id), target: '_blank', rel: 'noopener noreferrer' }, 'AniList', icon('external')));
+  const heroEl = h('div', { class: 'hero' }, coverEl, textEl);
+  fitHeroTitle(heroEl, coverEl, textEl, titleEl, a.title.romaji);
+  return heroEl;
 }
 
 function reviewBlock(e) {
