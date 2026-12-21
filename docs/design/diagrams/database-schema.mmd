@@ -57,9 +57,11 @@ erDiagram
 
   CREDITS {
     string titleId PK "ke TITLES.id, store versi 5, tidak ikut backup"
-    objectArray cast "diisi Langkah 14"
-    objectArray crew "diisi Langkah 14"
-    number fetchedAt
+    string source "anilist|tmdb"
+    objectArray cast "maks 50: name, role, photo, voice"
+    objectArray crew "maks 40: job, name"
+    stringArray studios "anime saja"
+    number fetchedAt "diperbarui setelah 30 hari"
   }
 
   META {

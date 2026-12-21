@@ -1,4 +1,4 @@
-Status: SELESAI DIKERJAKAN, menunggu konfirmasi user (2026-12-21)
+Status: SELESAI (dikonfirmasi user 2026-12-21)
 
 # Langkah 14 — Pemain dan kru di halaman catatan
 
