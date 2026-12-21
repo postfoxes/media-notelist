@@ -1,6 +1,6 @@
 // Instagram Story card on a 1080×1920 canvas (F8, F14, N9; desain 05 B `storycard`, 06 B6, 08 S7).
-// Signature: the 250 px areas Instagram covers with its own UI become black letterbox bars,
-// so the card is a widescreen frame and nothing important sits under the overlays.
+// The background fills the whole card; content stays out of the 250 px top/bottom areas
+// that Instagram covers with its own UI.
 import {
   CARD_W, CARD_H, SAFE_TOP, SAFE_BOTTOM, THEMES,
   clipQuote, wrapText, themeColors, cardFileName,
@@ -8,7 +8,6 @@ import {
 import { formatRating } from './logic/rules.js';
 import { initials } from './views/cover.js';
 
-const BAR = '#0c0d0f';
 const PAD = 88;
 const INNER = CARD_W - PAD * 2;
 const FAMILY = '"Archivo", system-ui, sans-serif';
@@ -98,25 +97,19 @@ function caps(ctx, text, x, y, color, size = 26, align = 'left') {
 }
 
 function background(ctx, c, theme, bmp) {
-  const screenH = CARD_H - SAFE_TOP - SAFE_BOTTOM;
   ctx.fillStyle = c.bg;
-  ctx.fillRect(0, SAFE_TOP, CARD_W, screenH);
+  ctx.fillRect(0, 0, CARD_W, CARD_H);
   if (theme === 'cover' && bmp) {
     // Cheap cross-browser blur: shrink to a tiny canvas, then scale back up with smoothing.
     const tiny = document.createElement('canvas');
     tiny.width = 18; tiny.height = 24;
     tiny.getContext('2d').drawImage(bmp, 0, 0, 18, 24);
     ctx.save();
-    ctx.beginPath(); ctx.rect(0, SAFE_TOP, CARD_W, screenH); ctx.clip();
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(tiny, -80, SAFE_TOP - 80, CARD_W + 160, screenH + 160);
+    ctx.drawImage(tiny, -80, -80, CARD_W + 160, CARD_H + 160);
     ctx.globalAlpha = 0.66; ctx.fillStyle = c.bg; ctx.fillRect(0, 0, CARD_W, CARD_H);
     ctx.restore();
   }
-  // Letterbox bars over Instagram's own UI areas.
-  ctx.fillStyle = BAR;
-  ctx.fillRect(0, 0, CARD_W, SAFE_TOP);
-  ctx.fillRect(0, CARD_H - SAFE_BOTTOM, CARD_W, SAFE_BOTTOM);
 }
 
 function drawCover(ctx, x, y, w, h, bmp, anime) {

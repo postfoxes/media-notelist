@@ -8,7 +8,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi
 - Skala rating 1,0–10,0 dengan satu desimal (mis. 6,1), menggantikan 0,5–5 bintang. Ditampilkan sebagai angka; diisi dengan slider plus tombol −/+ 0,1. Catatan lama otomatis dikonversi (3,5★ menjadi 7,0) lewat migrasi database v2.
 - Kolom pencarian di Cari dan Diary berbentuk pil membulat dengan ikon kaca pembesar.
 - Desain UI baru "layar lebar": layar perak di antara pita hitam letterbox (top bar dan tab bar), font Archivo (huruf lebar untuk judul, normal untuk teks), aksen kuning lampu proyektor dan merah tirai. Diary tanpa kotak dan pil; filter dilipat di balik tombol Filter; detail memakai satu baris ringkasan (rating, hati, tanggal). Teks penjelas dipangkas di semua halaman.
-- Kartu Story: area aman 250 px atas/bawah menjadi pita letterbox hitam; tipografi dan warna mengikuti desain baru.
+- Kartu Story: tipografi dan warna mengikuti desain baru; latar tema memenuhi seluruh kartu (pita hitam letterbox atas/bawah sempat dicoba lalu dihapus atas permintaan user), isi tetap di luar area 250 px atas/bawah yang tertutup UI Instagram.
 - Ikon aplikasi baru (layar lebar dengan bintang kecil).
 - Menu Diary / Cari / Pengaturan menjadi pil ikon mengambang di tengah bawah di semua lebar layar (tanpa teks; nama ada di label aksesibilitas dan tooltip). Ikon Pengaturan menjadi roda gerigi.
 - Nama aplikasi menjadi **Cinescope**, disingkat **CS** di UI (judul tab, top bar, nama ikon di layar utama). Kartu Story memakai tanda "CINESCOPE". Nama DB, file kartu, dan file backup memakai awalan `cinescope`.
