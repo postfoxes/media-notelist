@@ -50,6 +50,7 @@ Opsi lain yang dipertimbangkan:
 - `entries`: field `animeId` (angka) menjadi **`titleId`** (teks). Index `byAnime` diganti `byTitle`.
 - `rankings` (List): `items[]` berisi `titleId` (teks). Jumlah tetap bebas.
 - `longReviews`, `meta`: tidak berubah.
+- Store baru **`credits`** (`keyPath: 'titleId'`), kosong, untuk data pemain dan kru dari [Langkah 14](step-14-credits.md). Dibuat sekarang supaya Langkah 14 tidak butuh migrasi lagi. Tidak ikut backup.
 - Aturan bisnis tetap; R7 berlaku untuk `titles` (snapshot dihapus bila tidak dipakai catatan maupun list).
 
 ### Migrasi v4 → v5
@@ -60,6 +61,7 @@ Dalam satu transaksi `versionchange` (batal seluruhnya bila ada yang gagal):
 2. tulis ulang setiap catatan: `animeId` → `titleId`; ganti index `byAnime` dengan `byTitle`;
 3. tulis ulang `items` setiap list;
 4. hapus store `anime`.
+5. buat store kosong `credits`.
 
 Logika konversi ditulis sebagai fungsi murni (`logic/migrate.js`) dan dipakai juga oleh impor backup lama, sehingga bisa diuji di Node.
 
