@@ -16,17 +16,20 @@ test('static routes', () => {
 });
 
 test('routes with params', () => {
-  assert.deepEqual(parseRoute('#/catatan/baru/154587'), { name: 'entryNew', params: { animeId: 154587 }, redirected: false });
+  assert.deepEqual(parseRoute('#/catatan/baru/anilist:154587'), { name: 'entryNew', params: { titleId: 'anilist:154587' }, redirected: false });
+  assert.deepEqual(parseRoute('#/catatan/baru/tmdb-tv:1399:2'), { name: 'entryNew', params: { titleId: 'tmdb-tv:1399:2' }, redirected: false });
+  assert.deepEqual(parseRoute('#/catatan/baru/154587'), { name: 'entryNew', params: { titleId: 'anilist:154587' }, redirected: false });   // link from 1.x
   assert.deepEqual(parseRoute(`#/catatan/${ID}`), { name: 'entryDetail', params: { entryId: ID }, redirected: false });
   assert.deepEqual(parseRoute(`#/catatan/${ID}/ubah`), { name: 'entryEdit', params: { entryId: ID }, redirected: false });
-  assert.deepEqual(parseRoute('#/anime/21'), { name: 'anime', params: { animeId: 21 }, redirected: false });
+  assert.deepEqual(parseRoute('#/judul/anilist:21'), { name: 'title', params: { titleId: 'anilist:21' }, redirected: false });
+  assert.deepEqual(parseRoute('#/anime/21'), { name: 'title', params: { titleId: 'anilist:21' }, redirected: false });   // link from 1.x
   assert.deepEqual(parseRoute(`#/story/${ID}`), { name: 'story', params: { entryId: ID }, redirected: false });
   assert.deepEqual(parseRoute(`#/catatan/${ID}/ulasan`), { name: 'longReview', params: { entryId: ID }, redirected: false });
   assert.deepEqual(parseRoute(`#/catatan/${ID}/ulasan/slide`), { name: 'slides', params: { entryId: ID }, redirected: false });
 });
 
 test('unknown or malformed routes redirect to diary', () => {
-  for (const h of ['#/xyz', '#/anime/abc', '#/catatan/baru/x', '#/catatan/<script>', '#/story/', '#/anime/1234567890']) {
+  for (const h of ['#/xyz', '#/anime/abc', '#/catatan/baru/x', '#/catatan/<script>', '#/story/', '#/anime/1234567890', '#/judul/imdb:1', '#/judul/anilist:0', '#/judul/tmdb-tv:1']) {
     const r = parseRoute(h);
     assert.equal(r.name, 'diary', h);
     assert.equal(r.redirected, true, h);
@@ -36,8 +39,8 @@ test('unknown or malformed routes redirect to diary', () => {
 test('href is the inverse of parseRoute', () => {
   const cases = [
     ['diary', {}], ['search', {}], ['settings', {}],
-    ['entryNew', { animeId: 5 }], ['entryDetail', { entryId: ID }], ['entryEdit', { entryId: ID }],
-    ['anime', { animeId: 5 }], ['story', { entryId: ID }],
+    ['entryNew', { titleId: 'anilist:5' }], ['entryNew', { titleId: 'manual:00000000-0000-4000-8000-000000000000' }], ['entryDetail', { entryId: ID }], ['entryEdit', { entryId: ID }],
+    ['title', { titleId: 'tmdb-movie:550' }], ['story', { entryId: ID }],
     ['longReview', { entryId: ID }], ['slides', { entryId: ID }],
   ];
   for (const [name, params] of cases) {

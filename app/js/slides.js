@@ -10,6 +10,7 @@ import {
   font, spacing, fontsReady, loadCover, caps, byline, background, drawCover, heartPath, longDate, STATUS,
 } from './storycard.js';
 import { getAuthor } from './prefs.js';
+import { displayTitle } from './logic/titles.js';
 
 const RIGHT = SLIDE_W - TT_SAFE_RIGHT;      // right edge of text (TikTok buttons beyond)
 const TOP = TT_SAFE_TOP + 70;              // header baseline
@@ -45,7 +46,7 @@ function header(ctx, c, slide, entry) {
   } else {
     // Anime title as a running head, clipped to fit next to the page number.
     font(ctx, 700, 24, true);
-    const t = wrapText(entry.anime.title.romaji.toUpperCase(), RIGHT - TT_PAD - 160, s => (spacing(ctx, 3.4), ctx.measureText(s).width), 1)[0];
+    const t = wrapText(displayTitle(entry.work).toUpperCase(), RIGHT - TT_PAD - 160, s => (spacing(ctx, 3.4), ctx.measureText(s).width), 1)[0];
     caps(ctx, t, TT_PAD, TOP, c.mute, 24);
   }
   caps(ctx, `${slide.index}/${slide.total}`, RIGHT, TOP, c.ink, 26, 'right');
@@ -61,9 +62,9 @@ function bigScore(ctx, c, rating, x, base, size) {
 }
 
 function drawOpen(ctx, c, entry, review, bmp, author) {
-  const a = entry.anime;
+  const a = entry.work;
   font(ctx, 800, 72, true);
-  const title = wrapText(a.title.romaji, TEXT_W, s => ctx.measureText(s).width, 3);
+  const title = wrapText(displayTitle(a), TEXT_W, s => ctx.measureText(s).width, 3);
   font(ctx, 600, 46);
   const hook = review.hook ? wrapText(review.hook, TEXT_W, s => ctx.measureText(s).width, 4) : [];
   const meta = [a.year, a.format, a.episodes && `${a.episodes} EPS`].filter(Boolean).join('  ·  ');
@@ -142,11 +143,11 @@ function drawSpoiler(ctx, c) {
 }
 
 function drawClose(ctx, c, slide, entry, author) {
-  const a = entry.anime;
+  const a = entry.work;
   let y = ZONE_TOP + 30;
   caps(ctx, 'NILAI AKHIR', TT_PAD, y, c.mute, 24);
   font(ctx, 800, 60, true);
-  const title = wrapText(a.title.romaji, TEXT_W, s => ctx.measureText(s).width, 2);
+  const title = wrapText(displayTitle(a), TEXT_W, s => ctx.measureText(s).width, 2);
   spacing(ctx, -1); ctx.fillStyle = c.ink;
   y += 20;
   for (const l of title) { y += 58; ctx.fillText(l, TT_PAD, y); y += 10; }
@@ -186,12 +187,12 @@ function drawClose(ctx, c, slide, entry, author) {
 /**
  * Draw one slide. Returns the shared canvas (copy it before drawing the next slide).
  * @param {object} slide from planSlides
- * @param {object} entry entry with `.anime`
+ * @param {object} entry entry with `.work`
  * @param {object} review normalized long review
  * @param {{ theme?: string }} [opts]
  */
 export async function renderSlide(slide, entry, review, { theme = review.theme || 'cover', author = getAuthor() } = {}) {
-  const a = entry.anime;
+  const a = entry.work;
   const [bmp] = await Promise.all([loadCover(a.cover?.large || a.cover?.medium), fontsReady()]);
   if (!canvas) { canvas = document.createElement('canvas'); canvas.width = SLIDE_W; canvas.height = SLIDE_H; }
   const ctx = canvas.getContext('2d');
@@ -215,7 +216,7 @@ export function toBlob(cv) {
 
 /** Render every slide to PNG Files, named in carousel order. `onSlide(file, i, total)` fires as each is ready. */
 export async function renderAll(slides, entry, review, { theme, onSlide, isCancelled } = {}) {
-  const base = cardFileName(entry.anime.title.romaji, entry.watchedOn);
+  const base = cardFileName(displayTitle(entry.work), entry.watchedOn);
   const files = [];
   for (const s of slides) {
     if (isCancelled?.()) return null;

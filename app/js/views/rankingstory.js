@@ -19,10 +19,10 @@ export function rankingStoryView({ rankingId }) {
   const body = h('div', { class: 'story' }, h('p', { class: 'msg' }, 'Memuat list…'));
 
   Promise.all([rankings.get(rankingId), entries.rankCandidates()]).then(async ([ranking, can]) => {
-    const rating = new Map(can.map(c => [c.animeId, c.rating]));
-    const places = (await Promise.all(ranking.items.map(async id => ({ anime: await entries.getAnime(id), rating: rating.get(id) ?? null }))))
-      .filter(p => p.anime);
-    if (!places.length) throw new Error('List ini belum berisi anime.');
+    const rating = new Map(can.map(c => [c.titleId, c.rating]));
+    const places = (await Promise.all(ranking.items.map(async id => ({ work: await entries.getTitle(id), rating: rating.get(id) ?? null }))))
+      .filter(p => p.work);
+    if (!places.length) throw new Error('List ini belum berisi judul.');
     let theme = savedTheme();
     let file = null;
     let busy = 0;

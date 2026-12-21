@@ -36,8 +36,8 @@ function client(responses, extra = {}) {
 test('mapMedia follows the documented mapping', () => {
   const a = mapMedia(MEDIA, 42);
   assert.deepEqual(a, {
-    id: 154587,
-    title: MEDIA.title,
+    id: 'anilist:154587', kind: 'anime', source: 'anilist', sourceId: 154587, seasonNumber: null,
+    title: { main: MEDIA.title.romaji, english: MEDIA.title.english, native: MEDIA.title.native },
     year: 2023, season: 'FALL', format: 'TV', episodes: 28, genres: ['Adventure', 'Drama', 'Fantasy'],
     cover: { medium: MEDIA.coverImage.medium, large: MEDIA.coverImage.extraLarge, color: '#bbf1a1' },
     fetchedAt: 42,
@@ -55,7 +55,7 @@ test('search sends the GraphQL request and maps the page', async () => {
   assert.deepEqual(calls[0].body.variables, { q: 'frieren', page: 1, perPage: 20 });
   assert.match(calls[0].body.query, /isAdult: false/);
   assert.equal(r.items.length, 1, 'malformed result skipped');
-  assert.equal(r.items[0].title.romaji, 'Sousou no Frieren');
+  assert.equal(r.items[0].title.main, 'Sousou no Frieren');
   assert.equal(r.hasNextPage, true);
 });
 
@@ -68,9 +68,9 @@ test('search rejects queries shorter than 2 characters without a request', async
 test('getById reuses a recent search result, else fetches', async () => {
   const { api, calls } = client([page([MEDIA]), json({ data: { Media: { ...MEDIA, id: 2 } } })]);
   await api.search('frieren');
-  assert.equal((await api.getById(154587)).id, 154587);
+  assert.equal((await api.getById(154587)).id, 'anilist:154587');
   assert.equal(calls.length, 1);
-  assert.equal((await api.getById(2)).id, 2);
+  assert.equal((await api.getById(2)).id, 'anilist:2');
   assert.equal(calls.length, 2);
   assert.deepEqual(calls[1].body.variables, { id: 2 });
 });

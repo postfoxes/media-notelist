@@ -6,6 +6,7 @@ import { formatRating } from './logic/rules.js';
 import { rankingFileName } from './logic/ranking.js';
 import { font, spacing, fontsReady, loadCover, caps, byline, background, drawCover } from './storycard.js';
 import { getAuthor } from './prefs.js';
+import { displayTitle } from './logic/titles.js';
 
 const PAD = 88;
 const INNER = CARD_W - PAD * 2;
@@ -17,7 +18,7 @@ function lines(ctx, text, maxW, maxLines) {
 
 /**
  * @param {{ title: string, kind: 'ranked'|'plain', items: number[] }} ranking
- * @param {Array<{ anime: object, rating: number|null }>} places in list order (anime snapshot + latest rating)
+ * @param {Array<{ work: object, rating: number|null }>} places in list order (title snapshot + latest rating)
  */
 export async function render(ranking, places, { theme = 'cover', author = getAuthor() } = {}) {
   if (!THEMES.includes(theme)) theme = 'cover';
@@ -26,14 +27,14 @@ export async function render(ranking, places, { theme = 'cover', author = getAut
   const top3 = places.slice(0, 3);
   const withCover = ranked ? top3 : places.slice(0, GRID_MAX);
   const [bmps] = await Promise.all([
-    Promise.all(withCover.map(p => loadCover(p.anime.cover?.large || p.anime.cover?.medium))),
+    Promise.all(withCover.map(p => loadCover(p.work.cover?.large || p.work.cover?.medium))),
     fontsReady(),
   ]);
   if (!canvas) { canvas = document.createElement('canvas'); canvas.width = CARD_W; canvas.height = CARD_H; }
   const ctx = canvas.getContext('2d');
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, CARD_W, CARD_H);
-  const c = themeColors(theme, top3[0]?.anime.cover?.color);
+  const c = themeColors(theme, top3[0]?.work.cover?.color);
   background(ctx, c, theme, bmps[0], 0.72);
 
   // Header and footer, as on the entry card.
@@ -72,7 +73,7 @@ export async function render(ranking, places, { theme = 'cover', author = getAut
     cols = [0, 1, 2].map(p => {
       const place = top3[p];
       const cw = coverW[p], ch = Math.round(cw * 1.42);
-      const tl = place ? lines(ctx, place.anime.title.romaji, colW, big ? 3 : 2) : [];
+      const tl = place ? lines(ctx, displayTitle(place.work), colW, big ? 3 : 2) : [];
       const textH = tl.length * (titleFont + 8) + (place?.rating != null ? scoreFont + 14 : 0);
       return { place, cw, ch, tl, height: ch + 20 + textH + 16 + stepH[p] };
     });
@@ -119,7 +120,7 @@ export async function render(ranking, places, { theme = 'cover', author = getAut
     for (let i = tl.length - 1; i >= 0; i--) { ctx.fillText(tl[i], x0 + colW / 2, yy); yy -= titleFont + 8; }
     ctx.textAlign = 'left';
     yy -= 20 - 8 + (titleFont * 0.2);
-    drawCover(ctx, cx, yy - ch, cw, ch, bmps[p], place.anime);
+    drawCover(ctx, cx, yy - ch, cw, ch, bmps[p], place.work);
   });
 
   // Places 4+.
@@ -138,7 +139,7 @@ export async function render(ranking, places, { theme = 'cover', author = getAut
         ctx.textAlign = 'left';
       }
       font(ctx, 600, 36); ctx.fillStyle = c.ink;
-      const [tt] = lines(ctx, p.anime.title.romaji, INNER - 100 - scoreW, 1);
+      const [tt] = lines(ctx, displayTitle(p.work), INNER - 100 - scoreW, 1);
       ctx.fillText(tt || '', PAD + 100, base);
       if (i < rowsN - 1) { ctx.globalAlpha = 0.25; ctx.fillStyle = c.mute; ctx.fillRect(PAD, ry + rowH * (i + 1), INNER, 1); ctx.globalAlpha = 1; }
     });
@@ -185,10 +186,10 @@ function grid(ctx, c, places, bmps, top, bottom) {
     const p = places[i];
     const x = x0 + (i % g.cols) * (g.w + GAP);
     const y = y0 + Math.floor(i / g.cols) * (g.h + ROW_GAP);
-    drawCover(ctx, x, y, g.w, g.ch, bmps[i], p.anime);
+    drawCover(ctx, x, y, g.w, g.ch, bmps[i], p.work);
     let ty = y + g.ch + 14 + Math.round(g.fs * 0.95);
     font(ctx, 700, g.fs); ctx.fillStyle = c.ink;
-    ctx.fillText(lines(ctx, p.anime.title.romaji, g.w, 1)[0] || '', x, ty);
+    ctx.fillText(lines(ctx, displayTitle(p.work), g.w, 1)[0] || '', x, ty);
     if (g.cols <= 4 && p.rating != null) {
       ty += Math.round(g.fs * 1.25) + 2;
       font(ctx, 800, g.fs, true); ctx.fillStyle = c.mute;

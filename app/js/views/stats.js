@@ -70,7 +70,7 @@ export function statsView() {
     mount(out,
       h('div', { class: 'st-figs' },
         figure(nf.format(s.total), 'catatan'),
-        figure(nf.format(s.anime), 'anime'),
+        figure(nf.format(s.titles), 'judul'),
         figure(s.average == null ? '–' : formatRating(s.average), 'rata-rata rating'),
         figure(nf.format(s.liked), 'disukai')),
       section('Distribusi rating', s.rated ? `${nf.format(s.rated)} berating` : null,

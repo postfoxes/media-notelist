@@ -7,14 +7,14 @@ export function initials(title) {
 }
 
 /**
- * @param {object} anime AnimeSnapshot
+ * @param {object} anime title snapshot
  * @param {{ size?: 'medium'|'large', className?: string }} [opts]
  */
 export function cover(anime, { size = 'medium', className = 'cover' } = {}) {
   const url = anime?.cover?.[size] || anime?.cover?.medium || null;
   const box = h('div', { class: className, 'aria-hidden': 'true' });
   if (anime?.cover?.color) box.style.backgroundColor = anime.cover.color;
-  const fallback = () => box.replaceChildren(h('span', { class: 'cover-initials' }, initials(anime?.title?.romaji)));
+  const fallback = () => box.replaceChildren(h('span', { class: 'cover-initials' }, initials(anime?.title?.main)));
   if (!url) { fallback(); return box; }
   const img = h('img', { src: url, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', crossorigin: 'anonymous', width: 100, height: 142 });
   // A copy cached earlier without CORS headers fails a crossorigin load: retry once as a plain image.

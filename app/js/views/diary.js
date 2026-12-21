@@ -6,6 +6,7 @@ import { cover } from './cover.js';
 import { score, heart, formatMonth, STATUS_LABEL } from './ui.js';
 import { reminderBanner } from './banner.js';
 import { FORMAT_LABEL } from '../logic/rules.js';
+import { displayTitle } from '../logic/titles.js';
 
 const PAGE = 100;
 const FIRST_ROWS = 12;
@@ -31,13 +32,13 @@ const isFiltered = f => Boolean(f.q.trim() || f.status || f.format || f.rating |
 
 function row(e) {
   const [y, m, d] = e.watchedOn.split('-').map(Number);
-  const a = e.anime;
+  const a = e.work;
   return h('li', null,
     h('a', { class: 'diary-row', href: href('entryDetail', { entryId: e.id }) },
       h('span', { class: 'day' }, h('b', null, String(d)), h('small', null, weekday.format(new Date(y, m - 1, d)))),
       cover(a, { className: 'cover cover-sm' }),
       h('span', { class: 'diary-main' },
-        h('strong', { class: 'diary-title' }, a?.title.romaji || `Anime #${e.animeId}`),
+        h('strong', { class: 'diary-title' }, a ? displayTitle(a) : `Judul ${e.titleId}`),
         h('span', { class: 'diary-meta' },
           e.rating != null ? score(e.rating) : null,
           e.liked ? heart() : null,

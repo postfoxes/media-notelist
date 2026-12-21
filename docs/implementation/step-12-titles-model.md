@@ -1,4 +1,4 @@
-Status: RENCANA (menunggu persetujuan user)
+Status: SELESAI DIKERJAKAN, menunggu konfirmasi user (2026-12-21)
 
 # Langkah 12 — Model "judul" umum dan migrasi skema v5
 
@@ -89,3 +89,26 @@ Penggantian nama di seluruh app: `anime` → `titles`, `animeId` → `titleId`, 
 - Tes Node: konversi v4 → v5 (anime, catatan, list, ulasan panjang tetap terhubung), impor file skema 1–4 ke model baru, validasi `titles` (kunci tidak cocok dengan sumber, host cover asing, `kind` tidak dikenal), tes lama diperbarui.
 - Edge headless: database v4 dengan catatan, ulasan panjang, dan list dibuka app baru → layar Pembaruan data → Unduh backup (file skema 4 valid) → Lanjutkan → semua data tampil sama; impor file backup 1.3.x ke app baru; 5.000 catatan uji tetap memenuhi target waktu buka diary.
 - Rilis **2.0.0** (format data dan backup berubah).
+
+## Hasil implementasi (2026-12-21)
+
+Rilis 2.0.0. Yang dibuat:
+
+- `app/js/logic/titles.js`: format kunci (`parseTitleId`, `isTitleId`, `TITLE_ID_PATTERN` dipakai router), `normalizeTitle` (validasi S3 per sumber, host cover per sumber), `fromAniList`, `displayTitle` (judul + "Musim n" untuk series), `sourceLink` (tautan AniList/TMDB di halaman judul).
+- `app/js/logic/migrate.js`: `animeToTitle`, `entryToV5`, `rankingToV5`. Dipakai migrasi IndexedDB (`store.js`) dan impor file lama (`logic/backup.js`), jadi satu kode yang dites.
+- `app/js/upgrade.js` dan layar **Pembaruan data** di `main.js`: dicek sebelum database dibuka di versi baru. Database dibuka tanpa nomor versi; bila belum ada, pembuatan dibatalkan supaya tidak muncul database kosong. Layar hanya muncul bila versi tersimpan < 5 dan ada catatan. "Unduh backup dulu" menulis file skema 4 dari isi mentah; "Lanjutkan" menjalankan migrasi sambil menampilkan "Mengubah data…". Tab navigasi disembunyikan selama layar ini.
+- Semua view, kartu Story, slide, kartu list, statistik, backup, dan router memakai `titleId`, `e.work`, dan `title.main`. Tulisan di halaman List memakai "judul". Teks pencarian tetap "anime" karena pencarian film/series baru ada di Langkah 13.
+
+Perbedaan dari rencana:
+
+- Snapshot anime v4 yang tidak lolos validasi baru tidak menggagalkan migrasi: kuncinya tetap dipakai dengan judul seadanya ("Anime #id" bila kosong), supaya catatannya tidak terlepas. Alasannya: satu snapshot rusak tidak boleh menahan seluruh upgrade.
+- Ditambah `tests/syntax.test.mjs` yang mem-parse semua modul `app/`. Alasannya: satu salah sisip `import` di `views/longreview.js` lolos tes unit (modul itu tidak diimpor tes) dan baru ketahuan di browser.
+- Memo pencarian AniList sekarang dikunci dengan id angka AniList (`sourceId`), bukan kunci judul, karena `getById` dipanggil dengan id angka.
+
+Hasil uji:
+
+- `npm test`: 89 lulus (termasuk `tests/titles.test.mjs` baru dan tes backup untuk file skema 3, 4, 5).
+- Edge headless, database v4 (2 anime, satu snapshot rusak, 3 catatan, 1 ulasan panjang, 1 list): layar muncul, database tetap v4 sebelum dipilih; file `cinescope-2026-12-21-sebelum-v5.json` skema 4 berisi 2/3/1/1 data; setelah Lanjutkan database v5 dengan store `titles` dan `credits`, index `byTitle`, 3 catatan dan urutan list tetap; `#/anime/7` membuka halaman judul; dibuka lagi tanpa layar; file skema 4 tadi bisa diimpor balik; instalasi baru tidak melihat layar.
+- 5.000 catatan / 4.000 anime: migrasi sampai Diary tampil ±4,2 detik (sekali saja).
+- Uji ulang List, filter format, statistik, kartu Story, editor, ulasan panjang: tanpa error konsol.
+- Skrip uji manual: `scripts/manual-test/step-12.ps1` (menyalakan 1.3.1 lalu 2.0.0 di port 5180 supaya migrasi diuji dari data sungguhan).

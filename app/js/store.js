@@ -1,8 +1,9 @@
 // IndexedDB wrapper for database "cinescope" (docs/design/04-database-design.md).
 import { AppError, ErrorCode } from './errors.js';
+import { animeToTitle, entryToV5, rankingToV5 } from './logic/migrate.js';
 
 export const DB_NAME = 'cinescope';
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 /**
  * Ordered migrations. Index i upgrades version i → i+1 and runs inside the versionchange
@@ -35,6 +36,35 @@ export const MIGRATIONS = [
   // v3 → v4: rankings ala Podiums (Langkah 11). Adds an empty store; existing data is untouched.
   (db) => {
     db.createObjectStore('rankings', { keyPath: 'id' });
+  },
+  // v4 → v5: anime → titles keyed "anilist:<id>" so films and TV series seasons fit in (Langkah 12).
+  // Entries and lists switch from animeId (number) to titleId (string). Empty store for credits (Langkah 14).
+  // Everything runs in the versionchange transaction: one failure aborts the whole upgrade.
+  (db, txn) => {
+    const titles = db.createObjectStore('titles', { keyPath: 'id' });
+    db.createObjectStore('credits', { keyPath: 'titleId' });
+    const entries = txn.objectStore('entries');
+    entries.deleteIndex('byAnime');
+    entries.createIndex('byTitle', 'titleId');
+    const fail = (err) => { try { txn.abort(); } catch { /* already aborting */ } throw err; };
+    txn.objectStore('anime').getAll().onsuccess = (ev) => {
+      try {
+        for (const a of ev.target.result) titles.put(animeToTitle(a));
+        db.deleteObjectStore('anime');
+      } catch (err) { fail(err); }
+    };
+    entries.openCursor().onsuccess = (ev) => {
+      const cur = ev.target.result;
+      if (!cur) return;
+      cur.update(entryToV5(cur.value));
+      cur.continue();
+    };
+    txn.objectStore('rankings').openCursor().onsuccess = (ev) => {
+      const cur = ev.target.result;
+      if (!cur) return;
+      cur.update(rankingToV5(cur.value));
+      cur.continue();
+    };
   },
 ];
 

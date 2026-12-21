@@ -1,12 +1,11 @@
-// Entry detail (#/catatan/<id>) and anime page (#/anime/<id>) — F6, R6.
+// Entry detail (#/catatan/<id>) and title page (#/judul/<titleId>) — F6, R6.
 import { h, icon, mount } from '../dom.js';
 import { href } from '../router.js';
 import * as entries from '../entries.js';
 import * as longReviews from '../longreviews.js';
 import { cover } from './cover.js';
 import { score, heart, toast, confirmDialog, formatDate, STATUS_LABEL } from './ui.js';
-
-const anilistUrl = id => `https://anilist.co/anime/${encodeURIComponent(id)}`;
+import { displayTitle, sourceLink, KIND_LABEL } from '../logic/titles.js';
 
 /**
  * Clamp the title so the text column is never taller than the cover; the full title shows on hover
@@ -40,16 +39,18 @@ function fitHeroTitle(heroEl, coverEl, textEl, titleEl, full) {
 }
 
 function hero(a) {
-  const sub = a.title.english && a.title.english.toLowerCase() !== a.title.romaji.toLowerCase() ? a.title.english : null;
+  const name = displayTitle(a);
+  const sub = a.title.english && a.title.english.toLowerCase() !== a.title.main.toLowerCase() ? a.title.english : null;
+  const link = sourceLink(a);
   const coverEl = cover(a, { size: 'large', className: 'cover cover-lg' });
-  const titleEl = h('h2', null, a.title.romaji);
+  const titleEl = h('h2', null, name);
   const textEl = h('div', { class: 'hero-text' },
     titleEl,
     sub && h('p', null, sub),
-    h('p', null, [a.year, a.format, a.episodes && `${a.episodes} eps`, ...a.genres.slice(0, 3)].filter(Boolean).join(' · ')),
-    h('a', { class: 'link-btn', href: anilistUrl(a.id), target: '_blank', rel: 'noopener noreferrer' }, 'AniList', icon('external')));
+    h('p', null, [a.kind !== 'anime' && KIND_LABEL[a.kind], a.year, a.kind === 'anime' && a.format, a.episodes && `${a.episodes} eps`, ...a.genres.slice(0, 3)].filter(Boolean).join(' · ')),
+    link && h('a', { class: 'link-btn', href: link.url, target: '_blank', rel: 'noopener noreferrer' }, link.label, icon('external')));
   const heroEl = h('div', { class: 'hero' }, coverEl, textEl);
-  fitHeroTitle(heroEl, coverEl, textEl, titleEl, a.title.romaji);
+  fitHeroTitle(heroEl, coverEl, textEl, titleEl, name);
   return heroEl;
 }
 
@@ -81,7 +82,7 @@ export function entryDetailView({ entryId }) {
   const body = h('div', null);
   Promise.all([entries.get(entryId), longReviews.has(entryId).catch(() => false)]).then(([e, hasLong]) => {
     mount(body,
-      hero(e.anime),
+      hero(e.work),
       h('div', { class: 'verdict' },
         score(e.rating, { size: 'lg' }),
         e.liked ? heart() : null,
@@ -94,17 +95,17 @@ export function entryDetailView({ entryId }) {
         h('a', { class: 'btn btn-ghost', href: href('longReview', { entryId: e.id }) }, icon('slides'), hasLong ? 'Lanjut menulis' : 'Ulasan panjang'),
         h('a', { class: 'link-btn', href: href('entryEdit', { entryId: e.id }) }, icon('edit'), 'Ubah'),
         h('button', { class: 'link-btn link-danger', type: 'button', onclick: () => deleteEntry(e).catch(err => toast(err.message)) }, icon('trash'), 'Hapus'),
-        h('a', { class: 'link-btn', href: href('anime', { animeId: e.animeId }) }, 'Semua catatan')),
+        h('a', { class: 'link-btn', href: href('title', { titleId: e.titleId }) }, 'Semua catatan')),
     );
   }).catch(err => mount(body, notFound(err, h('a', { class: 'btn', href: href('diary') }, 'Ke Diary'))));
   return { title: 'Catatan', back: true, body };
 }
 
-export function animeView({ animeId }) {
+export function titleView({ titleId }) {
   const body = h('div', null);
-  entries.listByAnime(animeId).then(({ anime, entries: list, avgRating }) => {
+  entries.listByTitle(titleId).then(({ work, entries: list, avgRating }) => {
     mount(body,
-      hero(anime),
+      hero(work),
       h('div', { class: 'verdict' },
         score(avgRating, { size: 'lg' }), avgRating != null ? h('span', { class: 'tag' }, 'rata-rata') : null,
         h('span', { class: 'when' }, `${list.length}× dicatat`)),
@@ -115,8 +116,8 @@ export function animeView({ animeId }) {
           e.liked ? heart() : null,
           e.rewatch ? icon('rewatch') : null,
           e.status !== 'completed' ? h('span', { class: 'tag' }, STATUS_LABEL[e.status]) : null)))),
-      h('div', { class: 'actions' }, h('a', { class: 'btn', href: href('entryNew', { animeId }) }, icon('plus'), 'Catat lagi')),
+      h('div', { class: 'actions' }, h('a', { class: 'btn', href: href('entryNew', { titleId }) }, icon('plus'), 'Catat lagi')),
     );
-  }).catch(err => mount(body, notFound(err, h('a', { class: 'btn', href: href('entryNew', { animeId }) }, 'Catat anime ini'))));
-  return { title: 'Anime', back: true, body };
+  }).catch(err => mount(body, notFound(err, h('a', { class: 'btn', href: href('entryNew', { titleId }) }, 'Catat judul ini'))));
+  return { title: 'Judul', back: true, body };
 }

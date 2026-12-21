@@ -34,7 +34,7 @@ export async function create({ kind = 'ranked', title } = {}) {
   return rec;
 }
 
-/** Delete anime snapshots that no entry and no ranking uses any more (R7). Runs inside `s`. */
+/** Delete title snapshots (and their cached credits) that no entry and no list uses any more (R7). Runs inside `s`. */
 async function dropOrphans(s, ids) {
   if (!ids.length) return [];
   const rankings = await req(s.rankings.getAll());
@@ -42,25 +42,26 @@ async function dropOrphans(s, ids) {
   const dropped = [];
   for (const id of ids) {
     if (ranked.has(id)) continue;
-    if ((await req(s.entries.index('byAnime').count(id))) > 0) continue;
-    await req(s.anime.delete(id));
+    if ((await req(s.entries.index('byTitle').count(id))) > 0) continue;
+    await req(s.titles.delete(id));
+    await req(s.credits.delete(id));
     dropped.push(id);
   }
   return dropped;
 }
 
 /**
- * Save title / kind / items (autosave). Every animeId must have a stored snapshot.
+ * Save title / kind / items (autosave). Every titleId must have a stored snapshot.
  * @returns {Promise<object>} the stored ranking
  */
 export async function save(id, patch) {
   let dropped = [];
-  const rec = await tx(['rankings', 'anime', 'entries'], 'readwrite', async s => {
+  const rec = await tx(['rankings', 'titles', 'entries', 'credits'], 'readwrite', async s => {
     const cur = await req(s.rankings.get(id));
     if (!cur) throw new AppError(ErrorCode.RANKING_NOT_FOUND, undefined, { id });
     const data = validateRanking({ title: patch.title ?? cur.title, kind: patch.kind ?? cur.kind, items: patch.items ?? cur.items });
-    for (const animeId of data.items) {
-      if (!(await req(s.anime.get(animeId)))) throw new AppError(ErrorCode.ANIME_NOT_FOUND, undefined, { animeId });
+    for (const titleId of data.items) {
+      if (!(await req(s.titles.get(titleId)))) throw new AppError(ErrorCode.TITLE_NOT_FOUND, undefined, { titleId });
     }
     const next = { ...cur, ...data, updatedAt: Date.now() };
     await req(s.rankings.put(next));
@@ -75,13 +76,13 @@ export async function save(id, patch) {
 /** Delete a ranking; returns undo (R6 style, same window as entries). */
 export async function remove(id) {
   let dropped = [];
-  const removed = await tx(['rankings', 'anime', 'entries'], 'readwrite', async s => {
+  const removed = await tx(['rankings', 'titles', 'entries', 'credits'], 'readwrite', async s => {
     const cur = await req(s.rankings.get(id));
     if (!cur) throw new AppError(ErrorCode.RANKING_NOT_FOUND, undefined, { id });
-    const snapshots = await Promise.all(cur.items.map(a => req(s.anime.get(a))));
+    const snapshots = await Promise.all(cur.items.map(a => req(s.titles.get(a))));
     await req(s.rankings.delete(id));
     dropped = await dropOrphans(s, cur.items);
-    return { cur, anime: snapshots.filter(a => a && dropped.includes(a.id)) };
+    return { cur, titles: snapshots.filter(a => a && dropped.includes(a.id)) };
   });
   if (dropped.length) entries.invalidate();
   emit();
@@ -92,11 +93,11 @@ export async function remove(id) {
     undo: async () => {
       if (used || Date.now() > expiresAt) throw new AppError(ErrorCode.RANKING_NOT_FOUND, 'Waktu untuk mengurungkan sudah habis.');
       used = true;
-      await tx(['rankings', 'anime'], 'readwrite', async s => {
-        for (const a of removed.anime) await req(s.anime.put(a));
+      await tx(['rankings', 'titles'], 'readwrite', async s => {
+        for (const a of removed.titles) await req(s.titles.put(a));
         await req(s.rankings.put(removed.cur));
       });
-      if (removed.anime.length) entries.invalidate();
+      if (removed.titles.length) entries.invalidate();
       emit();
       return removed.cur;
     },

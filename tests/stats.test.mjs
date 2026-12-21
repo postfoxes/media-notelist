@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { computeStats, ratingBucket, TOP_GENRES } from '../app/js/logic/stats.js';
 
 const anime = new Map([
-  [1, { genres: ['Drama', 'Sports'] }],
-  [2, { genres: ['Comedy'] }],
-  [3, { genres: ['Drama', 'Drama'] }],
+  ['anilist:1', { genres: ['Drama', 'Sports'] }],
+  ['anilist:2', { genres: ['Comedy'] }],
+  ['anilist:3', { genres: ['Drama', 'Drama'] }],
 ]);
-const e = (animeId, watchedOn, rating, extra = {}) => ({ animeId, watchedOn, rating, status: 'completed', liked: false, rewatch: false, ...extra });
+const e = (n, watchedOn, rating, extra = {}) => ({ titleId: `anilist:${n}`, watchedOn, rating, status: 'completed', liked: false, rewatch: false, ...extra });
 const ENTRIES = [
   e(1, '2025-03-01', 85, { liked: true }),
   e(1, '2026-01-10', 90, { rewatch: true }),
@@ -23,7 +23,7 @@ test('ratingBucket maps tenths to 1-10', () => {
 test('totals, histogram and status over all years', () => {
   const s = computeStats(ENTRIES, anime);
   assert.equal(s.total, 5);
-  assert.equal(s.anime, 3);
+  assert.equal(s.titles, 3);
   assert.equal(s.rated, 4);
   assert.equal(s.average, 84); // (85+90+61+100)/4 = 84
   assert.equal(s.liked, 1);
@@ -57,11 +57,11 @@ test('genres count each entry once per genre, by count then average', () => {
   assert.equal(s.topGenres[0].average, 88); // (85+90)/2 = 87.5 -> 88
 });
 
-test('genres capped and missing anime ignored', () => {
-  const many = new Map([[9, { genres: Array.from({ length: 12 }, (_, i) => `G${i}`) }]]);
+test('genres capped and missing titles ignored', () => {
+  const many = new Map([['anilist:9', { genres: Array.from({ length: 12 }, (_, i) => `G${i}`) }]]);
   const s = computeStats([e(9, '2026-01-01', 70), e(404, '2026-01-02', 50)], many);
   assert.equal(s.topGenres.length, TOP_GENRES);
-  assert.equal(s.anime, 2);
+  assert.equal(s.titles, 2);
 });
 
 test('empty collection', () => {

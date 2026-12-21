@@ -4,7 +4,9 @@
 // objects, so "__proto__" keys cannot pollute prototypes), every field is type/length checked, and an
 // invalid record is skipped and reported instead of failing the whole import.
 import { AppError, ErrorCode } from '../errors.js';
-import { validateEntryInput, normalizeAnime, shouldReplaceAnime, todayLocal, REVIEW_MAX } from './rules.js';
+import { validateEntryInput, shouldReplaceTitle, todayLocal, REVIEW_MAX } from './rules.js';
+import { normalizeTitle, anilistId } from './titles.js';
+import { animeToTitle } from './migrate.js';
 import { validateLongReview, isEmptyLongReview } from './longreview.js';
 import { validateRanking, LIST_MAX } from './ranking.js';
 
@@ -27,13 +29,13 @@ export function localIso(d = new Date()) {
 export const backupFileName = (d = new Date()) => `cinescope-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
 
 /** The object written to the backup file. Stores are passed as arrays straight from IndexedDB. */
-export function buildBackup({ anime, entries, longReviews, rankings = [] }, { schemaVersion, appVersion, now = new Date() }) {
+export function buildBackup({ titles, entries, longReviews, rankings = [] }, { schemaVersion, appVersion, now = new Date() }) {
   return {
     format: BACKUP_FORMAT,
     schemaVersion,
     appVersion,
     exportedAt: localIso(now),
-    data: { anime, entries, longReviews, rankings },
+    data: { titles, entries, longReviews, rankings },
   };
 }
 
@@ -52,17 +54,20 @@ function migrateEntry(e, fromVersion) {
   return rating;
 }
 
-function cleanEntry(raw, fromVersion, animeIds, today) {
+// v1–v4 files link entries and lists to anime by AniList number; v5 by title id (Langkah 12).
+const linkId = (v, fromVersion) => (fromVersion < 5 ? (Number.isInteger(v) && v > 0 ? anilistId(v) : null) : v);
+
+function cleanEntry(raw, fromVersion, titleIds, today) {
   if (!isObj(raw)) return { reason: 'bukan objek' };
   const id = own(raw, 'id');
   if (typeof id !== 'string' || !ID_RE.test(id)) return { reason: 'id tidak valid' };
-  const animeId = own(raw, 'animeId');
-  if (!animeIds.has(animeId)) return { id, reason: 'anime tidak ada di file' };
+  const titleId = linkId(own(raw, fromVersion < 5 ? 'animeId' : 'titleId'), fromVersion);
+  if (!titleIds.has(titleId)) return { id, reason: 'judul tidak ada di file' };
   const review = own(raw, 'review');
   let fields;
   try {
     fields = validateEntryInput({
-      animeId,
+      titleId,
       rating: migrateEntry(raw, fromVersion) ?? null,
       status: own(raw, 'status'),
       watchedOn: own(raw, 'watchedOn'),
@@ -78,7 +83,7 @@ function cleanEntry(raw, fromVersion, animeIds, today) {
   const createdAt = time(own(raw, 'createdAt')) ?? Date.now();
   return {
     entry: {
-      id, animeId: fields.animeId, rating: fields.rating, status: fields.status, watchedOn: fields.watchedOn,
+      id, titleId: fields.titleId, rating: fields.rating, status: fields.status, watchedOn: fields.watchedOn,
       liked: fields.liked, rewatch: fields.rewatch ?? false, review: fields.review, spoiler: fields.spoiler,
       createdAt, updatedAt: time(own(raw, 'updatedAt')) ?? createdAt,
     },
@@ -105,13 +110,13 @@ function cleanLongReview(raw, entryIds) {
   return { review: { entryId, ...data, createdAt, updatedAt: time(own(raw, 'updatedAt')) ?? createdAt } };
 }
 
-function cleanRanking(raw, animeIds) {
+function cleanRanking(raw, titleIds, fromVersion) {
   if (!isObj(raw)) return { reason: 'bukan objek' };
   const id = own(raw, 'id');
   if (typeof id !== 'string' || !ID_RE.test(id)) return { reason: 'id tidak valid' };
   const items = own(raw, 'items');
-  // Anime missing from the file cannot be shown: drop those positions, keep the rest in order.
-  const kept = Array.isArray(items) ? items.filter(a => animeIds.has(a)) : items;
+  // Titles missing from the file cannot be shown: drop those positions, keep the rest in order.
+  const kept = Array.isArray(items) ? items.map(a => linkId(a, fromVersion)).filter(a => titleIds.has(a)) : items;
   let data;
   try {
     data = validateRanking({ title: own(raw, 'title'), kind: own(raw, 'kind'), items: Array.isArray(kept) ? kept.slice(0, LIST_MAX) : kept });
@@ -127,8 +132,8 @@ function cleanRanking(raw, animeIds) {
  * Parse and validate a backup file's text.
  * @param {string} text
  * @param {{ schemaVersion: number, today?: string }} app current schema version of the app
- * @returns {{ schemaVersion, appVersion, exportedAt, anime: object[], entries: object[], longReviews: object[], rankings: object[],
- *            skipped: { kind: 'anime'|'entries'|'longReviews'|'rankings', id?: any, reason: string }[] }}
+ * @returns {{ schemaVersion, appVersion, exportedAt, titles: object[], entries: object[], longReviews: object[], rankings: object[],
+ *            skipped: { kind: 'titles'|'entries'|'longReviews'|'rankings', id?: any, reason: string }[] }}
  * @throws {AppError} IMPORT_INVALID_FILE, IMPORT_UNSUPPORTED_VERSION
  */
 export function parseBackup(text, { schemaVersion, today = todayLocal() }) {
@@ -148,27 +153,29 @@ export function parseBackup(text, { schemaVersion, today = todayLocal() }) {
     if (v.length > MAX_RECORDS) throw new AppError(ErrorCode.IMPORT_INVALID_FILE, `Terlalu banyak data di file (${k}).`);
     return v;
   };
-  const rawAnime = list('anime');
+  const rawTitles = list(version < 5 ? 'anime' : 'titles');
   const rawEntries = list('entries');
   const rawLong = list('longReviews');
   const rawRankings = list('rankings');
 
   const skipped = [];
-  const animeById = new Map();
-  for (const raw of rawAnime) {
+  const titleById = new Map();
+  for (const raw of rawTitles) {
     try {
-      const a = normalizeAnime(raw, 0);   // missing fetchedAt = oldest, never overrides stored data
-      const prev = animeById.get(a.id);
-      if (!prev || a.fetchedAt > prev.fetchedAt) animeById.set(a.id, a);
+      // Missing fetchedAt = oldest, never overrides stored data. v1–v4 anime records convert like the v5 migration.
+      const a = version < 5 ? animeToTitle(raw, 0) : normalizeTitle(raw, 0);
+      const prev = titleById.get(a.id);
+      if (!prev || a.fetchedAt > prev.fetchedAt) titleById.set(a.id, a);
     } catch (err) {
       if (!(err instanceof AppError)) throw err;
-      skipped.push({ kind: 'anime', id: Number.isInteger(own(raw, 'id')) ? own(raw, 'id') : undefined, reason: 'data anime tidak valid' });
+      const rid = own(raw, 'id');
+      skipped.push({ kind: 'titles', id: typeof rid === 'string' || Number.isInteger(rid) ? String(rid).slice(0, 60) : undefined, reason: 'data judul tidak valid' });
     }
   }
   const entries = [];
   const entryIds = new Set();
   for (const raw of rawEntries) {
-    const r = cleanEntry(raw, version, animeById, today);
+    const r = cleanEntry(raw, version, titleById, today);
     if (!r.entry) { skipped.push({ kind: 'entries', id: r.id, reason: r.reason }); continue; }
     if (entryIds.has(r.entry.id)) { skipped.push({ kind: 'entries', id: r.entry.id, reason: 'id ganda di file' }); continue; }
     entryIds.add(r.entry.id);
@@ -177,15 +184,15 @@ export function parseBackup(text, { schemaVersion, today = todayLocal() }) {
   const rankings = [];
   const rankingIds = new Set();
   for (const raw of rawRankings) {
-    const r = cleanRanking(raw, animeById);
+    const r = cleanRanking(raw, titleById, version);
     if (!r.ranking) { skipped.push({ kind: 'rankings', id: r.id, reason: r.reason }); continue; }
     if (rankingIds.has(r.ranking.id)) { skipped.push({ kind: 'rankings', id: r.ranking.id, reason: 'id ganda di file' }); continue; }
     rankingIds.add(r.ranking.id);
     rankings.push(r.ranking);
   }
-  // Anime used by no valid entry and no ranking is dropped (R7).
-  const used = new Set([...entries.map(e => e.animeId), ...rankings.flatMap(r => r.items)]);
-  const anime = [...animeById.values()].filter(a => used.has(a.id));
+  // A title used by no valid entry and no list is dropped (R7).
+  const used = new Set([...entries.map(e => e.titleId), ...rankings.flatMap(r => r.items)]);
+  const titles = [...titleById.values()].filter(a => used.has(a.id));
   const longReviews = [];
   const longIds = new Set();
   for (const raw of rawLong) {
@@ -201,29 +208,29 @@ export function parseBackup(text, { schemaVersion, today = todayLocal() }) {
     schemaVersion: version,
     appVersion: typeof appVersion === 'string' ? appVersion.slice(0, 20) : null,
     exportedAt: typeof exportedAt === 'string' && !Number.isNaN(Date.parse(exportedAt)) ? exportedAt.slice(0, 40) : null,
-    anime, entries, longReviews, rankings, skipped,
+    titles, entries, longReviews, rankings, skipped,
   };
 }
 
 /**
  * What a "merge" import writes, given what is already stored.
- * Entries whose id exists are skipped; anime are written when missing or newer in the file;
+ * Entries whose id exists are skipped; titles are written when missing or newer in the file;
  * a long review is written when its entry is new, or the stored entry has none yet.
  * Rankings are added when their id is not stored yet (a stored ranking is never overwritten).
- * @param {{ entryIds: Set<string>, animeById: Map<number, object>, longReviewIds: Set<string>, rankingIds?: Set<string> }} existing
+ * @param {{ entryIds: Set<string>, titleById: Map<string, object>, longReviewIds: Set<string>, rankingIds?: Set<string> }} existing
  */
 export function planMerge(existing, parsed) {
   const entries = parsed.entries.filter(e => !existing.entryIds.has(e.id));
   const rankingIds = existing.rankingIds || new Set();
   const rankings = (parsed.rankings || []).filter(r => !rankingIds.has(r.id));
-  const needed = new Set([...entries.map(e => e.animeId), ...rankings.flatMap(r => r.items)]);
-  const anime = parsed.anime.filter(a => {
-    const stored = existing.animeById.get(a.id);
-    return stored ? shouldReplaceAnime(stored, a) : needed.has(a.id);
+  const needed = new Set([...entries.map(e => e.titleId), ...rankings.flatMap(r => r.items)]);
+  const titles = parsed.titles.filter(a => {
+    const stored = existing.titleById.get(a.id);
+    return stored ? shouldReplaceTitle(stored, a) : needed.has(a.id);
   });
   const longReviews = parsed.longReviews.filter(r => !existing.longReviewIds.has(r.entryId));
   return {
-    anime, entries, longReviews, rankings,
+    titles, entries, longReviews, rankings,
     skippedExisting: parsed.entries.length - entries.length,
   };
 }

@@ -7,11 +7,11 @@ export const TOP_GENRES = 8;
 export const ratingBucket = r => Math.min(10, Math.floor(r / 10));
 
 /**
- * @param {Array<{animeId:number, rating:number|null, status:string, watchedOn:string, liked:boolean, rewatch:boolean}>} entries
- * @param {Map<number, {genres?: string[]}>} animeById
+ * @param {Array<{titleId:string, rating:number|null, status:string, watchedOn:string, liked:boolean, rewatch:boolean}>} entries
+ * @param {Map<string, {genres?: string[]}>} titleById
  * @param {{ year?: number|null }} [opts] limit to one watch year; perPeriod is then per month
  */
-export function computeStats(entries, animeById, { year = null } = {}) {
+export function computeStats(entries, titleById, { year = null } = {}) {
   const list = year ? entries.filter(e => e.watchedOn.startsWith(`${year}-`)) : entries;
   const total = list.length;
   const rated = list.filter(e => e.rating != null);
@@ -22,18 +22,18 @@ export function computeStats(entries, animeById, { year = null } = {}) {
   const periods = new Map();
   const genres = new Map();
   const status = { completed: 0, watching: 0, dropped: 0 };
-  const anime = new Set();
+  const titles = new Set();
   let liked = 0, rewatch = 0;
   for (const e of list) {
     const key = year ? Number(e.watchedOn.slice(5, 7)) : Number(e.watchedOn.slice(0, 4));
     if (!periods.has(key)) periods.set(key, []);
     periods.get(key).push(e);
-    for (const g of new Set(animeById.get(e.animeId)?.genres || [])) {
+    for (const g of new Set(titleById.get(e.titleId)?.genres || [])) {
       if (!genres.has(g)) genres.set(g, []);
       genres.get(g).push(e);
     }
     if (e.status in status) status[e.status] += 1;
-    anime.add(e.animeId);
+    titles.add(e.titleId);
     if (e.liked) liked += 1;
     if (e.rewatch) rewatch += 1;
   }
@@ -49,7 +49,7 @@ export function computeStats(entries, animeById, { year = null } = {}) {
     .slice(0, TOP_GENRES);
 
   return {
-    year, total, anime: anime.size, rated: rated.length, average: averageRating(rated), liked, rewatch, status,
+    year, total, titles: titles.size, rated: rated.length, average: averageRating(rated), liked, rewatch, status,
     ratingHistogram, perPeriod, topGenres,
   };
 }

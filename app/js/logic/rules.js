@@ -1,6 +1,7 @@
-// Pure rules for entries and anime snapshots: no DOM, no IndexedDB, so they run in Node tests.
+// Pure rules for entries and title snapshots: no DOM, no IndexedDB, so they run in Node tests.
 // Source: docs/design/04-database-design.md (fields, R1–R8) and 05-api-design.md (validation).
 import { AppError, ErrorCode } from '../errors.js';
+import { isTitleId } from './titles.js';
 
 export const STATUSES = Object.freeze(['completed', 'watching', 'dropped']);
 export const REVIEW_MAX = 10_000;
@@ -44,9 +45,9 @@ export function validateEntryInput(input, { today = todayLocal(), partial = fals
   const out = {};
   const fields = {};
 
-  if (has('animeId')) {
-    if (Number.isInteger(src.animeId) && src.animeId > 0) out.animeId = src.animeId;
-    else fields.animeId = 'harus ID AniList (bilangan bulat positif)';
+  if (has('titleId')) {
+    if (isTitleId(src.titleId)) out.titleId = src.titleId;
+    else fields.titleId = 'kunci judul tidak valid';
   }
   if (has('rating')) {
     if (src.rating == null) out.rating = null;
@@ -82,39 +83,8 @@ export function validateEntryInput(input, { today = todayLocal(), partial = fals
   return out;
 }
 
-const str = (v, max = TITLE_MAX) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
-const int = v => (Number.isInteger(v) ? v : null);
-const httpsUrl = v => (typeof v === 'string' && /^https:\/\/s4\.anilist\.co\//.test(v) ? v : null);
-const hexColor = v => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null);
-
-/**
- * Build a clean AnimeSnapshot by copying only known fields (also guards against prototype pollution, S3).
- * @throws {AppError} VALIDATION_FAILED if id or romaji title is missing
- */
-export function normalizeAnime(raw, now = Date.now()) {
-  const r = raw && typeof raw === 'object' ? raw : {};
-  const t = r.title && typeof r.title === 'object' ? r.title : {};
-  const c = r.cover && typeof r.cover === 'object' ? r.cover : {};
-  const snap = {
-    id: Number.isInteger(r.id) && r.id > 0 ? r.id : null,
-    title: { romaji: str(t.romaji), english: str(t.english), native: str(t.native) },
-    year: int(r.year),
-    season: ['WINTER', 'SPRING', 'SUMMER', 'FALL'].includes(r.season) ? r.season : null,
-    format: str(r.format, 20),
-    episodes: int(r.episodes),
-    genres: Array.isArray(r.genres) ? r.genres.map(g => str(g, 40)).filter(Boolean).slice(0, 20) : [],
-    cover: { medium: httpsUrl(c.medium), large: httpsUrl(c.large), color: hexColor(c.color) },
-    fetchedAt: Number.isFinite(r.fetchedAt) ? r.fetchedAt : now,
-  };
-  const fields = {};
-  if (!snap.id) fields.id = 'wajib ID AniList';
-  if (!snap.title.romaji) fields.title = 'wajib judul romaji';
-  if (Object.keys(fields).length) throw new AppError(ErrorCode.VALIDATION_FAILED, 'Data anime tidak valid.', { fields });
-  return snap;
-}
-
 /** Should the stored snapshot be replaced by the incoming one? (newer data, or stored one is stale — R8) */
-export function shouldReplaceAnime(stored, incoming, now = Date.now()) {
+export function shouldReplaceTitle(stored, incoming, now = Date.now()) {
   if (!stored) return true;
   if (incoming.fetchedAt > stored.fetchedAt) return true;
   return now - stored.fetchedAt > SNAPSHOT_MAX_AGE_MS && incoming.fetchedAt >= stored.fetchedAt;
@@ -132,34 +102,35 @@ export const FORMAT_LABEL = Object.freeze({ TV: 'Serial TV', TV_SHORT: 'TV pende
 /**
  * Filter entries for the diary.
  * @param {Array<object>} entries
- * @param {Map<number, object>} animeById
- * @param {{ q?: string, status?: string, ratingMin?: number, ratingMax?: number, unrated?: boolean, year?: number, liked?: boolean, format?: string }} [filter]
+ * @param {Map<string, object>} titleById
+ * @param {{ q?: string, status?: string, ratingMin?: number, ratingMax?: number, unrated?: boolean, year?: number, liked?: boolean, format?: string, kind?: string }} [filter]
  */
-// Lower-cased searchable title per anime snapshot (snapshots are replaced, never mutated).
+// Lower-cased searchable title per title snapshot (snapshots are replaced, never mutated).
 const haystacks = new WeakMap();
-function haystack(anime) {
-  if (!anime) return '';
-  let s = haystacks.get(anime);
+function haystack(work) {
+  if (!work) return '';
+  let s = haystacks.get(work);
   if (s == null) {
-    const t = anime.title || {};
-    s = [t.romaji, t.english, t.native].filter(Boolean).join(' ').toLowerCase();
-    haystacks.set(anime, s);
+    const t = work.title || {};
+    s = [t.main, t.english, t.native].filter(Boolean).join(' ').toLowerCase();
+    haystacks.set(work, s);
   }
   return s;
 }
 
-export function filterEntries(entries, animeById, filter = {}) {
+export function filterEntries(entries, titleById, filter = {}) {
   const q = (filter.q || '').trim().toLowerCase();
   return entries.filter(e => {
     if (filter.status && e.status !== filter.status) return false;
     if (filter.liked && !e.liked) return false;
-    if (filter.format && animeById.get(e.animeId)?.format !== filter.format) return false;
+    if (filter.kind && titleById.get(e.titleId)?.kind !== filter.kind) return false;
+    if (filter.format && titleById.get(e.titleId)?.format !== filter.format) return false;
     if (filter.unrated && e.rating != null) return false;
     if (filter.year && !e.watchedOn.startsWith(String(filter.year))) return false;
     if (filter.ratingMin != null && (e.rating == null || e.rating < filter.ratingMin)) return false;
     if (filter.ratingMax != null && (e.rating == null || e.rating > filter.ratingMax)) return false;
     if (q) {
-      if (!haystack(animeById.get(e.animeId)).includes(q)) return false;
+      if (!haystack(titleById.get(e.titleId)).includes(q)) return false;
     }
     return true;
   });

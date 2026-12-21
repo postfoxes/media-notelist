@@ -6,6 +6,7 @@ import { ErrorCode } from '../errors.js';
 import { render, toFile, THEMES } from '../storycard.js';
 import { canShareFiles, shareFile, download } from '../share.js';
 import { toast } from './ui.js';
+import { displayTitle } from '../logic/titles.js';
 
 const THEME_LABEL = { cover: 'Warna cover', dark: 'Gelap', light: 'Terang' };
 const THEME_KEY = 'storyTheme';
@@ -23,7 +24,7 @@ export function storyView({ entryId }) {
     let busy = 0;
 
     const frame = h('div', { class: 'story-frame', 'aria-busy': 'true' });
-    const img = h('img', { class: 'story-img', alt: `Kartu Story ${entry.anime.title.romaji}`, width: 1080, height: 1920 });
+    const img = h('img', { class: 'story-img', alt: `Kartu Story ${displayTitle(entry.work)}`, width: 1080, height: 1920 });
     frame.append(img);
     const status = h('p', { class: 'msg', role: 'status' });
 
@@ -70,7 +71,7 @@ export function storyView({ entryId }) {
 
     shareBtn.addEventListener('click', () => {
       if (!file) return;
-      shareFile(file, { title: entry.anime.title.romaji })   // no await before this call (user gesture)
+      shareFile(file, { title: displayTitle(entry.work) })   // no await before this call (user gesture)
         .then(() => toast('Dibagikan.'))
         .catch(err => {
           if (err.code === ErrorCode.SHARE_CANCELLED) return;

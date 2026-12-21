@@ -2,6 +2,16 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [2.0.0] - 2026-12-21
+
+### Diubah
+- **Model data umum untuk anime, film, dan TV series** (skema database 5). Koleksi sekarang menyimpan "judul" dengan kunci per sumber (`anilist:21`, nanti `tmdb-movie:550`, `tmdb-tv:1399:2`, `manual:<uuid>`). Belum ada pencarian film dan series; itu Langkah 13 (2.1.0).
+- Halaman judul pindah ke `#/judul/<kunci>`. Tautan lama `#/anime/<id>` dan `#/catatan/baru/<id>` tetap terbuka.
+- File backup sekarang skema 5 (`data.titles`). File dari versi 0.x dan 1.x tetap bisa diimpor.
+
+### Ditambahkan
+- Layar **Pembaruan data** sekali saat membuka 2.0.0 pertama kali, bila sudah ada catatan: tombol "Unduh backup dulu" menyimpan data dalam bentuk lama sebelum diubah, lalu "Lanjutkan".
+
 ## [1.3.1] - 2026-12-21
 
 ### Ditambahkan

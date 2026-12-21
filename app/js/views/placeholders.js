@@ -2,7 +2,7 @@
 import { searchView } from './search.js';
 import { diaryView } from './diary.js';
 import { newEntryView, editEntryView } from './editor.js';
-import { entryDetailView, animeView } from './detail.js';
+import { entryDetailView, titleView } from './detail.js';
 import { storyView } from './story.js';
 import { longReviewView } from './longreview.js';
 import { slidesView } from './slides.js';
@@ -20,7 +20,7 @@ export const views = {
   entryNew: newEntryView,
   entryDetail: entryDetailView,
   entryEdit: editEntryView,
-  anime: animeView,
+  title: titleView,
   story: storyView,
   longReview: longReviewView,
   slides: slidesView,

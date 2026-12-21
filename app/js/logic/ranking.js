@@ -1,7 +1,8 @@
-// Lists (F12, Langkah 11): an ordered list of anime, with or without ranks. Pure: no DOM, no IndexedDB.
+// Lists (F12, Langkah 11): an ordered list of titles (anime, films, TV series seasons), with or without ranks. Pure: no DOM, no IndexedDB.
 // Kind 'ranked': position 0 = juara 1, shown on a podium. Kind 'plain': order is display order only.
 // Stored in IndexedDB store `rankings` (name kept from the first version of this step).
 import { AppError, ErrorCode } from '../errors.js';
+import { isTitleId } from './titles.js';
 
 export const KINDS = Object.freeze(['ranked', 'plain']);
 export const KIND_LABEL = Object.freeze({ ranked: 'Berperingkat', plain: 'Tanpa peringkat' });
@@ -15,11 +16,10 @@ export const DEFAULT_TITLE = Object.freeze({ ranked: 'Favoritku', plain: 'List b
 const LEGACY_KIND = Object.freeze({ podium: 'ranked', top: 'ranked' });
 export const normalizeKind = k => (typeof k === 'string' && Object.hasOwn(LEGACY_KIND, k) ? LEGACY_KIND[k] : k);
 
-const isAnimeId = v => Number.isInteger(v) && v > 0 && v < 1e9;
 
 /**
  * Validate and copy the editable fields of a list (only known fields, new objects).
- * Items: unique positive integers, at most LIST_MAX.
+ * Items: unique title ids ("anilist:1", "tmdb-movie:2", …), at most LIST_MAX.
  * @returns {{ title: string, kind: 'ranked'|'plain', items: number[] }}
  * @throws {AppError} VALIDATION_FAILED with details.fields
  */
@@ -31,9 +31,9 @@ export function validateRanking(input) {
   if (!title) fields.title = 'wajib diisi';
   else if (title.length > LIST_TITLE_MAX) fields.title = `maks ${LIST_TITLE_MAX} karakter`;
   const items = input?.items ?? [];
-  if (!Array.isArray(items) || !items.every(isAnimeId)) fields.items = 'daftar anime tidak valid';
-  else if (new Set(items).size !== items.length) fields.items = 'anime ganda';
-  else if (items.length > LIST_MAX) fields.items = `maks ${LIST_MAX} anime`;
+  if (!Array.isArray(items) || !items.every(isTitleId)) fields.items = 'daftar judul tidak valid';
+  else if (new Set(items).size !== items.length) fields.items = 'judul ganda';
+  else if (items.length > LIST_MAX) fields.items = `maks ${LIST_MAX} judul`;
   if (Object.keys(fields).length) throw new AppError(ErrorCode.VALIDATION_FAILED, undefined, { fields });
   return { title, kind, items: [...items] };
 }
@@ -48,24 +48,24 @@ export function moveItem(items, from, to) {
   return out;
 }
 
-/** animeIds that leave the ranking set when `before` becomes `after` (for snapshot clean-up, R7). */
+/** titleIds that leave the ranking set when `before` becomes `after` (for snapshot clean-up, R7). */
 export function removedIds(before, after) {
   const keep = new Set(after);
   return before.filter(id => !keep.has(id));
 }
 
 /**
- * Candidates for a list: every anime in the collection with its latest rating, best first.
- * @param {Array<{animeId:number, rating:number|null, watchedOn:string, createdAt:number}>} entries
+ * Candidates for a list: every title in the collection with its latest rating, best first.
+ * @param {Array<{titleId:string, rating:number|null, watchedOn:string, createdAt:number}>} entries
  */
 export function candidates(entries) {
   const best = new Map();
   for (const e of entries) {
-    const prev = best.get(e.animeId);
-    if (!prev || e.watchedOn > prev.watchedOn || (e.watchedOn === prev.watchedOn && e.createdAt > prev.createdAt)) best.set(e.animeId, e);
+    const prev = best.get(e.titleId);
+    if (!prev || e.watchedOn > prev.watchedOn || (e.watchedOn === prev.watchedOn && e.createdAt > prev.createdAt)) best.set(e.titleId, e);
   }
   return [...best.values()]
-    .map(e => ({ animeId: e.animeId, rating: e.rating, watchedOn: e.watchedOn }))
+    .map(e => ({ titleId: e.titleId, rating: e.rating, watchedOn: e.watchedOn }))
     .sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1) || (b.watchedOn > a.watchedOn ? 1 : b.watchedOn < a.watchedOn ? -1 : 0));
 }
 

@@ -9,6 +9,7 @@ import { cover } from './cover.js';
 import { logError } from '../errorlog.js';
 import { ratingInput, toast } from './ui.js';
 import { plan, ready, renderSlide } from '../slides.js';
+import { displayTitle } from '../logic/titles.js';
 import {
   HOOK_MAX, QUOTE_MAX_LONG, SECTION_TITLE_MAX, SECTION_BODY_MAX, SECTIONS_MAX, SLIDES_MAX, DEFAULT_TITLES,
   SLIDE_ITEMS_MAX, SLIDE_BODY_MAX, validateLongReview, slideFit, sectionsToSlides, isShareable, sectionHasContent,
@@ -214,11 +215,11 @@ export function longReviewView({ entryId }) {
       location.hash = href('slides', { entryId });
     });
 
-    const a = entry.anime;
+    const a = entry.work;
     mount(body,
       h('div', { class: 'lr-anime' },
         cover(a, { size: 'medium', className: 'cover cover-sm' }),
-        h('div', null, h('h2', null, a.title.romaji), h('p', { class: 'muted' }, 'Ulasan panjang · carousel TikTok'))),
+        h('div', null, h('h2', null, displayTitle(a)), h('p', { class: 'muted' }, 'Ulasan panjang · carousel TikTok'))),
       h('fieldset', { class: 'field' }, h('legend', null, 'Cara menulis'), modes),
       h('datalist', { id: 'lr-titles' }, DEFAULT_TITLES.map(t => h('option', { value: t }))),
       h('div', { class: 'field' }, h('label', { for: 'lr-hook', class: 'field-label' }, 'Pembuka'), hook),

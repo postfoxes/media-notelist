@@ -8,8 +8,9 @@ import { KINDS, KIND_LABEL, LIST_TITLE_MAX, LIST_MAX, moveItem } from '../logic/
 import { cover } from './cover.js';
 import { score, toast, confirmDialog } from './ui.js';
 import { logError } from '../errorlog.js';
+import { displayTitle, isTitleId } from '../logic/titles.js';
 
-const titleOf = a => a?.title?.romaji || 'Anime';
+const titleOf = a => (a ? displayTitle(a) : 'Judul');
 
 // ---------- list ----------
 
@@ -32,19 +33,19 @@ export function rankingsView() {
       mount(out, h('section', { class: 'empty' },
         h('h2', null, 'Belum ada list'),
         h('p', null, can.length
-          ? 'Kumpulkan anime dari koleksimu jadi list, dengan peringkat juara atau tanpa, lalu bagikan ke Story.'
-          : 'List disusun dari anime di koleksimu. Catat anime dulu.'),
+          ? 'Kumpulkan judul dari koleksimu jadi list, dengan peringkat juara atau tanpa, lalu bagikan ke Story.'
+          : 'List disusun dari judul di koleksimu. Catat sesuatu dulu.'),
         can.length ? null : h('a', { class: 'btn', href: href('search') }, icon('search'), 'Cari anime')));
       return;
     }
-    const animeOf = await Promise.all(list.map(r => Promise.all(r.items.slice(0, 5).map(id => entries.getAnime(id)))));
+    const animeOf = await Promise.all(list.map(r => Promise.all(r.items.slice(0, 5).map(id => entries.getTitle(id)))));
     mount(out, h('ul', { class: 'rk-cards' }, list.map((r, i) =>
       h('li', null, h('a', { class: 'rk-card', href: href('ranking', { rankingId: r.id }) },
         h('span', { class: 'rk-strip', 'aria-hidden': 'true' },
           animeOf[i].length ? animeOf[i].map(a => cover(a, { className: 'cover cover-sm' })) : h('span', { class: 'rk-strip-empty' }, 'Kosong')),
         h('span', { class: 'rk-card-main' },
           h('strong', null, r.title),
-          h('span', { class: 'rk-card-meta' }, `${KIND_LABEL[r.kind]} · ${r.items.length} anime`)))))));
+          h('span', { class: 'rk-card-meta' }, `${KIND_LABEL[r.kind]} · ${r.items.length} judul`)))))));
   }
   render().catch(err => { logError(err, { where: 'rankings.list' }); mount(out, h('p', { class: 'msg msg-error' }, err.message)); });
   const off = rankings.onChange(() => { if (body.isConnected) render(); else off(); });
@@ -53,28 +54,28 @@ export function rankingsView() {
 
 // ---------- picker ----------
 
-/** Dialog listing collection anime not yet in the list. Resolves with an animeId or null. */
+/** Dialog listing collection titles not yet in the list. Resolves with a titleId or null. */
 function pickAnime(exclude) {
   return new Promise(resolve => {
-    const q = h('input', { class: 'input search-input', type: 'search', placeholder: 'Cari di koleksi', 'aria-label': 'Cari anime di koleksi', autocomplete: 'off' });
+    const q = h('input', { class: 'input search-input', type: 'search', placeholder: 'Cari di koleksi', 'aria-label': 'Cari judul di koleksi', autocomplete: 'off' });
     const list = h('ul', { class: 'rk-pick-list' });
-    const dlg = h('dialog', { class: 'dialog rk-pick', 'aria-label': 'Pilih anime' },
-      h('div', { class: 'rk-pick-head' }, h('h2', null, 'Pilih anime'),
+    const dlg = h('dialog', { class: 'dialog rk-pick', 'aria-label': 'Pilih judul' },
+      h('div', { class: 'rk-pick-head' }, h('h2', null, 'Pilih judul'),
         h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Tutup', onclick: () => dlg.close() }, icon('close'))),
       q, list);
     let all = [];
     const draw = () => {
       const term = q.value.trim().toLowerCase();
-      const rows = all.filter(c => !exclude.has(c.animeId) && (!term || [c.anime.title.romaji, c.anime.title.english].filter(Boolean).join(' ').toLowerCase().includes(term)));
+      const rows = all.filter(c => !exclude.has(c.titleId) && (!term || [displayTitle(c.work), c.work.title.english, c.work.title.native].filter(Boolean).join(' ').toLowerCase().includes(term)));
       mount(list, rows.length ? rows.slice(0, 200).map(c => h('li', null,
-        h('button', { class: 'rk-pick-row', type: 'button', onclick: () => { dlg.returnValue = String(c.animeId); dlg.close(); } },
-          cover(c.anime, { className: 'cover cover-sm' }),
-          h('span', { class: 'rk-pick-title' }, titleOf(c.anime), c.anime.year ? h('small', null, String(c.anime.year)) : null),
+        h('button', { class: 'rk-pick-row', type: 'button', onclick: () => { dlg.returnValue = c.titleId; dlg.close(); } },
+          cover(c.work, { className: 'cover cover-sm' }),
+          h('span', { class: 'rk-pick-title' }, titleOf(c.work), c.work.year ? h('small', null, String(c.work.year)) : null),
           score(c.rating))))
-        : h('li', { class: 'msg' }, all.length ? 'Tidak ada yang cocok.' : 'Semua anime di koleksi sudah masuk.'));
+        : h('li', { class: 'msg' }, all.length ? 'Tidak ada yang cocok.' : 'Semua judul di koleksi sudah masuk.'));
     };
     q.addEventListener('input', draw);
-    dlg.addEventListener('close', () => { const v = Number(dlg.returnValue); resolve(Number.isInteger(v) && v > 0 ? v : null); dlg.remove(); });
+    dlg.addEventListener('close', () => { const v = dlg.returnValue; resolve(isTitleId(v) ? v : null); dlg.remove(); });
     document.body.append(dlg);
     dlg.showModal();
     entries.rankCandidates().then(c => { all = c; draw(); });
@@ -127,12 +128,12 @@ export function rankingView({ rankingId }) {
     const n = rec.items.length;
     const btn = (label, ic, onclick, disabled) => h('button', { class: 'icon-btn', type: 'button', 'aria-label': label, disabled, onclick }, icon(ic));
     const ranked = rec.kind === 'ranked';
-    const li = h('li', { class: ['rk-slot', ranked && i < 3 && `rk-top rk-top-${i + 1}`], dataset: { id: String(id) } },
+    const li = h('li', { class: ['rk-slot', ranked && i < 3 && `rk-top rk-top-${i + 1}`], dataset: { id } },
       h('button', { class: 'rk-grip', type: 'button', 'aria-label': `Seret untuk memindah ${titleOf(a)}`, tabindex: '-1' }, icon('grip')),
       h('b', { class: 'rk-pos' }, ranked ? String(i + 1) : ''),
       cover(a, { className: 'cover cover-sm' }),
       h('span', { class: 'rk-slot-main' },
-        h('a', { class: 'rk-slot-title', href: href('anime', { animeId: id }) }, titleOf(a)),
+        h('a', { class: 'rk-slot-title', href: href('title', { titleId: id }) }, titleOf(a)),
         ratingById.has(id) ? score(ratingById.get(id)) : h('span', { class: 'rk-slot-note' }, 'Tidak ada di koleksi')),
       h('span', { class: 'rk-slot-actions' },
         btn(`Naikkan ${titleOf(a)}`, 'up', () => move(i, i - 1), i === 0),
@@ -183,10 +184,10 @@ export function rankingView({ rankingId }) {
       grip.removeEventListener('pointercancel', onUp);
       li.classList.remove('is-dragging');
       li.style.transform = '';
-      const order = [...slots.querySelectorAll('.rk-slot[data-id]')].map(x => Number(x.dataset.id));
-      const from = rec.items.indexOf(Number(li.dataset.id));
-      const to = order.indexOf(Number(li.dataset.id));
-      if (from !== to) commit({ items: order }, `${titleOf(animeById.get(Number(li.dataset.id)))} sekarang di ${where(to)}.`);
+      const order = [...slots.querySelectorAll('.rk-slot[data-id]')].map(x => x.dataset.id);
+      const from = rec.items.indexOf(li.dataset.id);
+      const to = order.indexOf(li.dataset.id);
+      if (from !== to) commit({ items: order }, `${titleOf(animeById.get(li.dataset.id))} sekarang di ${where(to)}.`);
       else draw();
     };
     grip.addEventListener('pointermove', onMove);
@@ -197,7 +198,7 @@ export function rankingView({ rankingId }) {
   async function add() {
     const id = await pickAnime(new Set(rec.items));
     if (id == null) return;
-    if (!animeById.has(id)) animeById.set(id, await entries.getAnime(id));
+    if (!animeById.has(id)) animeById.set(id, await entries.getTitle(id));
     await commit({ items: [...rec.items, id] }, `${titleOf(animeById.get(id))} masuk di ${where(rec.items.length)}.`);
   }
 
@@ -211,13 +212,13 @@ export function rankingView({ rankingId }) {
     if (rec.items.length < LIST_MAX) {
       rows.push(h('li', { class: 'rk-slot rk-slot-add' },
         h('b', { class: 'rk-pos' }, ranked ? String(rec.items.length + 1) : ''),
-        h('button', { class: 'btn btn-ghost', type: 'button', onclick: add }, icon('plus'), 'Tambah anime'),
-        h('span', { class: 'rk-slot-note' }, `${rec.items.length} anime`)));
+        h('button', { class: 'btn btn-ghost', type: 'button', onclick: add }, icon('plus'), 'Tambah judul'),
+        h('span', { class: 'rk-slot-note' }, `${rec.items.length} judul`)));
     }
     mount(slots, rows);
     storyBtn.toggleAttribute('aria-disabled', !rec.items.length);
     storyBtn.href = rec.items.length ? href('rankingStory', { rankingId }) : '#';
-    storyBtn.onclick = rec.items.length ? null : (e) => { e.preventDefault(); toast('Tambahkan anime dulu.'); };
+    storyBtn.onclick = rec.items.length ? null : (e) => { e.preventDefault(); toast('Tambahkan judul dulu.'); };
   }
 
   let titleTimer = null;
@@ -237,7 +238,7 @@ export function rankingView({ rankingId }) {
   });
 
   delBtn.addEventListener('click', async () => {
-    if (!(await confirmDialog({ title: 'Hapus list ini?', text: `"${rec.title}" akan dihapus. Catatan dan anime di koleksi tidak ikut terhapus.`, confirmLabel: 'Hapus', danger: true }))) return;
+    if (!(await confirmDialog({ title: 'Hapus list ini?', text: `"${rec.title}" akan dihapus. Catatan dan judul di koleksi tidak ikut terhapus.`, confirmLabel: 'Hapus', danger: true }))) return;
     try {
       await saving;
       const { undo } = await rankings.remove(rankingId);
@@ -248,8 +249,8 @@ export function rankingView({ rankingId }) {
 
   Promise.all([rankings.get(rankingId), entries.rankCandidates()]).then(async ([r, can]) => {
     rec = { ...r, items: [...r.items] };
-    ratingById = new Map(can.map(c => [c.animeId, c.rating]));
-    animeById = new Map(await Promise.all(rec.items.map(async id => [id, await entries.getAnime(id)])));
+    ratingById = new Map(can.map(c => [c.titleId, c.rating]));
+    animeById = new Map(await Promise.all(rec.items.map(async id => [id, await entries.getTitle(id)])));
     titleIn.value = rec.title;
     mount(body,
       h('div', { class: 'rk-head' },
@@ -258,7 +259,7 @@ export function rankingView({ rankingId }) {
       podium,
       h('section', { class: 'rk-order' },
         h('h2', { class: 'set-title' }, 'Urutan'),
-        h('p', { class: 'set-note' }, 'Seret ⠿ atau pakai ↑ ↓ untuk mengubah urutan. Jumlah anime bebas. Tersimpan otomatis.'),
+        h('p', { class: 'set-note' }, 'Seret ⠿ atau pakai ↑ ↓ untuk mengubah urutan. Jumlah judul bebas. Tersimpan otomatis.'),
         slots, live),
       h('div', { class: 'editor-actions' }, storyBtn, delBtn));
     draw();

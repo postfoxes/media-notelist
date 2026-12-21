@@ -9,7 +9,7 @@ import { pwaState, onPwaChange, promptInstall, checkForUpdate, applyUpdate, isIo
 
 const dateTime = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const number = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
-const KIND = { anime: 'anime', entries: 'catatan', longReviews: 'ulasan panjang', rankings: 'list' };
+const KIND = { titles: 'judul', entries: 'catatan', longReviews: 'ulasan panjang', rankings: 'list' };
 
 function bytes(n) {
   if (n == null) return '–';
@@ -135,7 +135,7 @@ export function settingsView() {
           h('span', null, [info.exportedAt && `dibuat ${dateTime.format(new Date(info.exportedAt))}`, info.appVersion && `versi ${info.appVersion}`].filter(Boolean).join(' · '))),
         h('dl', { class: 'set-list' },
           row('Catatan', String(c.entries), h('small', null, ` · ${info.newEntries} baru`)),
-          row('Anime', String(c.anime)),
+          row('Judul', String(c.titles)),
           row('Ulasan panjang', String(c.longReviews)),
           row('List', String(c.rankings))),
         skippedList(info.skipped),
@@ -169,7 +169,7 @@ export function settingsView() {
       mount(healthList,
         row('Versi app', `${x.appVersion} · skema v${x.schemaVersion}`),
         row('Catatan', String(x.entries)),
-        row('Anime', String(x.anime)),
+        row('Judul', String(x.titles)),
         row('Ulasan panjang', String(x.longReviews)),
         row('List', String(x.rankings)),
         row('Penyimpanan', `${bytes(x.usage)}${used}`),

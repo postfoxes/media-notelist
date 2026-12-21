@@ -1,7 +1,7 @@
 // AniList GraphQL client (docs/design/05-api-design.md, section D; 07 retry rules K7).
 // fetch/sleep are injectable so the logic runs in Node tests without network.
 import { AppError, ErrorCode } from './errors.js';
-import { normalizeAnime } from './logic/rules.js';
+import { fromAniList } from './logic/titles.js';
 
 export const ENDPOINT = 'https://graphql.anilist.co';
 export const TIMEOUT_MS = 10_000;
@@ -26,10 +26,10 @@ export const BY_ID_QUERY = `query ById($id: Int) {
   }
 }`;
 
-/** Map one AniList Media object to an AnimeSnapshot (docs/design/05, "Pemetaan"). */
+/** Map one AniList Media object to a title snapshot (`anilist:<id>`, Langkah 12). */
 export function mapMedia(m, now = Date.now()) {
   const c = m?.coverImage || {};
-  return normalizeAnime({
+  return fromAniList({
     id: m?.id,
     title: m?.title,
     year: m?.seasonYear,
@@ -127,7 +127,7 @@ export function createAniList(deps = {}) {
       for (const m of p.media) {
         try {
           const snap = mapMedia(m, t);
-          memo.set(snap.id, { at: t, snap });
+          memo.set(snap.sourceId, { at: t, snap });
           items.push(snap);
         } catch { /* skip malformed result rather than failing the whole search */ }
       }
@@ -148,7 +148,7 @@ export function createAniList(deps = {}) {
       const data = await graphql(BY_ID_QUERY, { id }, signal);
       if (!data.Media) throw new AppError(ErrorCode.ANIME_NOT_FOUND, undefined, { id });
       const snap = mapMedia(data.Media, now());
-      memo.set(snap.id, { at: now(), snap });
+      memo.set(snap.sourceId, { at: now(), snap });
       return snap;
     },
   };

@@ -8,6 +8,7 @@ import {
 import { formatRating } from './logic/rules.js';
 import { initials } from './views/cover.js';
 import { getAuthor } from './prefs.js';
+import { displayTitle } from './logic/titles.js';
 
 const PAD = 88;
 const QUOTE_LINES = 5;   // review lines on the card (user request)
@@ -141,7 +142,7 @@ function drawCover(ctx, x, y, w, h, bmp, anime) {
     ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(x, y, w, h);
     font(ctx, 800, Math.round(w * 0.28), true);
     ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(initials(anime.title.romaji), x + w / 2, y + h / 2);
+    ctx.fillText(initials(anime.title.main), x + w / 2, y + h / 2);
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   }
   ctx.restore();
@@ -149,16 +150,16 @@ function drawCover(ctx, x, y, w, h, bmp, anime) {
 
 /** Lay out the text blocks; returns heights so the cover can take what is left. */
 function layoutText(ctx, entry, { titleLines = 3, engLines = 2 } = {}) {
-  const a = entry.anime;
+  const a = entry.work;
   const m = (w, s, wide) => (font(ctx, w, s, wide), str => ctx.measureText(str).width);
 
   let titleSize = 76;
-  let title = wrapText(a.title.romaji, INNER, m(800, titleSize, true), titleLines);
+  let title = wrapText(displayTitle(a), INNER, m(800, titleSize, true), titleLines);
   if (title.length >= 3 || title.at(-1).endsWith('…')) {
     titleSize = 58;
-    title = wrapText(a.title.romaji, INNER, m(800, titleSize, true), titleLines);
+    title = wrapText(displayTitle(a), INNER, m(800, titleSize, true), titleLines);
   }
-  const eng = engLines && a.title.english && a.title.english.toLowerCase() !== a.title.romaji.toLowerCase()
+  const eng = engLines && a.title.english && a.title.english.toLowerCase() !== a.title.main.toLowerCase()
     ? wrapText(a.title.english, INNER, m(500, 36), engLines) : [];
   const meta = [a.year, a.format, a.episodes && `${a.episodes} EPS`].filter(Boolean).join('  ·  ');
 
@@ -175,14 +176,14 @@ function layoutText(ctx, entry, { titleLines = 3, engLines = 2 } = {}) {
 }
 
 /**
- * Draw the card for an entry (entry with `.anime` snapshot, as returned by entries.get).
+ * Draw the card for an entry (entry with `.work` title snapshot, as returned by entries.get).
  * @param {object} entry
  * @param {{ theme?: 'cover'|'dark'|'light' }} [opts]
  * @returns {Promise<HTMLCanvasElement>}
  */
 export async function render(entry, { theme = 'cover', author = getAuthor() } = {}) {
   if (!THEMES.includes(theme)) theme = 'cover';
-  const a = entry.anime;
+  const a = entry.work;
   const [bmp] = await Promise.all([loadCover(a.cover?.large || a.cover?.medium), fontsReady()]);
   if (!canvas) { canvas = document.createElement('canvas'); canvas.width = CARD_W; canvas.height = CARD_H; }
   const ctx = canvas.getContext('2d');
@@ -267,7 +268,7 @@ export async function render(entry, { theme = 'cover', author = getAuthor() } = 
 export function toFile(cv, entry) {
   return new Promise((resolve, reject) => {
     cv.toBlob(blob => blob
-      ? resolve(new File([blob], cardFileName(entry.anime.title.romaji, entry.watchedOn), { type: 'image/png' }))
+      ? resolve(new File([blob], cardFileName(displayTitle(entry.work), entry.watchedOn), { type: 'image/png' }))
       : reject(new Error('Gagal membuat gambar kartu.')), 'image/png');
   });
 }

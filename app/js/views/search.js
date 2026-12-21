@@ -29,12 +29,12 @@ function meta(a) {
 }
 
 function resultItem(a, logged) {
-  const sub = a.title.english && a.title.english !== a.title.romaji ? a.title.english : a.title.native;
+  const sub = a.title.english && a.title.english !== a.title.main ? a.title.english : a.title.native;
   return h('li', null,
-    h('a', { class: 'result', href: href('entryNew', { animeId: a.id }) },
+    h('a', { class: 'result', href: href('entryNew', { titleId: a.id }) },
       cover(a),
       h('div', { class: 'result-text' },
-        h('strong', { class: 'result-title' }, a.title.romaji),
+        h('strong', { class: 'result-title' }, a.title.main),
         sub && h('span', { class: 'result-sub' }, sub),
         h('span', { class: 'result-meta' }, meta(a)),
         logged ? h('span', { class: 'tag' }, `Dicatat ${logged}×`) : null,
@@ -126,7 +126,7 @@ export function searchView() {
 
   // Restore previous session state (back from a result) or show the intro.
   input.value = state.query;
-  entries.countsByAnime().then(m => { logged = m; render(); }).catch(() => {});
+  entries.countsByTitle().then(m => { logged = m; render(); }).catch(() => {});
   if (state.pages.length) {
     render();
     requestAnimationFrame(() => scrollTo(0, state.scrollY));

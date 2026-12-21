@@ -9,6 +9,7 @@ import { THEMES } from '../storycard.js';
 import { canShareFiles, shareFile, downloadAll } from '../share.js';
 import { validateLongReview, SLIDES_MAX, isShareable } from '../logic/longreview.js';
 import { toast } from './ui.js';
+import { displayTitle } from '../logic/titles.js';
 
 const THEME_LABEL = { cover: 'Warna cover', dark: 'Gelap', light: 'Terang' };
 
@@ -86,7 +87,7 @@ export function slidesView({ entryId }) {
 
     shareBtn.addEventListener('click', () => {
       if (!files) return;
-      shareFile(files, { title: entry.anime.title.romaji })   // no await before this call (user gesture)
+      shareFile(files, { title: displayTitle(entry.work) })   // no await before this call (user gesture)
         .then(() => toast('Dibagikan.'))
         .catch(err => {
           if (err.code === ErrorCode.SHARE_CANCELLED) return;

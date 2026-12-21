@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  validateEntryInput, normalizeAnime, shouldReplaceAnime, compareDiary, filterEntries,
+  validateEntryInput, shouldReplaceTitle, compareDiary, filterEntries,
   paginate, averageRating, isIsoDate, todayLocal, ratingToScore, formatRating, REVIEW_MAX, SNAPSHOT_MAX_AGE_MS,
 } from '../app/js/logic/rules.js';
 import { AppError } from '../app/js/errors.js';
@@ -22,8 +22,8 @@ test('isIsoDate accepts real dates only', () => {
 });
 
 test('valid entry input is normalized', () => {
-  const v = validateEntryInput({ animeId: 1, rating: 61, status: 'completed', watchedOn: TODAY, liked: true, review: '  bagus  ', spoiler: true }, { today: TODAY });
-  assert.deepEqual(v, { animeId: 1, rating: 61, status: 'completed', watchedOn: TODAY, liked: true, review: 'bagus', spoiler: true });
+  const v = validateEntryInput({ titleId: 'anilist:1', rating: 61, status: 'completed', watchedOn: TODAY, liked: true, review: '  bagus  ', spoiler: true }, { today: TODAY });
+  assert.deepEqual(v, { titleId: 'anilist:1', rating: 61, status: 'completed', watchedOn: TODAY, liked: true, review: 'bagus', spoiler: true });
   assert.equal(ratingToScore(v.rating), 6.1);
   assert.equal(formatRating(v.rating), '6,1');
   assert.equal(formatRating(100), '10,0');
@@ -37,8 +37,8 @@ test('rating is optional (R1) and must be integer tenths 10–100 (1,0–10,0)',
 });
 
 test('status, date, review limits', () => {
-  const f = fieldsOf(() => validateEntryInput({ animeId: 0, status: 'selesai', watchedOn: '2026-12-21', review: 'x'.repeat(REVIEW_MAX + 1), liked: 'ya' }, { today: TODAY }));
-  assert.deepEqual(Object.keys(f).sort(), ['animeId', 'liked', 'review', 'status', 'watchedOn']);
+  const f = fieldsOf(() => validateEntryInput({ titleId: 'anilist:0', status: 'selesai', watchedOn: '2026-12-21', review: 'x'.repeat(REVIEW_MAX + 1), liked: 'ya' }, { today: TODAY }));
+  assert.deepEqual(Object.keys(f).sort(), ['liked', 'review', 'status', 'titleId', 'watchedOn']);
 });
 
 test('spoiler is forced off when review is empty', () => {
@@ -50,31 +50,15 @@ test('partial validation only touches given keys; rewatch null left to caller (R
   assert.equal('rewatch' in validateEntryInput({ rewatch: null }, { partial: true }), false);
 });
 
-test('normalizeAnime copies known fields only and rejects bad data (S3)', () => {
-  const raw = JSON.parse('{"__proto__":{"polluted":1},"id":5,"title":{"romaji":"  Test  ","english":"<b>x</b>","extra":1},"cover":{"medium":"javascript:alert(1)","large":"https://s4.anilist.co/a.jpg","color":"red"},"genres":["A",3,""],"season":"WINTER","evil":true}');
-  const a = normalizeAnime(raw, 1000);
-  assert.equal({}.polluted, undefined);
-  assert.equal(a.title.romaji, 'Test');
-  assert.equal(a.title.english, '<b>x</b>'); // kept as text, rendered with textContent
-  assert.equal(a.cover.medium, null);
-  assert.equal(a.cover.large, 'https://s4.anilist.co/a.jpg');
-  assert.equal(a.cover.color, null);
-  assert.deepEqual(a.genres, ['A']);
-  assert.equal(a.fetchedAt, 1000);
-  assert.equal('evil' in a, false);
-  assert.ok('title' in fieldsOf(() => normalizeAnime({ id: 1, title: {} })));
-  assert.ok('id' in fieldsOf(() => normalizeAnime({ id: -1, title: { romaji: 'x' } })));
-});
-
-test('shouldReplaceAnime: new, newer, or stale (R8)', () => {
+test('shouldReplaceTitle: new, newer, or stale (R8)', () => {
   const now = 10 * SNAPSHOT_MAX_AGE_MS;
-  assert.ok(shouldReplaceAnime(null, { fetchedAt: 1 }, now));
-  assert.ok(shouldReplaceAnime({ fetchedAt: 5 }, { fetchedAt: 6 }, now));
-  assert.equal(shouldReplaceAnime({ fetchedAt: now - 1000 }, { fetchedAt: now - 2000 }, now), false);
-  assert.ok(shouldReplaceAnime({ fetchedAt: 1 }, { fetchedAt: 1 }, now));
+  assert.ok(shouldReplaceTitle(null, { fetchedAt: 1 }, now));
+  assert.ok(shouldReplaceTitle({ fetchedAt: 5 }, { fetchedAt: 6 }, now));
+  assert.equal(shouldReplaceTitle({ fetchedAt: now - 1000 }, { fetchedAt: now - 2000 }, now), false);
+  assert.ok(shouldReplaceTitle({ fetchedAt: 1 }, { fetchedAt: 1 }, now));
 });
 
-const E = (id, watchedOn, createdAt, extra = {}) => ({ id, animeId: 1, watchedOn, createdAt, rating: null, status: 'completed', liked: false, ...extra });
+const E = (id, watchedOn, createdAt, extra = {}) => ({ id, titleId: 'anilist:1', watchedOn, createdAt, rating: null, status: 'completed', liked: false, ...extra });
 
 test('compareDiary sorts by date then creation, newest first', () => {
   const list = [E('a', '2026-01-01', 1), E('b', '2026-02-01', 1), E('c', '2026-02-01', 5)].sort(compareDiary);
@@ -82,24 +66,28 @@ test('compareDiary sorts by date then creation, newest first', () => {
 });
 
 test('filterEntries by title, status, rating, year, liked, format', () => {
-  const anime = new Map([[1, { format: 'TV', title: { romaji: 'Sousou no Frieren', english: 'Frieren', native: null } }], [2, { format: 'MOVIE', title: { romaji: 'Death Note' } }]]);
+  const anime = new Map([['anilist:1', { kind: 'anime', format: 'TV', title: { main: 'Sousou no Frieren', english: 'Frieren', native: null } }], ['anilist:2', { kind: 'anime', format: 'MOVIE', title: { main: 'Death Note' } }], ['tmdb-movie:550', { kind: 'film', format: null, title: { main: 'Fight Club' } }]]);
   const list = [
     E('a', '2025-05-01', 1, { rating: 94, liked: true }),
-    E('b', '2026-05-01', 1, { animeId: 2, rating: 41, status: 'dropped' }),
+    E('b', '2026-05-01', 1, { titleId: 'anilist:2', rating: 41, status: 'dropped' }),
+    E('d', '2026-07-01', 1, { titleId: 'tmdb-movie:550', rating: 88 }),
     E('c', '2026-06-01', 1, { rating: null }),
   ];
   const ids = f => filterEntries(list, anime, f).map(e => e.id);
   assert.deepEqual(ids({ q: 'frier' }), ['a', 'c']);
   assert.deepEqual(ids({ status: 'dropped' }), ['b']);
-  assert.deepEqual(ids({ ratingMin: 80 }), ['a']);
+  assert.deepEqual(ids({ ratingMin: 80 }), ['a', 'd']);
   assert.deepEqual(ids({ ratingMax: 50 }), ['b']);
-  assert.deepEqual(ids({ year: 2026 }), ['b', 'c']);
+  assert.deepEqual(ids({ year: 2026 }), ['b', 'd', 'c']);
   assert.deepEqual(ids({ liked: true }), ['a']);
   assert.deepEqual(ids({ unrated: true }), ['c']);
   assert.deepEqual(ids({ format: 'MOVIE' }), ['b']);
   assert.deepEqual(ids({ format: 'TV', year: 2026 }), ['c']);
   assert.deepEqual(ids({ format: 'OVA' }), []);
-  assert.deepEqual(ids({}), ['a', 'b', 'c']);
+  assert.deepEqual(ids({}), ['a', 'b', 'd', 'c']);
+  assert.deepEqual(ids({ kind: 'film' }), ['d']);
+  assert.deepEqual(ids({ kind: 'anime', status: 'dropped' }), ['b']);
+  assert.deepEqual(ids({ q: 'fight' }), ['d']);
 });
 
 test('paginate returns totals and clamps input', () => {

@@ -1,15 +1,21 @@
 // Hash router (docs/design/05-api-design.md, section A). Pure parsing is separate so it can be tested in Node.
+import { TITLE_ID_PATTERN, anilistId } from './logic/titles.js';
 
 const UUID = '[0-9a-fA-F-]{8,64}';
+const TITLE = `(${TITLE_ID_PATTERN})`;
+// Addresses from before Langkah 12 carried the AniList number; they open the same page.
+const legacyTitle = m => ({ titleId: anilistId(Number(m[1])) });
 const ROUTES = [
   { name: 'diary', re: /^\/?(diary)?\/?$/ },
   { name: 'search', re: /^\/cari\/?$/ },
-  { name: 'entryNew', re: /^\/catatan\/baru\/(\d{1,9})\/?$/, keys: ['animeId'], ints: ['animeId'] },
+  { name: 'entryNew', re: new RegExp(`^/catatan/baru/${TITLE}/?$`), keys: ['titleId'] },
+  { name: 'entryNew', re: /^\/catatan\/baru\/([1-9]\d{0,8})\/?$/, map: legacyTitle },
   { name: 'entryEdit', re: new RegExp(`^/catatan/(${UUID})/ubah/?$`), keys: ['entryId'] },
   { name: 'longReview', re: new RegExp(`^/catatan/(${UUID})/ulasan/?$`), keys: ['entryId'] },
   { name: 'slides', re: new RegExp(`^/catatan/(${UUID})/ulasan/slide/?$`), keys: ['entryId'] },
   { name: 'entryDetail', re: new RegExp(`^/catatan/(${UUID})/?$`), keys: ['entryId'] },
-  { name: 'anime', re: /^\/anime\/(\d{1,9})\/?$/, keys: ['animeId'], ints: ['animeId'] },
+  { name: 'title', re: new RegExp(`^/judul/${TITLE}/?$`), keys: ['titleId'] },
+  { name: 'title', re: /^\/anime\/([1-9]\d{0,8})\/?$/, map: legacyTitle },
   { name: 'story', re: new RegExp(`^/story/(${UUID})/?$`), keys: ['entryId'] },
   { name: 'stats', re: /^\/statistik\/?$/ },
   { name: 'rankings', re: /^\/(?:list|peringkat)\/?$/ },
@@ -28,8 +34,9 @@ export function parseRoute(hash) {
   for (const r of ROUTES) {
     const m = r.re.exec(path);
     if (!m) continue;
-    const params = {};
-    (r.keys || []).forEach((k, i) => {
+    let params = {};
+    if (r.map) params = r.map(m);
+    else (r.keys || []).forEach((k, i) => {
       params[k] = (r.ints || []).includes(k) ? Number(m[i + 1]) : m[i + 1];
     });
     return { name: r.name, params, redirected: false };
@@ -42,12 +49,12 @@ export function href(name, params = {}) {
   switch (name) {
     case 'diary': return '#/diary';
     case 'search': return '#/cari';
-    case 'entryNew': return `#/catatan/baru/${params.animeId}`;
+    case 'entryNew': return `#/catatan/baru/${params.titleId}`;
     case 'entryDetail': return `#/catatan/${params.entryId}`;
     case 'entryEdit': return `#/catatan/${params.entryId}/ubah`;
     case 'longReview': return `#/catatan/${params.entryId}/ulasan`;
     case 'slides': return `#/catatan/${params.entryId}/ulasan/slide`;
-    case 'anime': return `#/anime/${params.animeId}`;
+    case 'title': return `#/judul/${params.titleId}`;
     case 'story': return `#/story/${params.entryId}`;
     case 'stats': return '#/statistik';
     case 'rankings': return '#/list';

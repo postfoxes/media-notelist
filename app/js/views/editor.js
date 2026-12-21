@@ -7,23 +7,24 @@ import { logError } from '../errorlog.js';
 import { ErrorCode } from '../errors.js';
 import { REVIEW_MAX, SNAPSHOT_MAX_AGE_MS, todayLocal } from '../logic/rules.js';
 import { cover } from './cover.js';
+import { displayTitle, parseTitleId, KIND_LABEL } from '../logic/titles.js';
 import { ratingInput, toast, STATUS_LABEL } from './ui.js';
 
 const FIELD_LABEL = { rating: 'Rating', status: 'Status', watchedOn: 'Tanggal', review: 'Review', liked: 'Suka', rewatch: 'Tonton ulang', spoiler: 'Spoiler' };
 
-function animeHeader(a) {
-  const sub = a.title.english && a.title.english !== a.title.romaji ? a.title.english : a.title.native;
+function workHeader(a) {
+  const sub = a.title.english && a.title.english !== a.title.main ? a.title.english : a.title.native;
   return h('div', { class: 'editor-anime' },
     cover(a, { size: 'medium' }),
     h('div', null,
-      h('h2', null, a.title.romaji),
+      h('h2', null, displayTitle(a)),
       sub && h('p', null, sub),
-      h('p', null, [a.year, a.format, a.episodes && `${a.episodes} eps`].filter(Boolean).join(' · '))));
+      h('p', null, [a.kind !== 'anime' && KIND_LABEL[a.kind], a.year, a.kind === 'anime' && a.format, a.episodes && `${a.episodes} eps`].filter(Boolean).join(' · '))));
 }
 
-function form(anime, initial, { isNew, entryId }) {
+function form(work, initial, { isNew, entryId }) {
   const today = todayLocal();
-  let freshAnime = null; // R8: newer snapshot to store with the entry
+  let freshWork = null; // R8: newer snapshot to store with the entry
   const rating = ratingInput({ value: initial.rating, id: 'f-rating' });
 
   const statusGroup = h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Status' },
@@ -32,7 +33,7 @@ function form(anime, initial, { isNew, entryId }) {
       h('span', null, label))));
 
   const date = h('input', { type: 'date', id: 'f-date', class: 'input', value: initial.watchedOn, max: today, required: true });
-  const dupWarn = h('p', { class: 'msg msg-warn', hidden: true }, 'Sudah ada catatan anime ini di tanggal ini.');
+  const dupWarn = h('p', { class: 'msg msg-warn', hidden: true }, 'Sudah ada catatan judul ini di tanggal ini.');
 
   const liked = h('button', { type: 'button', id: 'f-liked', class: 'toggle-like', 'aria-pressed': String(initial.liked) }, icon('heart'), h('span', null, 'Suka'));
   liked.addEventListener('click', () => liked.setAttribute('aria-pressed', String(liked.getAttribute('aria-pressed') !== 'true')));
@@ -51,7 +52,7 @@ function form(anime, initial, { isNew, entryId }) {
   review.addEventListener('input', syncReview);
 
   const checkDup = async () => {
-    dupWarn.hidden = !(date.value && await entries.checkDuplicate(anime.id, date.value, entryId));
+    dupWarn.hidden = !(date.value && await entries.checkDuplicate(work.id, date.value, entryId));
   };
   date.addEventListener('change', checkDup);
 
@@ -59,7 +60,7 @@ function form(anime, initial, { isNew, entryId }) {
   const save = h('button', { class: 'btn btn-wide', type: 'submit' }, 'Simpan');
 
   const el = h('form', { class: 'editor', novalidate: true },
-    animeHeader(anime),
+    workHeader(work),
     h('fieldset', { class: 'field' }, h('legend', null, 'Rating'), rating.el),
     h('fieldset', { class: 'field' }, h('legend', null, 'Status'), statusGroup),
     h('div', { class: 'field' }, h('label', { for: 'f-date', class: 'field-label' }, 'Tanggal'), date, dupWarn),
@@ -90,8 +91,8 @@ function form(anime, initial, { isNew, entryId }) {
     };
     try {
       const saved = isNew
-        ? await entries.create(fields, freshAnime || anime)
-        : await entries.update(entryId, fields, freshAnime || undefined);
+        ? await entries.create(fields, freshWork || work)
+        : await entries.update(entryId, fields, freshWork || undefined);
       toast('Tersimpan.');
       location.replace(href('entryDetail', { entryId: saved.id }));
     } catch (err) {
@@ -106,23 +107,28 @@ function form(anime, initial, { isNew, entryId }) {
   syncReview();
   checkDup();
   // R8: refresh a stale snapshot quietly when online.
-  if (Date.now() - (anime.fetchedAt || 0) > SNAPSHOT_MAX_AGE_MS) {
-    anilist.getById(anime.id, { fresh: true }).then(a => { freshAnime = a; }).catch(() => {});
+  if (work.source === 'anilist' && Date.now() - (work.fetchedAt || 0) > SNAPSHOT_MAX_AGE_MS) {
+    anilist.getById(work.sourceId, { fresh: true }).then(a => { freshWork = a; }).catch(() => {});
   }
   return el;
 }
 
-/** #/catatan/baru/<animeId> */
-export function newEntryView({ animeId }) {
+/** #/catatan/baru/<titleId> */
+export function newEntryView({ titleId }) {
   const body = h('div', null, h('p', { class: 'msg' }, 'Memuat…'));
   (async () => {
-    let anime = null;
-    try { anime = await anilist.getById(animeId); } catch (err) {
-      anime = await entries.getAnime(animeId); // offline but already in the diary
-      if (!anime) { mount(body, h('p', { class: 'msg msg-error' }, err.message), h('a', { class: 'btn btn-ghost', href: href('search') }, 'Kembali ke Cari')); return; }
+    const key = parseTitleId(titleId);
+    let work = null;
+    try {
+      // AniList titles are fetched fresh; others come from the collection until Langkah 13 adds TMDB.
+      if (key?.source !== 'anilist') throw new Error('Judul ini belum ada di koleksi.');
+      work = await anilist.getById(key.sourceId);
+    } catch (err) {
+      work = await entries.getTitle(titleId); // offline but already in the diary
+      if (!work) { mount(body, h('p', { class: 'msg msg-error' }, err.message), h('a', { class: 'btn btn-ghost', href: href('search') }, 'Kembali ke Cari')); return; }
     }
-    const count = (await entries.countsByAnime()).get(animeId) || 0;
-    mount(body, form(anime, {
+    const count = (await entries.countsByTitle()).get(titleId) || 0;
+    mount(body, form(work, {
       rating: null, status: 'completed', watchedOn: todayLocal(), liked: false,
       rewatch: count > 0, review: '', spoiler: false,
     }, { isNew: true }));
@@ -134,7 +140,7 @@ export function newEntryView({ animeId }) {
 export function editEntryView({ entryId }) {
   const body = h('div', null, h('p', { class: 'msg' }, 'Memuat…'));
   entries.get(entryId)
-    .then(e => mount(body, form(e.anime, e, { isNew: false, entryId })))
+    .then(e => mount(body, form(e.work, e, { isNew: false, entryId })))
     .catch(err => mount(body, h('p', { class: 'msg msg-error' }, err.message), h('a', { class: 'btn btn-ghost', href: href('diary') }, 'Ke Diary')));
   return { title: 'Ubah catatan', back: true, body };
 }
