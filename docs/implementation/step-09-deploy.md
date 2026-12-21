@@ -45,3 +45,7 @@ Lighthouse 12 mobile (lokal, simulasi 4G lambat, tanpa kompresi server lokal): P
 ## Perbaikan setelah uji di HP (1.0.1)
 
 User memasang app di Android (Chrome) dan ikon layar utama berupa huruf "CS" polos, bukan ikon layar + bintang. Chrome membuat ikon huruf dari `short_name` bila tidak memakai ikon dari manifest. Perbaikan: daftar ikon manifest hanya PNG (SVG `sizes: any` dilepas), ikon `maskable` terpisah (`icon-maskable-192/512.png`, sumber `tools/icons/icon-maskable.svg`, latar penuh, gambar di lingkaran aman 80%), dan `id: "./"`. Ikon lama di HP tidak berubah sendiri: hapus app dari layar utama, lalu pasang lagi.
+
+## Ikon CS (1.0.2)
+
+Ternyata maksud user: ikon app justru harus huruf "CS", bukan layar + bintang. Ikon dibuat ulang dari logo header (Archivo 900, lebar 125%, "C" warna `--bar-ink`, "S" warna `--lamp`, latar `--bar`) oleh `tools/icons/build_icons.py`, yang mengubah huruf jadi path SVG lalu PNG dirender dengan browser headless. Versi maskable memakai latar penuh dan huruf di dalam lingkaran aman 80%. Perbaikan manifest dari 1.0.1 (PNG saja, ikon maskable terpisah, `id`) tetap dipakai.

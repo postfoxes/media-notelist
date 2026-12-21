@@ -2,6 +2,11 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [1.0.2] - 2026-12-21
+
+### Diubah
+- Ikon app (layar utama, favicon) kini huruf **CS** seperti logo di header: "C" terang, "S" kuning lampu, di latar gelap. Menggantikan ikon layar + bintang. Dibuat oleh `tools/icons/build_icons.py`.
+
 ## [1.0.1] - 2026-12-21
 
 ### Diperbaiki
