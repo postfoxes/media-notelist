@@ -2,7 +2,7 @@
 // Lets the user verify the data layer before real screens exist. Removed in step 06.
 import { h, mount } from '../dom.js';
 import * as entries from '../entries.js';
-import { ratingToStars } from '../logic/rules.js';
+import { formatRating } from '../logic/rules.js';
 
 // Real AniList metadata so later steps can reuse these samples.
 const SAMPLES = [
@@ -26,7 +26,7 @@ export function devtoolsSection() {
       const page = await entries.listDiary({ limit: 5 });
       mount(list, page.items.map(e => h('li', null,
         h('b', null, e.anime?.title.romaji || `#${e.animeId}`),
-        ` — ${e.watchedOn} · ${e.rating == null ? 'tanpa rating' : `${ratingToStars(e.rating)}★`} · ${e.status}`,
+        ` — ${e.watchedOn} · ${e.rating == null ? 'tanpa rating' : formatRating(e.rating)} · ${e.status}`,
         e.rewatch ? ' · tonton ulang' : '',
         e.review ? ` · “${e.review}”` : '',
       )));
@@ -40,7 +40,7 @@ export function devtoolsSection() {
       const anime = { ...pick(SAMPLES), fetchedAt: Date.now() };
       const review = pick(REVIEWS);
       const e = await entries.create({
-        rating: Math.random() < 0.15 ? null : 1 + Math.floor(Math.random() * 10),
+        rating: Math.random() < 0.15 ? null : 10 + Math.floor(Math.random() * 91),
         status: pick(['completed', 'completed', 'watching', 'dropped']),
         liked: Math.random() < 0.4,
         review, spoiler: review !== '' && Math.random() < 0.3,
@@ -68,7 +68,7 @@ export function devtoolsSection() {
 
   async function tryInvalid() {
     try {
-      await entries.create({ rating: 11, status: 'selesai', watchedOn: '2999-01-01' }, SAMPLES[0]);
+      await entries.create({ rating: 101, status: 'selesai', watchedOn: '2999-01-01' }, SAMPLES[0]);
       status.textContent = 'Seharusnya ditolak, tapi tersimpan (BUG).';
     } catch (err) {
       status.textContent = `Ditolak dengan benar: ${err.code} — ${Object.entries(err.details?.fields || {}).map(([k, v]) => `${k} ${v}`).join('; ')}`;

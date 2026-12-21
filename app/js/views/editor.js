@@ -6,7 +6,7 @@ import * as entries from '../entries.js';
 import { ErrorCode } from '../errors.js';
 import { REVIEW_MAX, SNAPSHOT_MAX_AGE_MS, todayLocal } from '../logic/rules.js';
 import { cover } from './cover.js';
-import { starInput, toast, STATUS_LABEL } from './ui.js';
+import { ratingInput, toast, STATUS_LABEL } from './ui.js';
 
 const FIELD_LABEL = { rating: 'Rating', status: 'Status', watchedOn: 'Tanggal', review: 'Review', liked: 'Suka', rewatch: 'Tonton ulang', spoiler: 'Spoiler' };
 
@@ -23,7 +23,7 @@ function animeHeader(a) {
 function form(anime, initial, { isNew, entryId }) {
   const today = todayLocal();
   let freshAnime = null; // R8: newer snapshot to store with the entry
-  const rating = starInput({ value: initial.rating, id: 'f-rating' });
+  const rating = ratingInput({ value: initial.rating, id: 'f-rating' });
 
   const statusGroup = h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Status' },
     Object.entries(STATUS_LABEL).map(([v, label]) => h('label', null,

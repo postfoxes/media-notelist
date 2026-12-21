@@ -3,10 +3,9 @@ import { h, icon, mount } from '../dom.js';
 import { href } from '../router.js';
 import * as entries from '../entries.js';
 import { cover } from './cover.js';
-import { stars, heart, toast, confirmDialog, formatDate, STATUS_LABEL } from './ui.js';
+import { score, heart, toast, confirmDialog, formatDate, STATUS_LABEL } from './ui.js';
 
 const anilistUrl = id => `https://anilist.co/anime/${encodeURIComponent(id)}`;
-const num = r => String(r / 2).replace('.', ',');
 
 function hero(a) {
   const sub = a.title.english && a.title.english.toLowerCase() !== a.title.romaji.toLowerCase() ? a.title.english : null;
@@ -49,7 +48,7 @@ export function entryDetailView({ entryId }) {
     mount(body,
       hero(e.anime),
       h('div', { class: 'verdict' },
-        e.rating == null ? h('span', { class: 'muted' }, 'Tanpa rating') : [stars(e.rating, { size: 'md' }), h('span', { class: 'num' }, num(e.rating))],
+        score(e.rating, { size: 'lg' }),
         e.liked ? heart() : null,
         e.rewatch ? h('span', { title: 'Tonton ulang', role: 'img', 'aria-label': 'Tonton ulang' }, icon('rewatch')) : null,
         e.status !== 'completed' ? h('span', { class: 'tag' }, STATUS_LABEL[e.status]) : null,
@@ -71,12 +70,12 @@ export function animeView({ animeId }) {
     mount(body,
       hero(anime),
       h('div', { class: 'verdict' },
-        avgRating == null ? h('span', { class: 'muted' }, 'Tanpa rating') : [stars(Math.round(avgRating), { size: 'md' }), h('span', { class: 'num' }, String(Math.round(avgRating * 5) / 10).replace('.', ','))],
+        score(avgRating, { size: 'lg' }), avgRating != null ? h('span', { class: 'tag' }, 'rata-rata') : null,
         h('span', { class: 'when' }, `${list.length}× dicatat`)),
       h('ul', { class: 'entry-list' }, list.map(e => h('li', null,
         h('a', { class: 'entry-row', href: href('entryDetail', { entryId: e.id }) },
           h('span', { class: 'entry-date' }, formatDate(e.watchedOn)),
-          stars(e.rating),
+          score(e.rating),
           e.liked ? heart() : null,
           e.rewatch ? icon('rewatch') : null,
           e.status !== 'completed' ? h('span', { class: 'tag' }, STATUS_LABEL[e.status]) : null)))),

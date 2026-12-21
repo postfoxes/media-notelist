@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   validateEntryInput, normalizeAnime, shouldReplaceAnime, compareDiary, filterEntries,
-  paginate, averageRating, isIsoDate, todayLocal, ratingToStars, REVIEW_MAX, SNAPSHOT_MAX_AGE_MS,
+  paginate, averageRating, isIsoDate, todayLocal, ratingToScore, formatRating, REVIEW_MAX, SNAPSHOT_MAX_AGE_MS,
 } from '../app/js/logic/rules.js';
 import { AppError } from '../app/js/errors.js';
 
@@ -22,14 +22,18 @@ test('isIsoDate accepts real dates only', () => {
 });
 
 test('valid entry input is normalized', () => {
-  const v = validateEntryInput({ animeId: 1, rating: 7, status: 'completed', watchedOn: TODAY, liked: true, review: '  bagus  ', spoiler: true }, { today: TODAY });
-  assert.deepEqual(v, { animeId: 1, rating: 7, status: 'completed', watchedOn: TODAY, liked: true, review: 'bagus', spoiler: true });
-  assert.equal(ratingToStars(v.rating), 3.5);
+  const v = validateEntryInput({ animeId: 1, rating: 61, status: 'completed', watchedOn: TODAY, liked: true, review: '  bagus  ', spoiler: true }, { today: TODAY });
+  assert.deepEqual(v, { animeId: 1, rating: 61, status: 'completed', watchedOn: TODAY, liked: true, review: 'bagus', spoiler: true });
+  assert.equal(ratingToScore(v.rating), 6.1);
+  assert.equal(formatRating(v.rating), '6,1');
+  assert.equal(formatRating(100), '10,0');
+  assert.equal(formatRating(null), '–');
 });
 
-test('rating is optional (R1) and must be integer 1–10', () => {
+test('rating is optional (R1) and must be integer tenths 10–100 (1,0–10,0)', () => {
   assert.equal(validateEntryInput({ rating: null }, { partial: true }).rating, null);
-  for (const r of [0, 11, 3.5, '5']) assert.ok('rating' in fieldsOf(() => validateEntryInput({ rating: r }, { partial: true })), String(r));
+  for (const r of [10, 61, 100]) assert.equal(validateEntryInput({ rating: r }, { partial: true }).rating, r);
+  for (const r of [0, 9, 101, 6.1, 61.5, '61']) assert.ok('rating' in fieldsOf(() => validateEntryInput({ rating: r }, { partial: true })), String(r));
 });
 
 test('status, date, review limits', () => {
@@ -80,15 +84,15 @@ test('compareDiary sorts by date then creation, newest first', () => {
 test('filterEntries by title, status, rating, year, liked', () => {
   const anime = new Map([[1, { title: { romaji: 'Sousou no Frieren', english: 'Frieren', native: null } }], [2, { title: { romaji: 'Death Note' } }]]);
   const list = [
-    E('a', '2025-05-01', 1, { rating: 9, liked: true }),
-    E('b', '2026-05-01', 1, { animeId: 2, rating: 4, status: 'dropped' }),
+    E('a', '2025-05-01', 1, { rating: 94, liked: true }),
+    E('b', '2026-05-01', 1, { animeId: 2, rating: 41, status: 'dropped' }),
     E('c', '2026-06-01', 1, { rating: null }),
   ];
   const ids = f => filterEntries(list, anime, f).map(e => e.id);
   assert.deepEqual(ids({ q: 'frier' }), ['a', 'c']);
   assert.deepEqual(ids({ status: 'dropped' }), ['b']);
-  assert.deepEqual(ids({ ratingMin: 8 }), ['a']);
-  assert.deepEqual(ids({ ratingMax: 5 }), ['b']);
+  assert.deepEqual(ids({ ratingMin: 80 }), ['a']);
+  assert.deepEqual(ids({ ratingMax: 50 }), ['b']);
   assert.deepEqual(ids({ year: 2026 }), ['b', 'c']);
   assert.deepEqual(ids({ liked: true }), ['a']);
   assert.deepEqual(ids({ unrated: true }), ['c']);
@@ -105,7 +109,8 @@ test('paginate returns totals and clamps input', () => {
 });
 
 test('averageRating ignores unrated entries', () => {
-  assert.equal(averageRating([{ rating: 7 }, { rating: 8 }, { rating: null }]), 7.5);
+  assert.equal(averageRating([{ rating: 70 }, { rating: 85 }, { rating: null }]), 78);
+  assert.equal(averageRating([{ rating: 61 }, { rating: 62 }]), 62);
   assert.equal(averageRating([{ rating: null }]), null);
 });
 

@@ -3,8 +3,9 @@
 // so the card is a widescreen frame and nothing important sits under the overlays.
 import {
   CARD_W, CARD_H, SAFE_TOP, SAFE_BOTTOM, THEMES,
-  clipQuote, wrapText, starFills, themeColors, cardFileName,
+  clipQuote, wrapText, themeColors, cardFileName,
 } from './logic/card.js';
+import { formatRating } from './logic/rules.js';
 import { initials } from './views/cover.js';
 
 const BAR = '#0c0d0f';
@@ -86,24 +87,6 @@ function heartPath(ctx, x, y, s) {
   ctx.closePath();
 }
 
-function drawStars(ctx, x, cy, size, rating, c) {
-  const fills = starFills(rating);
-  const gap = size * 0.14;
-  fills.forEach((f, i) => {
-    const cx = x + i * (size + gap) + size / 2;
-    starPath(ctx, cx, cy, size / 2);
-    ctx.fillStyle = c.starOff; ctx.fill();
-    if (f > 0) {
-      ctx.save();
-      starPath(ctx, cx, cy, size / 2); ctx.clip();
-      ctx.fillStyle = c.star;
-      ctx.fillRect(cx - size / 2, cy - size / 2, size * f, size);
-      ctx.restore();
-    }
-  });
-  return fills.length * (size + gap) - gap;
-}
-
 /** Small caps label (expanded, tracked). Returns its width. */
 function caps(ctx, text, x, y, color, size = 26, align = 'left') {
   font(ctx, 700, size, true); spacing(ctx, size * 0.14);
@@ -180,7 +163,7 @@ function layoutText(ctx, entry, quoteLines) {
   const engH = eng.length ? 14 + eng.length * 46 : 0;
   const metaH = meta ? 22 + 30 : 0;
   const hasBadges = entry.rating != null || entry.liked || entry.rewatch;
-  const starsH = hasBadges ? 44 + 72 : 0;
+  const starsH = hasBadges ? 44 + (entry.rating != null ? 120 : 60) : 0;
   const quoteH = quote.length ? 52 + quote.length * 60 : entry.spoiler && entry.review ? 52 + 30 : 0;
   return { title, titleSize, eng, meta, quote, hasBadges, height: titleH + engH + metaH + starsH + quoteH };
 }
@@ -241,18 +224,20 @@ export async function render(entry, { theme = 'cover' } = {}) {
 
   if (L.hasBadges) {
     yy += 44;
-    const cy = yy + 36;
+    const rowH = entry.rating != null ? 120 : 60;
+    const base = yy + rowH - 8;                 // baseline of the big score
     let x = PAD;
     if (entry.rating != null) {
-      x += drawStars(ctx, x, cy, 64, entry.rating, c) + 24;
-      font(ctx, 800, 48, true); ctx.fillStyle = c.ink; ctx.textBaseline = 'middle';
-      const n = String(entry.rating / 2).replace('.', ',');
-      ctx.fillText(n, x, cy + 3); x += ctx.measureText(n).width + 34;
-      ctx.textBaseline = 'alphabetic';
+      font(ctx, 800, 140, true); spacing(ctx, -5); ctx.fillStyle = c.ink;
+      const n = formatRating(entry.rating);
+      ctx.fillText(n, x - 4, base); x += ctx.measureText(n).width + 8;
+      spacing(ctx, 0);
+      x += caps(ctx, '/10', x, base, c.mute, 30) + 40;
     }
-    if (entry.liked) { heartPath(ctx, x, cy - 27, 56); ctx.fillStyle = c.accent; ctx.fill(); x += 56 + 30; }
-    if (entry.rewatch) caps(ctx, 'TONTON ULANG', x, cy + 9, c.mute, 24);
-    yy += 72;
+    const mid = entry.rating != null ? base - 44 : yy + 30;
+    if (entry.liked) { heartPath(ctx, x, mid - 26, 54); ctx.fillStyle = c.accent; ctx.fill(); x += 54 + 30; }
+    if (entry.rewatch) caps(ctx, 'TONTON ULANG', x, mid + 9, c.mute, 24);
+    yy += rowH;
   }
 
   if (L.quote.length) {

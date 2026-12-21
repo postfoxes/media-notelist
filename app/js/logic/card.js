@@ -49,12 +49,6 @@ export function wrapText(text, maxWidth, measure, maxLines = Infinity) {
   return kept;
 }
 
-/** Fill fraction (0, 0.5, 1) for each of the 5 stars of a 1–10 rating. */
-export function starFills(rating) {
-  if (rating == null) return [];
-  return Array.from({ length: 5 }, (_, i) => Math.max(0, Math.min(1, (rating - i * 2) / 2)));
-}
-
 // ---------- colours ----------
 
 const hexToRgb = (hex) => {

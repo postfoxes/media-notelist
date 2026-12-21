@@ -1,74 +1,49 @@
-// Shared UI pieces: star rating (display + input), toast with undo, confirm dialog, date formatting.
+// Shared UI pieces: rating score (display + input), toast with undo, confirm dialog, date formatting.
 import { h, icon, mount } from '../dom.js';
-import { ratingToStars } from '../logic/rules.js';
+import { formatRating, RATING_MIN, RATING_MAX } from '../logic/rules.js';
 
-// ---------- Stars ----------
+// ---------- Rating (score 1,0–10,0, stored as tenths) ----------
 
-function starCell(fill) { // fill: 0, 0.5 or 1
-  const cell = h('span', { class: 'star' }, icon('star'));
-  if (fill > 0) {
-    const fg = h('span', { class: 'star-fill' }, icon('star'));
-    fg.style.width = `${fill * 100}%`;
-    cell.append(fg);
-  }
-  return cell;
-}
-
-/** Read-only stars for a 1–10 rating (half stars). */
-export function stars(rating, { size = 'sm' } = {}) {
-  const label = rating == null ? 'Tanpa rating' : `${String(ratingToStars(rating)).replace('.', ',')} dari 5 bintang`;
-  const box = h('span', { class: `stars stars-${size}`, role: 'img', 'aria-label': label });
-  if (rating == null) return box;
-  for (let i = 1; i <= 5; i++) box.append(starCell(Math.max(0, Math.min(1, (rating - (i - 1) * 2) / 2))));
-  return box;
+/** Read-only score, e.g. "6,1". Empty span when unrated. */
+export function score(rating, { size = 'sm' } = {}) {
+  if (rating == null) return h('span', { class: `score score-${size} score-none` }, 'Tanpa rating');
+  return h('span', { class: `score score-${size}`, 'aria-label': `Rating ${formatRating(rating)} dari 10` }, formatRating(rating));
 }
 
 /**
- * Star input: tap left/right half of a star for half/full, arrow keys ±½, Delete clears.
- * @param {{ value: number|null, onChange: (v: number|null) => void, id?: string }} opts
+ * Rating input: big number, slider for the rough value, − / + for 0,1 steps, Hapus to clear.
+ * The slider is a native range (arrow keys step 0,1, PageUp/PageDown 1,0 in most browsers).
+ * @param {{ value: number|null, onChange?: (v: number|null) => void, id?: string }} opts
  */
-export function starInput({ value = null, onChange, id }) {
+export function ratingInput({ value = null, onChange, id }) {
   let current = value;
-  const row = h('div', {
-    class: 'star-input', id, role: 'slider', tabindex: 0,
-    'aria-label': 'Rating', 'aria-valuemin': 0, 'aria-valuemax': 10,
-  });
-  const text = h('span', { class: 'star-input-text', 'aria-hidden': 'true' });
+  const big = h('output', { class: 'rating-big', for: id, 'aria-live': 'polite' });
+  const range = h('input', { type: 'range', id, class: 'rating-range', min: RATING_MIN, max: RATING_MAX, step: 1, 'aria-label': 'Rating' });
+  const minus = h('button', { type: 'button', class: 'rating-step', 'aria-label': 'Kurangi 0,1' }, '−');
+  const plus = h('button', { type: 'button', class: 'rating-step', 'aria-label': 'Tambah 0,1' }, '+');
   const clear = h('button', { class: 'link-btn', type: 'button', 'aria-label': 'Hapus rating' }, 'Hapus');
-  const cells = Array.from({ length: 5 }, () => h('span', { class: 'star star-lg' }, icon('star'), h('span', { class: 'star-fill' }, icon('star'))));
-  row.append(...cells);
+  const box = h('div', { class: 'rating-field' },
+    h('div', { class: 'rating-head' }, big, h('span', { class: 'rating-of' }, '/10'), clear),
+    h('div', { class: 'rating-row' }, minus, range, plus));
 
   const set = (v, emit = true) => {
-    current = v == null ? null : Math.max(1, Math.min(10, v));
-    cells.forEach((c, i) => {
-      const fill = current == null ? 0 : Math.max(0, Math.min(1, (current - i * 2) / 2));
-      c.lastChild.style.width = `${fill * 100}%`;
-    });
-    const label = current == null ? 'Tanpa rating' : `${String(current / 2).replace('.', ',')} bintang`;
-    text.textContent = current == null ? '' : String(current / 2).replace('.', ',');
-    row.setAttribute('aria-valuenow', current ?? 0);
-    row.setAttribute('aria-valuetext', label);
+    current = v == null ? null : Math.max(RATING_MIN, Math.min(RATING_MAX, Math.round(v)));
+    box.classList.toggle('is-empty', current == null);
+    big.textContent = formatRating(current);
+    range.value = String(current ?? 70);
+    range.setAttribute('aria-valuetext', current == null ? 'Tanpa rating' : `${formatRating(current)} dari 10`);
+    range.style.setProperty('--fill', `${(((current ?? RATING_MIN) - RATING_MIN) / (RATING_MAX - RATING_MIN)) * 100}%`);
     clear.hidden = current == null;
+    minus.disabled = current === RATING_MIN;
+    plus.disabled = current === RATING_MAX;
     if (emit) onChange?.(current);
   };
-  const fromPointer = (ev) => {
-    const cell = ev.target.closest('.star');
-    if (!cell) return null;
-    const i = cells.indexOf(cell);
-    const r = cell.getBoundingClientRect();
-    return i * 2 + (ev.clientX - r.left < r.width / 2 ? 1 : 2);
-  };
-  row.addEventListener('click', ev => { const v = fromPointer(ev); if (v) set(v === current ? null : v); });
-  row.addEventListener('keydown', ev => {
-    const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key];
-    if (step) { ev.preventDefault(); set(current == null ? (step > 0 ? 1 : null) : (current + step < 1 ? null : current + step)); }
-    else if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); set(null); }
-    else if (ev.key === 'Home') { ev.preventDefault(); set(1); }
-    else if (ev.key === 'End') { ev.preventDefault(); set(10); }
-  });
+  range.addEventListener('input', () => set(Number(range.value)));
+  minus.addEventListener('click', () => set(current == null ? 70 : current - 1));
+  plus.addEventListener('click', () => set(current == null ? 70 : current + 1));
   clear.addEventListener('click', () => set(null));
   set(value, false);
-  return { el: h('div', { class: 'star-field' }, row, text, clear), get value() { return current; } };
+  return { el: box, get value() { return current; } };
 }
 
 // ---------- Toast ----------

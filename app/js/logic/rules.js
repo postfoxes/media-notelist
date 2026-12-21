@@ -21,8 +21,15 @@ export function isIsoDate(s) {
   return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
 }
 
-/** 1–10 half-star units to stars (7 → 3.5). */
-export const ratingToStars = r => (r == null ? null : r / 2);
+/**
+ * Rating is stored as integer tenths, 10–100, so 6,1 is stored as 61 (no float rounding errors).
+ * The user sees a 1,0–10,0 score with one decimal (Podiums-style).
+ */
+export const RATING_MIN = 10;
+export const RATING_MAX = 100;
+export const ratingToScore = r => (r == null ? null : r / 10);
+/** 61 → "6,1"; null → "–". */
+export const formatRating = r => (r == null ? '–' : (r / 10).toFixed(1).replace('.', ','));
 
 /**
  * Validate and normalize the user-editable part of an entry.
@@ -43,8 +50,8 @@ export function validateEntryInput(input, { today = todayLocal(), partial = fals
   }
   if (has('rating')) {
     if (src.rating == null) out.rating = null;
-    else if (Number.isInteger(src.rating) && src.rating >= 1 && src.rating <= 10) out.rating = src.rating;
-    else fields.rating = 'harus kosong atau bilangan bulat 1–10';
+    else if (Number.isInteger(src.rating) && src.rating >= RATING_MIN && src.rating <= RATING_MAX) out.rating = src.rating;
+    else fields.rating = 'harus kosong atau 1,0–10,0';
   }
   if (has('status')) {
     if (STATUSES.includes(src.status)) out.status = src.status;
@@ -152,9 +159,9 @@ export function paginate(items, page = 1, limit = 100) {
   return { items: items.slice((p - 1) * l, p * l), page: p, limit: l, total, totalPages };
 }
 
-/** Average rating (1–10 units) of rated entries, or null. */
+/** Average rating of rated entries in tenths, rounded to a whole tenth (so it formats as 6,1), or null. */
 export function averageRating(entries) {
   const rated = entries.filter(e => e.rating != null);
   if (!rated.length) return null;
-  return Math.round((rated.reduce((s, e) => s + e.rating, 0) / rated.length) * 10) / 10;
+  return Math.round(rated.reduce((s, e) => s + e.rating, 0) / rated.length);
 }

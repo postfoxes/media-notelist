@@ -3,11 +3,11 @@ import { h, icon, mount } from '../dom.js';
 import { href } from '../router.js';
 import * as entries from '../entries.js';
 import { cover } from './cover.js';
-import { stars, heart, formatMonth, STATUS_LABEL } from './ui.js';
+import { score, heart, formatMonth, STATUS_LABEL } from './ui.js';
 
 const PAGE = 100;
 const weekday = new Intl.DateTimeFormat('id-ID', { weekday: 'short' });
-const RATING_MIN = [['', 'Semua rating'], ['9', '4,5★ ke atas'], ['8', '4★ ke atas'], ['6', '3★ ke atas'], ['4', '2★ ke atas'], ['none', 'Tanpa rating']];
+const RATING_MIN = [['', 'Semua rating'], ['90', '9,0 ke atas'], ['80', '8,0 ke atas'], ['70', '7,0 ke atas'], ['60', '6,0 ke atas'], ['50', '5,0 ke atas'], ['none', 'Tanpa rating']];
 
 // Filter + scroll survive navigating to an entry and back.
 const state = { filter: { q: '', status: '', rating: '', year: '', liked: false }, pages: 1, scrollY: 0 };
@@ -34,7 +34,7 @@ function row(e) {
       h('span', { class: 'diary-main' },
         h('strong', { class: 'diary-title' }, a?.title.romaji || `Anime #${e.animeId}`),
         h('span', { class: 'diary-meta' },
-          stars(e.rating),
+          e.rating != null ? score(e.rating) : null,
           e.liked ? heart() : null,
           e.rewatch ? h('span', { role: 'img', 'aria-label': 'Tonton ulang' }, icon('rewatch')) : null,
           e.review ? h('span', { role: 'img', 'aria-label': 'Ada review' }, icon('review')) : null,
@@ -53,7 +53,7 @@ function groupByMonth(items) {
 
 export function diaryView() {
   const f = state.filter;
-  const q = h('input', { id: 'd-q', class: 'input', type: 'search', placeholder: 'Cari judul', 'aria-label': 'Cari judul di diary', value: f.q, autocomplete: 'off' });
+  const q = h('input', { id: 'd-q', class: 'input search-input', type: 'search', placeholder: 'Cari judul', 'aria-label': 'Cari judul di diary', value: f.q, autocomplete: 'off' });
   const status = h('select', { id: 'd-status', class: 'input', 'aria-label': 'Status' },
     h('option', { value: '' }, 'Semua status'), Object.entries(STATUS_LABEL).map(([v, l]) => h('option', { value: v }, l)));
   const rating = h('select', { id: 'd-rating', class: 'input', 'aria-label': 'Rating' }, RATING_MIN.map(([v, l]) => h('option', { value: v }, l)));

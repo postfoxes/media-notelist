@@ -81,3 +81,4 @@ User menyetujui dokumen tanpa jawaban khusus, sehingga dipakai usulan default be
 ## Catatan revisi saat implementasi
 
 - **2026-12-21, Langkah 05 (ganti nama):** aplikasi berganti nama dari *Anime diary* menjadi **Cinescope**, ditampilkan sebagai **CS** di UI (judul tab, merek di top bar, `short_name` manifest). Isi requirement tidak berubah. Detail: [log Langkah 05](../implementation/logs/step-05-story-card-log.md).
+- **2026-12-21, Langkah 05 (skala rating):** keputusan #1 (skala 0,5–5★) diganti atas permintaan user menjadi **1,0–10,0 dengan satu desimal** (gaya Podiums, mis. 6,1). F2 dan F8 mengikuti: catatan memakai skala ini, dan kartu Story menampilkan angka besar "6,1 /10", bukan bintang. Rating tetap boleh kosong. Detail: [desain 04](04-database-design.md) dan [log Langkah 05](../implementation/logs/step-05-story-card-log.md).

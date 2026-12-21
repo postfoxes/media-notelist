@@ -2,7 +2,7 @@
 import { AppError, ErrorCode } from './errors.js';
 
 export const DB_NAME = 'cinescope';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /**
  * Ordered migrations. Index i upgrades version i → i+1 and runs inside the versionchange
@@ -16,6 +16,17 @@ export const MIGRATIONS = [
     entries.createIndex('byWatched', ['watchedOn', 'createdAt']);
     entries.createIndex('byAnime', 'animeId');
     db.createObjectStore('meta', { keyPath: 'key' });
+  },
+  // v1 → v2: rating moves from half-star units 1–10 to tenths 10–100 (3,5★ = 7 → 7,0 = 70).
+  (db, txn) => {
+    const store = txn.objectStore('entries');
+    store.openCursor().onsuccess = (ev) => {
+      const cur = ev.target.result;
+      if (!cur) return;
+      const e = cur.value;
+      if (Number.isInteger(e.rating) && e.rating >= 1 && e.rating <= 10) cur.update({ ...e, rating: e.rating * 10 });
+      cur.continue();
+    };
   },
 ];
 

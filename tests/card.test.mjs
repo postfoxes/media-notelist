@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clipQuote, wrapText, starFills, themeColors, contrast, cardFileName, QUOTE_MAX } from '../app/js/logic/card.js';
+import { clipQuote, wrapText, themeColors, contrast, cardFileName, QUOTE_MAX } from '../app/js/logic/card.js';
 
 const mono = s => s.length * 10; // 10 px per character
 
@@ -33,13 +33,6 @@ test('wrapText adds an ellipsis when lines run out', () => {
   assert.equal(lines.length, 2);
   assert.ok(lines[1].endsWith('…'));
   assert.ok(mono(lines[1]) <= 100);
-});
-
-test('starFills maps 1–10 to half stars', () => {
-  assert.deepEqual(starFills(7), [1, 1, 1, 0.5, 0]);
-  assert.deepEqual(starFills(10), [1, 1, 1, 1, 1]);
-  assert.deepEqual(starFills(1), [0.5, 0, 0, 0, 0]);
-  assert.deepEqual(starFills(null), []);
 });
 
 test('cover theme keeps white text readable for any cover colour', () => {
