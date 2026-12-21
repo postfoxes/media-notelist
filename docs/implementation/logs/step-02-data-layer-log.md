@@ -13,7 +13,7 @@ Status: SELESAI (dikonfirmasi user 2026-12-21)
 
 ## Commit
 
-- `1cc75de` — Langkah 02: lapisan data IndexedDB dan modul entries
+- `48f822c` — Langkah 02: lapisan data IndexedDB dan modul entries
 
 ## Perubahan keputusan dari desain
 

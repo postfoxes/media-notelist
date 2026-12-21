@@ -12,8 +12,8 @@ Status: SELESAI (dikonfirmasi user 2026-12-21)
 
 ## Commit
 
-- `013702b` — Langkah 07: log dan catatan revisi
-- `4113f4c` — Langkah 08: PWA, mode offline, dan banner versi baru
+- `9cdc287` — Langkah 07: log dan catatan revisi
+- `566bc39` — Langkah 08: PWA, mode offline, dan banner versi baru
 
 ## Pengujian
 

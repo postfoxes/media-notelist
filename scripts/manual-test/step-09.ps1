@@ -19,7 +19,7 @@ node scripts/check-security.mjs
 $results['Cek keamanan'] = if ($LASTEXITCODE -eq 0) { 'LULUS' } else { 'GAGAL' }
 
 Write-Host "`n== 3. Cek versi (dibanding commit Langkah 08) ==" -ForegroundColor Cyan
-node scripts/check-version.mjs a0a00e1
+node scripts/check-version.mjs b5a9461
 $results['Cek versi'] = if ($LASTEXITCODE -eq 0) { 'LULUS' } else { 'GAGAL' }
 
 Write-Host "`n== 4. Data uji 5.000 catatan ==" -ForegroundColor Cyan

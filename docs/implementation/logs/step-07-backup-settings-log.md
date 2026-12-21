@@ -15,10 +15,10 @@ Status: SELESAI (dikonfirmasi user 2026-12-21)
 
 ## Commit
 
-- `ef785f2` — Langkah 06: log dan catatan revisi
-- `d6d98cf` — Langkah 07: backup, pemulihan, dan halaman Pengaturan
-- `02acd14` — Langkah 07: nama penulis di kartu Story dan slide
-- `5b9ce8e` — Langkah 07: perbaiki letak catatan revisi nama di kartu
+- `f68221e` — Langkah 06: log dan catatan revisi
+- `b7894ac` — Langkah 07: backup, pemulihan, dan halaman Pengaturan
+- `fbdefcc` — Langkah 07: nama penulis di kartu Story dan slide
+- `5636b6e` — Langkah 07: perbaiki letak catatan revisi nama di kartu
 
 ## Pengujian
 

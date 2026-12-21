@@ -19,8 +19,8 @@ Status: SELESAI (dikonfirmasi user 2026-12-20)
 
 ## Commit
 
-- `fd811a9` — Dokumen desain Fase 1 dan rencana implementasi
-- `d730fac` — Langkah 01: fondasi app, shell, router, dan tes
+- `8fd4477` — Dokumen desain Fase 1 dan rencana implementasi
+- `d801332` — Langkah 01: fondasi app, shell, router, dan tes
 
 ## Perubahan keputusan dari desain
 

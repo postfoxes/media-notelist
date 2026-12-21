@@ -28,3 +28,9 @@ Edge headless, viewport HP 390×844, **CPU diperlambat 4×** (acuan "HP menengah
 Angka berfluktuasi antar-run di laptop ini (beban lain); rentang di atas dari beberapa run. Puncak saat mengetik sedikit di atas target pada CPU 4× lebih lambat; di CPU normal semua di bawah 40 ms.
 
 Lighthouse 12 mobile (lokal, simulasi 4G lambat, tanpa kompresi server lokal): Performance 89, Accessibility 100, Best Practices 100; TBT 0 ms, CLS 0. Temuan yang diperbaiki: reload sekali saat kunjungan pertama (service worker) dan label aksesibel logo. `bf-cache` gagal hanya karena server lokal mengirim `Cache-Control: no-store`.
+
+## Persiapan push (2026-12-21)
+
+- Atas persetujuan user, email penulis/committer di semua commit lokal (belum pernah di-push) diganti dari email pribadi ke email noreply GitHub dengan `git filter-branch --env-filter`; isi file tidak berubah (tree commit terakhir identik). `git config user.email` repo ini diset ke noreply untuk commit berikutnya.
+- Karena hash commit berubah, rujukan hash di log Langkah 01–08 dan `scripts/manual-test/step-09.ps1` diganti ke hash baru.
+- Repo publik `postfoxes/media-notelist`, Pages bersumber GitHub Actions.

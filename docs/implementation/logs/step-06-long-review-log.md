@@ -18,10 +18,10 @@ Fitur baru yang diminta user setelah Langkah 05; rancangan di [step-06-long-revi
 
 ## Commit
 
-- `2cd441d` — Langkah 05: log dan catatan revisi; rancangan Langkah 06
-- `ebe1c4c` — Langkah 06: ulasan panjang dan carousel slide TikTok
-- `2f4e5b6` — Langkah 06: cara tulis per slide untuk ulasan panjang
-- `5906ec5` — Langkah 06: potong judul panjang setinggi cover
+- `c76c835` — Langkah 05: log dan catatan revisi; rancangan Langkah 06
+- `45daad7` — Langkah 06: ulasan panjang dan carousel slide TikTok
+- `fa39abd` — Langkah 06: cara tulis per slide untuk ulasan panjang
+- `b3fa7cb` — Langkah 06: potong judul panjang setinggi cover
 
 ## Masalah yang ditemui
 

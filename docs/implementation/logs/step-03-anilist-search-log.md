@@ -13,7 +13,7 @@ Status: SELESAI (dikonfirmasi user 2026-12-21)
 
 ## Commit
 
-- `2353b96` — Langkah 03: klien AniList dan halaman Cari
+- `829775d` — Langkah 03: klien AniList dan halaman Cari
 
 ## Perubahan keputusan dari desain
 

@@ -20,13 +20,13 @@ Status: SELESAI (dikonfirmasi user 2026-12-21)
 
 ## Commit
 
-- `24f75ee` — Langkah 05: kartu Instagram Story dan bagikan
-- `ff4ae43` — Langkah 05: ganti nama aplikasi menjadi Cinescope (CS)
-- `705ec10` — Langkah 05: revisi desain UI "layar lebar" dan pangkas teks
-- `1af2491` — Langkah 05: menu ikon mengambang di tengah bawah
-- `4abf9e6` — Langkah 05: rating 1,0-10,0 desimal dan kolom cari membulat
-- `c45b089` — Langkah 05: hapus pita hitam di kartu Story
-- `b983d54` — Langkah 05: review kartu Story selalu 5 baris
+- `b9599a9` — Langkah 05: kartu Instagram Story dan bagikan
+- `11eaa6b` — Langkah 05: ganti nama aplikasi menjadi Cinescope (CS)
+- `6617041` — Langkah 05: revisi desain UI "layar lebar" dan pangkas teks
+- `bebeb4d` — Langkah 05: menu ikon mengambang di tengah bawah
+- `289ecb8` — Langkah 05: rating 1,0-10,0 desimal dan kolom cari membulat
+- `879ccb5` — Langkah 05: hapus pita hitam di kartu Story
+- `ca25617` — Langkah 05: review kartu Story selalu 5 baris
 
 ## Masalah yang ditemui
 

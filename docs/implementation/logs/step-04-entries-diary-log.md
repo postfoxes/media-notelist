@@ -15,7 +15,7 @@ Status: SELESAI (dikonfirmasi user 2026-12-21)
 
 ## Commit
 
-- `1084504` — Langkah 04: editor catatan, detail, halaman anime, dan diary
+- `77bc72d` — Langkah 04: editor catatan, detail, halaman anime, dan diary
 
 ## Perubahan keputusan dari desain
 
