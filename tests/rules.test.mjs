@@ -81,8 +81,8 @@ test('compareDiary sorts by date then creation, newest first', () => {
   assert.deepEqual(list.map(e => e.id), ['c', 'b', 'a']);
 });
 
-test('filterEntries by title, status, rating, year, liked', () => {
-  const anime = new Map([[1, { title: { romaji: 'Sousou no Frieren', english: 'Frieren', native: null } }], [2, { title: { romaji: 'Death Note' } }]]);
+test('filterEntries by title, status, rating, year, liked, format', () => {
+  const anime = new Map([[1, { format: 'TV', title: { romaji: 'Sousou no Frieren', english: 'Frieren', native: null } }], [2, { format: 'MOVIE', title: { romaji: 'Death Note' } }]]);
   const list = [
     E('a', '2025-05-01', 1, { rating: 94, liked: true }),
     E('b', '2026-05-01', 1, { animeId: 2, rating: 41, status: 'dropped' }),
@@ -96,6 +96,9 @@ test('filterEntries by title, status, rating, year, liked', () => {
   assert.deepEqual(ids({ year: 2026 }), ['b', 'c']);
   assert.deepEqual(ids({ liked: true }), ['a']);
   assert.deepEqual(ids({ unrated: true }), ['c']);
+  assert.deepEqual(ids({ format: 'MOVIE' }), ['b']);
+  assert.deepEqual(ids({ format: 'TV', year: 2026 }), ['c']);
+  assert.deepEqual(ids({ format: 'OVA' }), []);
   assert.deepEqual(ids({}), ['a', 'b', 'c']);
 });
 

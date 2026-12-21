@@ -4,6 +4,7 @@ import { AppError, ErrorCode } from './errors.js';
 import {
   validateEntryInput, normalizeAnime, shouldReplaceAnime, compareDiary,
   filterEntries, paginate, averageRating, todayLocal,
+  FORMAT_LABEL,
 } from './logic/rules.js';
 import { computeStats } from './logic/stats.js';
 import { candidates } from './logic/ranking.js';
@@ -211,6 +212,15 @@ export async function countsByAnime() {
 export async function watchedYears() {
   const c = await load();
   return [...new Set([...c.entries.values()].map(e => Number(e.watchedOn.slice(0, 4))))].sort((a, b) => b - a);
+}
+
+/** Media formats of anime that have entries, in FORMAT_LABEL order, unknown formats last (diary format filter). */
+export async function watchedFormats() {
+  const c = await load();
+  const present = new Set();
+  for (const e of c.entries.values()) { const f = c.anime.get(e.animeId)?.format; if (f) present.add(f); }
+  const order = Object.keys(FORMAT_LABEL);
+  return [...present].sort((a, b) => ((order.indexOf(a) + 1) || 99) - ((order.indexOf(b) + 1) || 99) || (a < b ? -1 : 1));
 }
 
 /** Collection statistics, optionally for one watch year (F13, desain 05 stats()). */

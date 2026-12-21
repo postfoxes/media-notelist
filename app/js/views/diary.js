@@ -5,6 +5,7 @@ import * as entries from '../entries.js';
 import { cover } from './cover.js';
 import { score, heart, formatMonth, STATUS_LABEL } from './ui.js';
 import { reminderBanner } from './banner.js';
+import { FORMAT_LABEL } from '../logic/rules.js';
 
 const PAGE = 100;
 const FIRST_ROWS = 12;
@@ -13,19 +14,20 @@ const weekday = new Intl.DateTimeFormat('id-ID', { weekday: 'short' });
 const RATING_MIN = [['', 'Semua rating'], ['90', '9,0 ke atas'], ['80', '8,0 ke atas'], ['70', '7,0 ke atas'], ['60', '6,0 ke atas'], ['50', '5,0 ke atas'], ['none', 'Tanpa rating']];
 
 // Filter + scroll survive navigating to an entry and back.
-const state = { filter: { q: '', status: '', rating: '', year: '', liked: false }, pages: 1, scrollY: 0 };
+const state = { filter: { q: '', status: '', format: '', rating: '', year: '', liked: false }, pages: 1, scrollY: 0 };
 
 function toQuery(f) {
   const out = {};
   if (f.q.trim()) out.q = f.q.trim();
   if (f.status) out.status = f.status;
+  if (f.format) out.format = f.format;
   if (f.year) out.year = Number(f.year);
   if (f.liked) out.liked = true;
   if (f.rating === 'none') out.unrated = true;
   else if (f.rating) out.ratingMin = Number(f.rating);
   return out;
 }
-const isFiltered = f => Boolean(f.q.trim() || f.status || f.rating || f.year || f.liked);
+const isFiltered = f => Boolean(f.q.trim() || f.status || f.format || f.rating || f.year || f.liked);
 
 function row(e) {
   const [y, m, d] = e.watchedOn.split('-').map(Number);
@@ -56,7 +58,7 @@ function groupByMonth(items) {
 
 /** Open the diary filtered to one watch year (from Statistik). */
 export function diaryForYear(year) {
-  Object.assign(state.filter, { q: '', status: '', rating: '', year: String(year), liked: false });
+  Object.assign(state.filter, { q: '', status: '', format: '', rating: '', year: String(year), liked: false });
   state.pages = 1;
   state.scrollY = 0;
 }
@@ -66,13 +68,14 @@ export function diaryView() {
   const q = h('input', { id: 'd-q', class: 'input search-input', type: 'search', placeholder: 'Cari judul', 'aria-label': 'Cari judul di diary', value: f.q, autocomplete: 'off' });
   const status = h('select', { id: 'd-status', class: 'input', 'aria-label': 'Status' },
     h('option', { value: '' }, 'Semua status'), Object.entries(STATUS_LABEL).map(([v, l]) => h('option', { value: v }, l)));
+  const format = h('select', { id: 'd-format', class: 'input', 'aria-label': 'Format' }, h('option', { value: '' }, 'Semua format'));
   const rating = h('select', { id: 'd-rating', class: 'input', 'aria-label': 'Rating' }, RATING_MIN.map(([v, l]) => h('option', { value: v }, l)));
   const year = h('select', { id: 'd-year', class: 'input', 'aria-label': 'Tahun tonton' }, h('option', { value: '' }, 'Semua tahun'));
   const liked = h('input', { id: 'd-liked', type: 'checkbox', checked: f.liked });
   const reset = h('button', { type: 'button', class: 'link-btn', hidden: true }, 'Hapus filter');
-  const activeCount = () => [f.status, f.rating, f.year, f.liked].filter(Boolean).length;
+  const activeCount = () => [f.status, f.format, f.rating, f.year, f.liked].filter(Boolean).length;
   const toggle = h('button', { type: 'button', class: 'filter-toggle', 'aria-expanded': 'false', 'aria-controls': 'd-panel' }, icon('filter'), h('span', null, 'Filter'));
-  const panel = h('div', { class: 'filter-panel', id: 'd-panel', hidden: true }, status, rating, year,
+  const panel = h('div', { class: 'filter-panel', id: 'd-panel', hidden: true }, status, format, rating, year,
     h('div', { class: 'filter-foot' }, h('label', { class: 'check' }, liked, h('span', null, 'Disukai')), reset));
   toggle.addEventListener('click', () => { const open = panel.hidden; panel.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); });
   status.value = f.status; rating.value = f.rating;
@@ -130,13 +133,13 @@ export function diaryView() {
 
   let t = null;
   q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { f.q = q.value; state.pages = 1; render(); }, 150); });
-  for (const [el, key] of [[status, 'status'], [rating, 'rating'], [year, 'year']]) {
+  for (const [el, key] of [[status, 'status'], [format, 'format'], [rating, 'rating'], [year, 'year']]) {
     el.addEventListener('change', () => { f[key] = el.value; state.pages = 1; render(); });
   }
   liked.addEventListener('change', () => { f.liked = liked.checked; state.pages = 1; render(); });
   reset.addEventListener('click', () => {
-    Object.assign(f, { q: '', status: '', rating: '', year: '', liked: false });
-    q.value = ''; status.value = ''; rating.value = ''; year.value = ''; liked.checked = false;
+    Object.assign(f, { q: '', status: '', format: '', rating: '', year: '', liked: false });
+    q.value = ''; status.value = ''; format.value = ''; rating.value = ''; year.value = ''; liked.checked = false;
     state.pages = 1; render();
   });
   const loadMore = () => { state.pages += 1; render(); };
@@ -154,6 +157,10 @@ export function diaryView() {
   entries.watchedYears().then(ys => {
     year.append(...ys.map(y => h('option', { value: String(y) }, String(y))));
     year.value = f.year;
+  });
+  entries.watchedFormats().then(fs => {
+    format.append(...fs.map(v => h('option', { value: v }, FORMAT_LABEL[v] || v)));
+    format.value = f.format;
   });
   const off = entries.onChange(render);
   render().then(() => { if (state.scrollY) requestAnimationFrame(() => scrollTo(0, state.scrollY)); });

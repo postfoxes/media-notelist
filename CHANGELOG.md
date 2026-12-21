@@ -2,6 +2,14 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [1.3.1] - 2026-12-21
+
+### Ditambahkan
+- Filter **Format** di Diary: Serial TV, Film, OVA, ONA, dan format lain yang ada di koleksimu. Bisa digabung dengan filter status, rating, tahun, dan Disukai.
+
+### Diubah
+- Format "TV" di hasil pencarian sekarang ditulis "Serial TV", sama dengan filter.
+
 ## [1.3.0] - 2026-12-21
 
 ### Diubah

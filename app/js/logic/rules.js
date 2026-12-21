@@ -126,11 +126,14 @@ export function compareDiary(a, b) {
   return b.createdAt - a.createdAt;
 }
 
+/** AniList media formats in display order, with their Indonesian labels. */
+export const FORMAT_LABEL = Object.freeze({ TV: 'Serial TV', TV_SHORT: 'TV pendek', MOVIE: 'Film', SPECIAL: 'Spesial', OVA: 'OVA', ONA: 'ONA', MUSIC: 'Musik' });
+
 /**
  * Filter entries for the diary.
  * @param {Array<object>} entries
  * @param {Map<number, object>} animeById
- * @param {{ q?: string, status?: string, ratingMin?: number, ratingMax?: number, unrated?: boolean, year?: number, liked?: boolean }} [filter]
+ * @param {{ q?: string, status?: string, ratingMin?: number, ratingMax?: number, unrated?: boolean, year?: number, liked?: boolean, format?: string }} [filter]
  */
 // Lower-cased searchable title per anime snapshot (snapshots are replaced, never mutated).
 const haystacks = new WeakMap();
@@ -150,6 +153,7 @@ export function filterEntries(entries, animeById, filter = {}) {
   return entries.filter(e => {
     if (filter.status && e.status !== filter.status) return false;
     if (filter.liked && !e.liked) return false;
+    if (filter.format && animeById.get(e.animeId)?.format !== filter.format) return false;
     if (filter.unrated && e.rating != null) return false;
     if (filter.year && !e.watchedOn.startsWith(String(filter.year))) return false;
     if (filter.ratingMin != null && (e.rating == null || e.rating < filter.ratingMin)) return false;

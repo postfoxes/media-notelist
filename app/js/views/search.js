@@ -5,11 +5,11 @@ import { anilist } from '../anilist.js';
 import { ErrorCode } from '../errors.js';
 import * as entries from '../entries.js';
 import { cover } from './cover.js';
+import { FORMAT_LABEL } from '../logic/rules.js';
 
 export const DEBOUNCE_MS = 400;
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const PER_PAGE = 20;
-const FORMAT = { TV: 'TV', TV_SHORT: 'TV pendek', MOVIE: 'Film', SPECIAL: 'Spesial', OVA: 'OVA', ONA: 'ONA', MUSIC: 'Musik' };
 
 // Session state survives navigating to a result and back.
 const cache = new Map(); // "query|page" → { at, result }
@@ -25,7 +25,7 @@ async function cachedSearch(q, page, signal) {
 }
 
 function meta(a) {
-  return [a.year, FORMAT[a.format] || a.format, a.episodes ? `${a.episodes} eps` : null].filter(Boolean).join(' · ');
+  return [a.year, FORMAT_LABEL[a.format] || a.format, a.episodes ? `${a.episodes} eps` : null].filter(Boolean).join(' · ');
 }
 
 function resultItem(a, logged) {
