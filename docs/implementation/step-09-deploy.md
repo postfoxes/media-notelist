@@ -34,3 +34,10 @@ Lighthouse 12 mobile (lokal, simulasi 4G lambat, tanpa kompresi server lokal): P
 - Atas persetujuan user, email penulis/committer di semua commit lokal (belum pernah di-push) diganti dari email pribadi ke email noreply GitHub dengan `git filter-branch --env-filter`; isi file tidak berubah (tree commit terakhir identik). `git config user.email` repo ini diset ke noreply untuk commit berikutnya.
 - Karena hash commit berubah, rujukan hash di log Langkah 01–08 dan `scripts/manual-test/step-09.ps1` diganti ke hash baru.
 - Repo publik `postfoxes/media-notelist`, Pages bersumber GitHub Actions.
+
+## Hasil deploy
+
+- Repo publik https://github.com/postfoxes/media-notelist, Pages bersumber GitHub Actions: https://postfoxes.github.io/media-notelist/
+- Workflow run pertama hijau (tes, keamanan, cek versi, upload, deploy); peringatan Node.js 20 → action dinaikkan ke checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5; run kedua hijau tanpa peringatan.
+- Diuji di Edge headless terhadap URL Pages: versi 1.0.0, service worker aktif tanpa `?sw=1`, tidak ada error installability, tidak ada error konsol, terbuka lagi saat offline.
+- Belum diuji: buka dari HP, pasang ke layar utama, bagikan kartu/slide ke Instagram/TikTok (butuh HTTPS, sekarang tersedia).

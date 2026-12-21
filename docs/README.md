@@ -4,6 +4,8 @@ Aplikasi pribadi pencatat rating dan komentar anime (gaya Letterboxd/Podiums) de
 
 ## Viewer dokumen
 
+URL app (GitHub Pages): https://postfoxes.github.io/media-notelist/ · repo: https://github.com/postfoxes/media-notelist
+
 URL artifact viewer: https://claude.ai/artifact/Vr1MD3mM6wCGpNYzCCN3Gk (slug `e9978abb-8d77-4f10-a5cf-47719cf1f971`)
 
 Bangun ulang viewer: `python tools/docs-viewer/build.py <output.html>`
