@@ -8,6 +8,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi
 - Desain UI baru "layar lebar": layar perak di antara pita hitam letterbox (top bar dan tab bar), font Archivo (huruf lebar untuk judul, normal untuk teks), aksen kuning lampu proyektor dan merah tirai. Diary tanpa kotak dan pil; filter dilipat di balik tombol Filter; detail memakai satu baris ringkasan (bintang, hati, tanggal). Teks penjelas dipangkas di semua halaman.
 - Kartu Story: area aman 250 px atas/bawah menjadi pita letterbox hitam; tipografi dan warna mengikuti desain baru.
 - Ikon aplikasi baru (layar lebar dengan bintang).
+- Menu Diary / Cari / Pengaturan menjadi pil ikon mengambang di tengah bawah di semua lebar layar (tanpa teks; nama ada di label aksesibilitas dan tooltip). Ikon Pengaturan menjadi roda gerigi.
 - Nama aplikasi menjadi **Cinescope**, disingkat **CS** di UI (judul tab, top bar, nama ikon di layar utama). Kartu Story memakai tanda "CINESCOPE". Nama DB, file kartu, dan file backup memakai awalan `cinescope`.
 
 ### Ditambahkan
