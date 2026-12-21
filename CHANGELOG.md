@@ -9,6 +9,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi
 - Slide: pembuka (cover, judul, rating, pembuka), bagian (dipecah per slide tanpa memotong kata), kutipan, peringatan spoiler, penutup (rating akhir, rating aspek, tanggal), bernomor "n/N", maksimal 20 slide. Teks dijauhkan dari tab, tombol kanan, dan caption TikTok.
 - Bagikan semua slide sekaligus lewat menu bagikan HP, atau Unduh semua dengan nama file bernomor urut. Tiga tema seperti kartu Story.
 - Tombol "Ulasan panjang" / "Lanjut menulis" di detail catatan.
+- Dua cara menulis ulasan panjang: **Per bagian** (dipecah otomatis) atau **Per slide** (setiap kartu tulisan = satu slide, dengan penanda baris, pratinjau kecil, maksimal 16 slide sendiri). Slide yang kepenuhan ditandai merah dan tidak bisa dibagikan sampai dipangkas. Pindah ke Per slide membagi tulisan per bagian menjadi slide awal; kedua versi tetap tersimpan.
 
 ### Diubah
 - Database skema v3 (store baru `longReviews`). Menghapus catatan ikut menghapus ulasan panjangnya; Urungkan memulihkan keduanya.

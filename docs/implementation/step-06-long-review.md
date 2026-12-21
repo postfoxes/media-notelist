@@ -94,3 +94,11 @@ Tidak ada sumber data baru dari luar. Semua teks ke kanvas atau lewat `textConte
 - Tulisan tersimpan otomatis dan tetap ada setelah tab ditutup lalu dibuka lagi.
 - Hapus catatan lalu Urungkan mengembalikan ulasan panjangnya.
 - Unduh semua menghasilkan file bernomor urut; di HP (setelah deploy) bisa dibagikan atau diunggah ke TikTok mode foto.
+
+## Revisi selama tinjauan (2026-12-21)
+
+Atas permintaan user ditambahkan cara menulis kedua. Di atas editor ada pilihan **Per bagian** / **Per slide**:
+
+- **Per bagian**: seperti rancangan di atas (bagian dengan rating aspek, dipecah otomatis).
+- **Per slide**: setiap kartu tulisan = tepat satu slide, urut sesuai tulisan. Setiap slide punya judul opsional, isi (≤ 1.500 karakter), dan tanda spoiler; maksimal 16 slide sendiri (20 dikurangi pembuka, kutipan, peringatan, penutup). Penanda kapasitas "12/17 baris" (14 baris bila ada judul) berubah merah bila kepenuhan; teks tidak dipotong diam-diam, dan Bagikan/Unduh dinonaktifkan sampai semua slide muat. Pratinjau kecil tiap slide di editor. Peringatan spoiler muncul tepat sebelum slide spoiler pertama; urutan tidak diubah. Pembuka, kutipan (setelah slide pertama), dan penutup tetap otomatis; penutup tanpa daftar rating aspek.
+- Pindah ke Per slide pertama kali membagi tulisan per bagian (urut sesuai tulisan) menjadi slide awal yang muat. Kedua versi disimpan (`sections` dan `slides`), field baru `mode`, jadi bisa pindah balik tanpa kehilangan isi. Tidak perlu migrasi skema: record lama tanpa `mode` dibaca sebagai `sections`.

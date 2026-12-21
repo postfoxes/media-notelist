@@ -25,6 +25,12 @@ export function measureBody() {
   return s => measureCtx.measureText(s).width;
 }
 
+/** Fonts loaded + body measure, for live line counters in the editor. */
+export async function ready() {
+  await fontsReady();
+  return measureBody();
+}
+
 /** Plan slides for an entry's long review (fonts must be ready for exact wrapping). */
 export async function plan(review) {
   await fontsReady();
@@ -93,6 +99,10 @@ function drawSection(ctx, c, slide) {
     spacing(ctx, 0);
     if (slide.rating != null) { y += 74; bigScore(ctx, c, slide.rating, TT_PAD, y, 68); }
     y += 40;
+  } else if (slide.own) {
+    // A slide written by hand without a title: text starts where a continuation label would sit.
+    if (slide.spoiler) caps(ctx, 'SPOILER', TT_PAD, y + 30, c.accent, 24);
+    y += 60;
   } else {
     y += 30;
     caps(ctx, `${(slide.title || 'Ulasan').toUpperCase()} · LANJUTAN`, TT_PAD, y, c.mute, 24);

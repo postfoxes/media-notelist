@@ -41,7 +41,9 @@ erDiagram
   LONG_REVIEWS {
     string entryId PK "ke ENTRIES.id, store versi 3"
     string hook "maks 140"
+    string mode "sections|slides"
     objectArray sections "maks 8: title, body maks 3.000, rating 10-100|null, spoiler"
+    objectArray slides "maks 16: title, body maks 1.500, spoiler"
     string pullQuote "maks 160"
     string theme "cover|dark|light"
     number createdAt

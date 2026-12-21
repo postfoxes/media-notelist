@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   validateLongReview, isEmptyLongReview, bodyLines, paginateLines, planSlides, slideFileName,
-  HOOK_MAX, SECTIONS_MAX, LINES_WITH_HEADING, LINES_PER_SLIDE,
+  slideFit, sectionsToSlides, isShareable,
+  HOOK_MAX, SECTIONS_MAX, SLIDE_ITEMS_MAX, LINES_WITH_HEADING, LINES_PER_SLIDE,
 } from '../app/js/logic/longreview.js';
 
 const mono = s => s.length * 20; // 20 px per character: a 832 px line holds 41 characters
@@ -80,4 +81,56 @@ test('planSlides: rating-only section gets a heading slide; no sections still ha
 
 test('slideFileName pads the index', () => {
   assert.equal(slideFileName('cinescope-frieren-2026-12-01.png', 3), 'cinescope-frieren-2026-12-01-03.png');
+});
+
+const own = (title, body, extra = {}) => ({ title, body, spoiler: false, ...extra });
+const longText = n => Array.from({ length: n }, (_, i) => `kalimat nomor ${i} cukup panjang untuk satu baris.`).join(' ');
+
+test('per-slide mode keeps the written order; one warning before the first spoiler slide', () => {
+  const r = validateLongReview({ mode: 'slides', hook: '', pullQuote: 'Q', sections: [], slides: [
+    own('Awal', 'satu'), own('', 'dua', { spoiler: true }), own('', 'tiga'), own('', 'empat', { spoiler: true }), own('', '  '),
+  ] });
+  const s = planSlides(r, mono);
+  assert.deepEqual(s.map(x => x.kind), ['open', 'section', 'quote', 'spoiler', 'section', 'section', 'section', 'close']);
+  assert.deepEqual(s.filter(x => x.kind === 'section').map(x => x.lines[0]), ['satu', 'dua', 'tiga', 'empat']);
+  assert.ok(isShareable(s));
+});
+
+test('per-slide mode marks overflow instead of cutting text silently', () => {
+  const r = validateLongReview({ mode: 'slides', hook: '', pullQuote: '', sections: [], slides: [own('Judul', longText(30))] });
+  const fit = slideFit(r.slides[0], mono);
+  assert.equal(fit.capacity, LINES_WITH_HEADING);
+  assert.ok(fit.over > 0);
+  const s = planSlides(r, mono);
+  assert.equal(s[1].overflow, fit.over);
+  assert.equal(s[1].lines.length, LINES_WITH_HEADING);
+  assert.equal(isShareable(s), false);
+  assert.equal(slideFit(own('', 'pendek'), mono).capacity, LINES_PER_SLIDE);
+});
+
+test('validate: per-slide limits and both lists are kept', () => {
+  const r = validateLongReview({ mode: 'slides', hook: '', pullQuote: '', sections: [sec('Cerita', 'isi')], slides: [own('a', 'b')] });
+  assert.equal(r.mode, 'slides');
+  assert.equal(r.sections.length, 1);
+  assert.equal(r.slides.length, 1);
+  assert.equal(validateLongReview({ hook: '', pullQuote: '', sections: [] }).mode, 'sections');
+  const f = fieldsOf(() => validateLongReview({ mode: 'slides', hook: '', pullQuote: '', sections: [], slides: Array.from({ length: SLIDE_ITEMS_MAX + 1 }, () => own('', 'x')) }));
+  assert.ok('slides' in f);
+});
+
+test('sectionsToSlides splits each section like the automatic layout and every slide fits', () => {
+  let n = 0;
+  const secs = validateLongReview({ hook: '', pullQuote: '', sections: [sec('Cerita', longText(40)), sec('Akhir', 'rahasia', { spoiler: true }), sec('Kosong', '')] }).sections;
+  const out = sectionsToSlides(secs, mono, () => `p${++n}`);
+  assert.ok(out.length >= 3);
+  assert.equal(out[0].title, 'Cerita');
+  assert.equal(out[1].title, '');
+  assert.deepEqual(out.at(-1), { id: `p${out.length}`, title: 'Akhir', body: 'rahasia', spoiler: true });
+  assert.ok(out.every(s => slideFit(s, mono).over === 0));
+  const words = out.slice(0, -1).map(s => s.body).join(' ').split(/\s+/).filter(Boolean);
+  assert.equal(words.length, longText(40).split(' ').length);
+});
+
+test('isEmptyLongReview looks at own slides too', () => {
+  assert.ok(!isEmptyLongReview({ hook: '', pullQuote: '', sections: [], slides: [own('', 'isi')] }));
 });

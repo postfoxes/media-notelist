@@ -295,6 +295,13 @@ main {
 .lr-status.msg-error { color: var(--curtain); }
 .lr-count { font-stretch: 125%; font-weight: 700; font-variant-numeric: tabular-nums; }
 .lr-count.is-over { color: var(--curtain); }
+.lr-own-body { display: grid; grid-template-columns: 1fr 108px; gap: 14px; align-items: start; }
+.lr-own-text { display: grid; gap: 8px; min-width: 0; }
+.lr-own-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lr-lines { font-stretch: 125%; font-weight: 700; font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.lr-lines.is-over { color: var(--curtain); }
+.lr-thumb { display: block; width: 108px; height: 192px; border-radius: 4px; background: var(--screen-2); box-shadow: 0 10px 24px -14px rgb(0 0 0 / .6); }
+@media (max-width: 380px) { .lr-own-body { grid-template-columns: 1fr 84px; } .lr-thumb { width: 84px; height: 149px; } }
 
 /* ---------- Carousel preview (Langkah 06) ---------- */
 .slides { display: grid; gap: 24px; }
