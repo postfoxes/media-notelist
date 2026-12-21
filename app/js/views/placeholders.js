@@ -8,6 +8,8 @@ import { longReviewView } from './longreview.js';
 import { slidesView } from './slides.js';
 import { settingsView } from './settings.js';
 import { statsView } from './stats.js';
+import { rankingsView, rankingView } from './rankings.js';
+import { rankingStoryView } from './rankingstory.js';
 
 export const views = {
   diary: () => diaryView(),
@@ -23,5 +25,8 @@ export const views = {
   longReview: longReviewView,
   slides: slidesView,
   stats: statsView,
+  rankings: rankingsView,
+  ranking: rankingView,
+  rankingStory: rankingStoryView,
   settings: settingsView,
 };

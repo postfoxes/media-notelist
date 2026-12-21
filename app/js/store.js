@@ -2,7 +2,7 @@
 import { AppError, ErrorCode } from './errors.js';
 
 export const DB_NAME = 'cinescope';
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 /**
  * Ordered migrations. Index i upgrades version i → i+1 and runs inside the versionchange
@@ -31,6 +31,10 @@ export const MIGRATIONS = [
   // v2 → v3: long reviews (TikTok carousel), one per entry, kept out of the diary cache (Langkah 06).
   (db) => {
     db.createObjectStore('longReviews', { keyPath: 'entryId' });
+  },
+  // v3 → v4: rankings ala Podiums (Langkah 11). Adds an empty store; existing data is untouched.
+  (db) => {
+    db.createObjectStore('rankings', { keyPath: 'id' });
   },
 ];
 

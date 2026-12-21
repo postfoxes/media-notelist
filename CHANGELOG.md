@@ -2,6 +2,20 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [1.2.0] - 2026-12-21
+
+### Ditambahkan
+- **Peringkat ala Podiums** (tab baru, `#/peringkat`): buat Top 10 atau Podium 3 dari anime di koleksi, susun dengan menyeret ⠿ atau tombol ↑ ↓, ganti judul dan jenis, tersimpan otomatis. Podium 1-2-3 tampil di atas daftar urutan. Hapus peringkat bisa diurungkan.
+- **Kartu Story peringkat** (`#/peringkat/<id>/story`): podium dengan cover, judul, dan rating, lalu posisi 4–10; tema Warna cover / Gelap / Terang; Bagikan atau Unduh PNG.
+- Skema database v4 (store `rankings`). Migrasi dari v3 hanya menambah store kosong; data lama tidak diubah.
+- Backup memuat peringkat (`data.rankings`); pratinjau impor dan Kesehatan menampilkan jumlah peringkat. Gabungkan menambah peringkat yang belum ada.
+
+### Diubah
+- Snapshot anime tetap disimpan selama anime ada di peringkat, walau semua catatannya dihapus (R7).
+
+### Diperbaiki
+- Garis hitam melintang di bawah konten halaman pendek (cincin fokus `main` setelah pindah halaman).
+
 ## [1.1.0] - 2026-12-21
 
 ### Ditambahkan

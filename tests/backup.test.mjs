@@ -106,3 +106,41 @@ test('file name and local ISO time', () => {
   assert.equal(backupFileName(new Date(2026, 0, 5)), 'cinescope-2026-01-05.json');
   assert.match(localIso(new Date(2026, 11, 21, 9, 5, 7)), /^2026-12-21T09:05:07[+-]\d\d:\d\d$/);
 });
+
+const ranking = (id, items, extra = {}) => ({ id, title: 'Top', kind: 'top', items, createdAt: 7000, updatedAt: 7000, ...extra });
+
+test('rankings round trip and keep their anime even without entries (R7)', () => {
+  const data = { anime: [anime(1), anime(2), anime(3)], entries: [entry('a-1', 1)], longReviews: [], rankings: [ranking('r-1', [2, 1])] };
+  const p = parse(JSON.stringify(buildBackup(data, { schemaVersion: 4, appVersion: '1.2.0' })), 4);
+  assert.deepEqual(p.rankings, data.rankings);
+  assert.deepEqual(p.anime.map(a => a.id), [1, 2]);   // 3 is used by nothing
+});
+
+test('invalid rankings are skipped; positions without anime are dropped', () => {
+  const p = parse(file({
+    anime: [anime(1), anime(2)], entries: [entry('a-1', 1)],
+    rankings: [
+      ranking('ok', [2, 99, 1]),
+      ranking('bad kind', [1], { kind: 'x' }),
+      ranking('no-title', [1], { title: '  ' }),
+      ranking('ok', [1]),
+      { id: 'proto', title: 'P', kind: 'podium', items: [1], __proto__: { polluted: true } },
+      'nope',
+    ],
+  }, { schemaVersion: 4 }), 4);
+  assert.deepEqual(p.rankings.map(r => [r.id, r.items]), [['ok', [2, 1]], ['proto', [1]]]);
+  assert.equal({}.polluted, undefined);
+  assert.deepEqual(p.skipped.filter(s => s.kind === 'rankings').map(s => s.reason), ['id tidak valid', 'title', 'id ganda di file', 'bukan objek']);
+});
+
+test('a podium with more than 3 items keeps the first 3', () => {
+  const p = parse(file({ anime: [anime(1), anime(2), anime(3), anime(4)], entries: [entry('a-1', 1)], rankings: [ranking('pod', [4, 3, 2, 1], { kind: 'podium' })] }, { schemaVersion: 4 }), 4);
+  assert.deepEqual(p.rankings[0].items, [4, 3, 2]);
+});
+
+test('planMerge adds rankings that are not stored, with their anime', () => {
+  const parsed = { anime: [anime(1), anime(2)], entries: [], longReviews: [], rankings: [ranking('new', [2]), ranking('old', [1])] };
+  const plan = planMerge({ entryIds: new Set(), animeById: new Map(), longReviewIds: new Set(), rankingIds: new Set(['old']) }, parsed);
+  assert.deepEqual(plan.rankings.map(r => r.id), ['new']);
+  assert.deepEqual(plan.anime.map(a => a.id), [2]);
+});

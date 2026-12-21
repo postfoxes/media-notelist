@@ -65,6 +65,8 @@ const ICONS = {
   upload: 'M12 16V4M7 9l5-5 5 5M5 20h14',
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   stats: 'M4 20h16M6.5 20v-6M12 20V5M17.5 20v-10',
+  podium: 'M3 20h18M9 20V7h6v13M3 20v-8h6M15 20v-5h6',
+  grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
 };
 
 export function icon(name) {

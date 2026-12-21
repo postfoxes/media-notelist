@@ -7,7 +7,7 @@ import * as entries from './entries.js';
 import { APP_VERSION } from '../version.js';
 import { buildBackup, backupFileName, parseBackup, planMerge, MAX_FILE_BYTES } from './logic/backup.js';
 
-const DATA_STORES = ['anime', 'entries', 'longReviews'];
+const DATA_STORES = ['anime', 'entries', 'longReviews', 'rankings'];
 
 // ---------- meta ----------
 
@@ -28,8 +28,8 @@ export async function setMeta(key, value) {
  */
 export async function exportAll() {
   const data = await tx(DATA_STORES, 'readonly', async s => {
-    const [anime, list, longReviews] = await Promise.all(DATA_STORES.map(n => req(s[n].getAll())));
-    return { anime, entries: list, longReviews };
+    const [anime, list, longReviews, rankings] = await Promise.all(DATA_STORES.map(n => req(s[n].getAll())));
+    return { anime, entries: list, longReviews, rankings };
   });
   const json = JSON.stringify(buildBackup(data, { schemaVersion: SCHEMA_VERSION, appVersion: APP_VERSION }), null, 1);
   return new File([json], backupFileName(), { type: 'application/json' });
@@ -49,15 +49,18 @@ async function readFile(file) {
 }
 
 async function existing(s) {
-  const [ids, anime, longIds] = await Promise.all([
-    req(s.entries.getAllKeys()), req(s.anime.getAll()), req(s.longReviews.getAllKeys()),
+  const [ids, anime, longIds, rankingIds] = await Promise.all([
+    req(s.entries.getAllKeys()), req(s.anime.getAll()), req(s.longReviews.getAllKeys()), req(s.rankings.getAllKeys()),
   ]);
-  return { entryIds: new Set(ids), animeById: new Map(anime.map(a => [a.id, a])), longReviewIds: new Set(longIds) };
+  return {
+    entryIds: new Set(ids), animeById: new Map(anime.map(a => [a.id, a])),
+    longReviewIds: new Set(longIds), rankingIds: new Set(rankingIds),
+  };
 }
 
 /**
  * Preview before anything is written (K12).
- * @returns {Promise<{ schemaVersion, appVersion, exportedAt, counts: { anime, entries, longReviews }, newEntries, skipped }>}
+ * @returns {Promise<{ schemaVersion, appVersion, exportedAt, counts: { anime, entries, longReviews, rankings }, newEntries, skipped }>}
  */
 export async function inspect(file) {
   const parsed = await readFile(file);
@@ -66,7 +69,7 @@ export async function inspect(file) {
     schemaVersion: parsed.schemaVersion,
     appVersion: parsed.appVersion,
     exportedAt: parsed.exportedAt,
-    counts: { anime: parsed.anime.length, entries: parsed.entries.length, longReviews: parsed.longReviews.length },
+    counts: { anime: parsed.anime.length, entries: parsed.entries.length, longReviews: parsed.longReviews.length, rankings: parsed.rankings.length },
     newEntries: parsed.entries.filter(e => !ex.entryIds.has(e.id)).length,
     stored: ex.entryIds.size,
     skipped: parsed.skipped,
@@ -76,7 +79,7 @@ export async function inspect(file) {
 /**
  * Write a backup file into the database, in one transaction.
  * merge (default): keep what is stored, add what is new. replace: clear the data stores first.
- * @returns {Promise<{ added: number, skipped: number, replaced: number, longReviews: number }>}
+ * @returns {Promise<{ added: number, skipped: number, replaced: number, longReviews: number, rankings: number }>}
  */
 export async function importAll(file, { mode = 'merge' } = {}) {
   if (mode !== 'merge' && mode !== 'replace') throw new AppError(ErrorCode.VALIDATION_FAILED, undefined, { fields: { mode: 'merge atau replace' } });
@@ -89,16 +92,18 @@ export async function importAll(file, { mode = 'merge' } = {}) {
         ...parsed.anime.map(a => req(s.anime.put(a))),
         ...parsed.entries.map(e => req(s.entries.put(e))),
         ...parsed.longReviews.map(r => req(s.longReviews.put(r))),
+        ...parsed.rankings.map(r => req(s.rankings.put(r))),
       ]);
-      return { added: parsed.entries.length, skipped: parsed.skipped.length, replaced, longReviews: parsed.longReviews.length };
+      return { added: parsed.entries.length, skipped: parsed.skipped.length, replaced, longReviews: parsed.longReviews.length, rankings: parsed.rankings.length };
     }
     const plan = planMerge(await existing(s), parsed);
     await Promise.all([
       ...plan.anime.map(a => req(s.anime.put(a))),
       ...plan.entries.map(e => req(s.entries.add(e))),
       ...plan.longReviews.map(r => req(s.longReviews.put(r))),
+      ...plan.rankings.map(r => req(s.rankings.add(r))),
     ]);
-    return { added: plan.entries.length, skipped: parsed.skipped.length + plan.skippedExisting, replaced: 0, longReviews: plan.longReviews.length };
+    return { added: plan.entries.length, skipped: parsed.skipped.length + plan.skippedExisting, replaced: 0, longReviews: plan.longReviews.length, rankings: plan.rankings.length };
   });
   entries.invalidate();
   return result;
@@ -123,16 +128,16 @@ export async function ensurePersistOnce() {
 }
 
 export async function health() {
-  const [c, longReviews, lastBackupAt, estimate, persisted] = await Promise.all([
+  const [c, [longReviews, rankings], lastBackupAt, estimate, persisted] = await Promise.all([
     entries.counts(),
-    tx(['longReviews'], 'readonly', s => req(s.longReviews.count())),
+    tx(['longReviews', 'rankings'], 'readonly', s => Promise.all([req(s.longReviews.count()), req(s.rankings.count())])),
     getMeta('lastBackupAt'),
     navigator.storage?.estimate?.().catch(() => null) ?? null,
     navigator.storage?.persisted?.().catch(() => null) ?? null,
   ]);
   return {
     appVersion: APP_VERSION, schemaVersion: SCHEMA_VERSION,
-    entries: c.entries, anime: c.anime, longReviews,
+    entries: c.entries, anime: c.anime, longReviews, rankings,
     lastBackupAt, persisted,
     usage: estimate?.usage ?? null, quota: estimate?.quota ?? null,
   };

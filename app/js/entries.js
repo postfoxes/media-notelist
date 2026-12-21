@@ -6,6 +6,7 @@ import {
   filterEntries, paginate, averageRating, todayLocal,
 } from './logic/rules.js';
 import { computeStats } from './logic/stats.js';
+import { candidates } from './logic/ranking.js';
 
 export const UNDO_WINDOW_MS = 6000; // UI shows 5 s (R6); 1 s slack
 
@@ -114,7 +115,7 @@ export async function update(id, patch, animeRaw) {
  */
 export async function remove(id) {
   const c = await load();
-  const removed = await tx(['anime', 'entries', 'longReviews'], 'readwrite', async (s) => {
+  const removed = await tx(['anime', 'entries', 'longReviews', 'rankings'], 'readwrite', async (s) => {
     const cur = await req(s.entries.get(id));
     if (!cur) throw new AppError(ErrorCode.ENTRY_NOT_FOUND, undefined, { id });
     await req(s.entries.delete(id));
@@ -123,7 +124,9 @@ export async function remove(id) {
     if (longReview) await req(s.longReviews.delete(id));
     const left = await req(s.entries.index('byAnime').count(cur.animeId));
     let anime = null;
-    if (left === 0) { // R7 (rankings arrive in schema v2 and will be checked here)
+    // R7: the snapshot goes with the last entry, unless a ranking still shows the anime.
+    const ranked = left === 0 && (await req(s.rankings.getAll())).some(r => r.items.includes(cur.animeId));
+    if (left === 0 && !ranked) {
       anime = await req(s.anime.get(cur.animeId));
       await req(s.anime.delete(cur.animeId));
     }
@@ -214,6 +217,12 @@ export async function watchedYears() {
 export async function stats({ year = null } = {}) {
   const c = await load();
   return computeStats([...c.entries.values()], c.anime, { year });
+}
+
+/** Anime in the collection for a ranking, latest rating first (Langkah 11). */
+export async function rankCandidates() {
+  const c = await load();
+  return candidates([...c.entries.values()]).map(x => ({ ...x, anime: c.anime.get(x.animeId) || null })).filter(x => x.anime);
 }
 
 /** Counts for the settings/health view. */
