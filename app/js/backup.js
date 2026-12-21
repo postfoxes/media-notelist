@@ -129,16 +129,16 @@ export async function ensurePersistOnce() {
 }
 
 export async function health() {
-  const [c, [longReviews, rankings], lastBackupAt, estimate, persisted] = await Promise.all([
+  const [c, [longReviews, rankings, credits], lastBackupAt, estimate, persisted] = await Promise.all([
     entries.counts(),
-    tx(['longReviews', 'rankings'], 'readonly', s => Promise.all([req(s.longReviews.count()), req(s.rankings.count())])),
+    tx(['longReviews', 'rankings', 'credits'], 'readonly', s => Promise.all([req(s.longReviews.count()), req(s.rankings.count()), req(s.credits.count())])),
     getMeta('lastBackupAt'),
     navigator.storage?.estimate?.().catch(() => null) ?? null,
     navigator.storage?.persisted?.().catch(() => null) ?? null,
   ]);
   return {
     appVersion: APP_VERSION, schemaVersion: SCHEMA_VERSION,
-    entries: c.entries, titles: c.titles, longReviews, rankings,
+    entries: c.entries, titles: c.titles, longReviews, rankings, credits,
     lastBackupAt, persisted,
     usage: estimate?.usage ?? null, quota: estimate?.quota ?? null,
   };

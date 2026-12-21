@@ -497,3 +497,24 @@ a.btn[aria-disabled] { opacity: .5; }
 .need-token { display: grid; gap: 10px; }
 .need-token .actions { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 .set-tmdb { display: grid; gap: 12px; }
+/* Pemain & kru (Langkah 14) */
+.credits { margin-top: 40px; display: grid; gap: 18px; }
+.credits-body { display: grid; gap: 22px; }
+.credits-body > .msg { margin: 0; }
+.credits-sub { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--mute); }
+.cast-row { list-style: none; margin: 0 -20px; padding: 2px 20px 8px; display: grid; grid-auto-flow: column; grid-auto-columns: 92px; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.cast-row.is-grid { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); margin: 0; padding: 2px 0; overflow: visible; }
+.cast-card { display: grid; justify-items: center; align-content: start; gap: 3px; text-align: center; scroll-snap-align: start; min-width: 0; }
+.cast-name { font-weight: 700; font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
+.cast-role { font-size: 12px; line-height: 1.25; color: var(--mute); overflow-wrap: anywhere; }
+.cast-voice { display: flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 11px; line-height: 1.2; color: var(--mute); text-align: left; }
+.face { flex: none; width: 72px; height: 72px; border-radius: 50%; overflow: hidden; background: var(--screen-2); display: grid; place-items: center; margin-bottom: 4px; }
+.face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.face-sm { width: 22px; height: 22px; margin: 0; }
+.face-initials { font-stretch: 125%; font-weight: 800; font-size: 18px; color: var(--mute); }
+.face-sm .face-initials { font-size: 8px; }
+.crew-list { margin: 0; display: grid; gap: 8px; }
+.crew-row { display: grid; grid-template-columns: minmax(96px, 34%) 1fr; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+.crew-row dt { color: var(--mute); font-size: 14px; }
+.crew-row dd { margin: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.credits-source { margin: 0; font-size: 12px; color: var(--mute); }

@@ -4,6 +4,7 @@ import { href } from '../router.js';
 import * as entries from '../entries.js';
 import * as longReviews from '../longreviews.js';
 import { cover } from './cover.js';
+import { creditsSection } from './credits.js';
 import { score, heart, toast, confirmDialog, formatDate, STATUS_LABEL } from './ui.js';
 import { displayTitle, sourceLink, KIND_LABEL } from '../logic/titles.js';
 
@@ -96,6 +97,7 @@ export function entryDetailView({ entryId }) {
         h('a', { class: 'link-btn', href: href('entryEdit', { entryId: e.id }) }, icon('edit'), 'Ubah'),
         h('button', { class: 'link-btn link-danger', type: 'button', onclick: () => deleteEntry(e).catch(err => toast(err.message)) }, icon('trash'), 'Hapus'),
         h('a', { class: 'link-btn', href: href('title', { titleId: e.titleId }) }, 'Semua catatan')),
+      creditsSection(e.work),
     );
   }).catch(err => mount(body, notFound(err, h('a', { class: 'btn', href: href('diary') }, 'Ke Diary'))));
   return { title: 'Catatan', back: true, body };
@@ -119,6 +121,7 @@ export function titleView({ titleId }) {
       h('div', { class: 'actions' },
         h('a', { class: 'btn', href: href('entryNew', { titleId }) }, icon('plus'), 'Catat lagi'),
         work.source === 'manual' ? h('a', { class: 'link-btn', href: href('titleEdit', { titleId }) }, icon('edit'), 'Ubah judul') : null),
+      creditsSection(work),
     );
   }).catch(err => mount(body, notFound(err, h('a', { class: 'btn', href: href('entryNew', { titleId }) }, 'Catat judul ini'))));
   return { title: 'Judul', back: true, body };

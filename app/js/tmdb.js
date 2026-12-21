@@ -4,6 +4,7 @@
 import { AppError, ErrorCode } from './errors.js';
 import { normalizeTitle } from './logic/titles.js';
 import { getTmdbToken } from './prefs.js';
+import { fromTmdbCredits } from './logic/credits.js';
 
 export const API = 'https://api.themoviedb.org/3';
 export const IMG = 'https://image.tmdb.org/t/p/';
@@ -59,6 +60,7 @@ export function mapShow(s) {
     genres: names(s.genres).map(g => str(g, 40)).filter(Boolean),
     cover: posters(s.poster_path),
     seasons,
+    createdBy: names(s.created_by).map(n => str(n, 120)).filter(Boolean).slice(0, 10),   // search results have none
   };
 }
 
@@ -201,6 +203,21 @@ export function createTmdb(deps = {}) {
     /** One season of a show as a series title. */
     async getSeason(showId, seasonNumber, opts = {}) {
       return seasonTitle(await this.getShow(showId, opts), seasonNumber, now());
+    },
+
+    /** Cast and crew of a film → credits record for `tmdb-movie:<id>` (Langkah 14). */
+    async getMovieCredits(id, { signal } = {}) {
+      const body = await get(`/movie/${posInt(id)}/credits`, { language: LANG }, signal);
+      return fromTmdbCredits(body, `tmdb-movie:${id}`, {}, now());
+    },
+
+    /** Cast and crew of one season, with the show's creators first → credits record for `tmdb-tv:<id>:<n>`. */
+    async getSeasonCredits(showId, seasonNumber, { signal } = {}) {
+      const show = await this.getShow(showId, { signal });
+      const n = Number.isInteger(seasonNumber) && seasonNumber >= 0 && seasonNumber < 1000 ? seasonNumber : null;
+      if (n == null) throw new AppError(ErrorCode.TITLE_NOT_FOUND, 'Musim ini tidak ada di TMDB.');
+      const body = await get(`/tv/${posInt(showId)}/season/${n}/credits`, { language: LANG }, signal);
+      return fromTmdbCredits(body, `tmdb-tv:${showId}:${n}`, { createdBy: show.createdBy }, now());
     },
 
     /** Check a token before saving it (Pengaturan → Uji koneksi). */

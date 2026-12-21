@@ -1,4 +1,4 @@
-Status: RENCANA (menunggu persetujuan user)
+Status: SELESAI DIKERJAKAN, menunggu konfirmasi user (2026-12-21)
 
 # Langkah 14 — Pemain dan kru di halaman catatan
 
@@ -41,3 +41,27 @@ Tampilan:
 - Tes Node: normalisasi kredit AniList dan TMDB (urutan, peran, jabatan digabung, URL asing ditolak, batas jumlah), aturan umur 30 hari.
 - Edge headless dengan respons tiruan: halaman catatan anime, film, dan musim series menampilkan pemain dan kru; Lihat semua; offline dengan dan tanpa data tersimpan; catatan manual tanpa bagian ini; hapus catatan terakhir menghapus kreditnya.
 - Rilis **2.2.0**.
+
+## Hasil implementasi (2026-12-21)
+
+Rilis 2.2.0. Yang dibuat:
+
+- `app/js/logic/credits.js` (murni, dites di Node): `fromAniListCredits`, `fromTmdbCredits`, `tidyCrew` (satu baris per jabatan dan nama, maks 6 nama per jabatan, maks 40 baris, urutan jabatan tetap), `crewGroups`, `isStale` (30 hari), `isEmpty`. Foto orang hanya diterima dari `s4.anilist.co/file/anilistcdn/(character|staff)/…` dan path TMDB (`w185`). Nama dan peran dipotong 120 karakter.
+- `anilist.getCredits(id)`: satu query `Credits` (karakter `sort: [ROLE, RELEVANCE, ID]` maks 25 dengan pengisi suara Jepang, staf maks 50, studio utama). `tmdb.getMovieCredits(id)` dan `tmdb.getSeasonCredits(showId, n)`; data series sekarang menyimpan `createdBy`.
+- `app/js/credits.js`: `load(titleId, { onUpdate })` memberi keadaan `ok` / `offline` / `noToken` / `error` / `none` (manual). Data < 30 hari dipakai langsung; lebih tua dipakai dulu lalu diperbarui di belakang. Satu permintaan per judul walau dua halaman memintanya. Rekaman hanya disimpan bila judulnya masih ada di koleksi (R7). Judul yang tidak dikenal sumbernya lagi (404) tampil sebagai "belum ada data", bukan galat.
+- `app/js/views/credits.js`: bagian **Pemain & kru** di halaman catatan dan halaman judul. Baris kartu yang bisa digeser (12 dulu, Lihat semua → kisi), daftar kru "Jabatan — Nama, Nama", inisial bila tanpa foto, sumber data di bawah. Semua teks lewat `h()`.
+- Pengaturan → Kesehatan: baris "Data pemain & kru" (jumlah judul) dengan tombol Hapus.
+- Service worker menyimpan foto orang (`/character/medium/`, `/staff/medium/`, TMDB `w185`) bersama thumbnail cover. Tidak ada host baru di CSP.
+
+Perbedaan dari rencana:
+
+- Studio ditulis sebagai baris pertama daftar kru, tidak terpisah.
+- Untuk film, "Karya asli" (Novel, Story, Characters, Comic Book) ikut ditampilkan, karena jabatan ini sering ada di kredit TMDB dan selaras dengan anime.
+- Jabatan yang sama untuk orang yang sama (mis. Naskah ep 1-3 dan ep 4-6) digabung jadi satu baris nama.
+
+Hasil uji:
+
+- `npm test`: 104 lulus (baru `tests/credits.test.mjs`: pemetaan AniList dan TMDB, foto asing ditolak, jabatan digabung, batas jumlah, aturan 30 hari, query yang dikirim klien).
+- Edge headless dengan respons AniList dan TMDB tiruan: film tanpa token menampilkan ajakan isi token; anime 12 kartu lalu Lihat semua (18) jadi kisi; film dan musim series menampilkan pemain dan kru yang benar; halaman judul memakai data tersimpan; catatan manual tanpa bagian ini; offline dengan data tersimpan tetap tampil, tanpa data menampilkan "Pemain dan kru tampil saat online."; data berumur lebih dari 30 hari diperbarui sendiri; file backup tanpa data pemain; hapus catatan terakhir sebuah judul ikut menghapus kreditnya; tanpa error konsol.
+- Uji ulang film/series, kartu, statistik, dan List: tanpa error selain 404 dari respons tiruan.
+- Skrip uji manual: `scripts/manual-test/step-14.ps1`.

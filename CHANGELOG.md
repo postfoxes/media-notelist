@@ -2,6 +2,17 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [2.2.0] - 2026-12-21
+
+### Ditambahkan
+- **Pemain & kru** di halaman catatan dan halaman judul, di bawah tombol Kartu Story / Ulasan panjang / Ubah / Hapus.
+  - Anime: karakter (utama dulu) dengan pengisi suara Jepang, studio, karya asli, sutradara, komposisi seri, naskah, desain karakter, musik. Data dari AniList.
+  - Film: pemain sesuai urutan kredit, dengan nama karakternya; karya asli, sutradara, penulis, musik, sinematografi, produser. Data dari TMDB.
+  - Musim series: pemain musim itu, pembuat series, lalu sutradara, penulis, dan musik musim itu.
+  - 12 orang tampil dulu dalam satu baris yang bisa digeser; **Lihat semua** menampilkan sisanya.
+- Data pemain & kru disimpan di perangkat selama 30 hari lalu diperbarui sendiri; bisa dibuka offline setelah sekali dimuat. Tidak ikut file backup.
+- Pengaturan → Kesehatan: jumlah judul dengan data pemain & kru, dan tombol Hapus.
+
 ## [2.1.0] - 2026-12-21
 
 ### Ditambahkan

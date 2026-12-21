@@ -3,6 +3,7 @@
 //   "skip waiting" (the user tapped Muat ulang), so nobody is reloaded in the middle of typing.
 // - AniList cover thumbnails (/cover/medium/): cache-first, at most 2.000.
 // - Large covers (/cover/large/): network-first, cache fallback, at most 50.
+// - Cast and crew photos (AniList /character/medium/, /staff/medium/; TMDB w185): with the thumbnails.
 // - Everything else (AniList API, other sites): not touched, goes to the network.
 // IndexedDB is never touched here: updating the app cannot lose data.
 importScripts('./sw-manifest.js');
@@ -88,4 +89,7 @@ self.addEventListener('fetch', event => {
   if (url.hostname === COVER_HOST && url.pathname.includes('/cover/large/')) { event.respondWith(coverNetworkFirst(req)); return; }
   if (url.hostname === TMDB_IMG_HOST && url.pathname.startsWith('/t/p/w342/')) { event.respondWith(coverCacheFirst(req)); return; }
   if (url.hostname === TMDB_IMG_HOST && url.pathname.startsWith('/t/p/w780/')) { event.respondWith(coverNetworkFirst(req)); return; }
+  // Cast and crew photos (Langkah 14): small, kept like cover thumbnails.
+  if (url.hostname === COVER_HOST && /\/(character|staff)\/medium\//.test(url.pathname)) { event.respondWith(coverCacheFirst(req)); return; }
+  if (url.hostname === TMDB_IMG_HOST && url.pathname.startsWith('/t/p/w185/')) { event.respondWith(coverCacheFirst(req)); return; }
 });

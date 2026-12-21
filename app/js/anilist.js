@@ -2,6 +2,7 @@
 // fetch/sleep are injectable so the logic runs in Node tests without network.
 import { AppError, ErrorCode } from './errors.js';
 import { fromAniList } from './logic/titles.js';
+import { fromAniListCredits } from './logic/credits.js';
 
 export const ENDPOINT = 'https://graphql.anilist.co';
 export const TIMEOUT_MS = 10_000;
@@ -23,6 +24,17 @@ export const SEARCH_QUERY = `query Search($q: String, $page: Int, $perPage: Int)
 export const BY_ID_QUERY = `query ById($id: Int) {
   Media(id: $id, type: ANIME) {
     ${MEDIA_FIELDS}
+  }
+}`;
+
+// Characters (main first) with their Japanese voice actor, the staff list and main studios (Langkah 14).
+export const CREDITS_QUERY = `query Credits($id: Int) {
+  Media(id: $id, type: ANIME) {
+    characters(perPage: 25, sort: [ROLE, RELEVANCE, ID]) {
+      edges { role node { name { full } image { medium } } voiceActors(language: JAPANESE, sort: [RELEVANCE, ID]) { name { full } image { medium } } }
+    }
+    staff(perPage: 50, sort: [RELEVANCE, ID]) { edges { role node { name { full } } } }
+    studios(isMain: true) { nodes { name } }
   }
 }`;
 
@@ -139,6 +151,13 @@ export function createAniList(deps = {}) {
         totalPages: p.pageInfo?.lastPage ?? page,
         hasNextPage: Boolean(p.pageInfo?.hasNextPage),
       };
+    },
+
+    /** Cast and crew of one anime → credits record for `anilist:<id>`. */
+    async getCredits(id, { signal } = {}) {
+      const data = await graphql(CREDITS_QUERY, { id }, signal);
+      if (!data.Media) throw new AppError(ErrorCode.ANIME_NOT_FOUND, undefined, { id });
+      return fromAniListCredits(data.Media, `anilist:${id}`, now());
     },
 
     /** One anime by AniList id; uses results seen in the last 5 minutes when available. */

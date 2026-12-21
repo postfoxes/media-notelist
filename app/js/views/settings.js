@@ -6,6 +6,7 @@ import { listErrors, clearErrors, errorsAsText, logError, LOG_MAX } from '../err
 import { confirmDialog, toast } from './ui.js';
 import { getAuthor, setAuthor, AUTHOR_MAX, getTmdbToken, setTmdbToken } from '../prefs.js';
 import { tmdb, isTokenShape } from '../tmdb.js';
+import * as credits from '../credits.js';
 import { pwaState, onPwaChange, promptInstall, checkForUpdate, applyUpdate, isIos } from '../pwa.js';
 
 const dateTime = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -173,6 +174,12 @@ export function settingsView() {
         row('Judul', String(x.titles)),
         row('Ulasan panjang', String(x.longReviews)),
         row('List', String(x.rankings)),
+        row('Data pemain & kru', `${x.credits} judul`, x.credits ? [' · ', h('button', { class: 'link-btn', type: 'button', onclick: async () => {
+          if (!await confirmDialog({ title: 'Hapus data pemain & kru?', text: 'Catatan tidak ikut terhapus. Data diambil lagi saat halaman catatan dibuka dan online.', confirmLabel: 'Hapus' })) return;
+          await credits.clearAll();
+          toast('Data pemain & kru dihapus.');
+          refreshHealth();
+        } }, 'Hapus')] : null),
         row('Penyimpanan', `${bytes(x.usage)}${used}`),
         row('Penyimpanan permanen', x.persisted == null ? 'Tidak diketahui' : x.persisted ? 'Ya' : 'Tidak', persistBtn ? [' · ', persistBtn] : null),
         row('Backup terakhir', when(x.lastBackupAt)));
