@@ -2,6 +2,18 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [0.4.0] - 2026-12-21
+
+### Ditambahkan
+- Editor catatan: rating setengah bintang (ketuk sisi kiri/kanan, panah keyboard), status, tanggal, suka, tonton ulang otomatis, review 10.000 karakter dengan tanda spoiler, peringatan tanggal ganda, pesan validasi per isian. Bisa dibuka offline untuk anime yang sudah ada di diary.
+- Detail catatan: cover, info anime, rating, review dengan spoiler tersamar, tombol Ubah/Hapus/Kartu Story; hapus dengan konfirmasi dan Urungkan.
+- Halaman anime: rata-rata rating dan semua catatan untuk anime itu.
+- Diary: dikelompokkan per bulan, 100 per halaman dengan muat otomatis, filter judul/status/rating/tahun/disukai, filter tetap saat kembali.
+- Filter `unrated` di aturan diary.
+
+### Diperbaiki
+- Atribut `hidden` kini selalu menyembunyikan elemen (sebelumnya kalah oleh gaya tombol).
+
 ## [0.3.0] - 2026-12-21
 
 ### Ditambahkan

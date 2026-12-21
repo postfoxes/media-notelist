@@ -123,13 +123,14 @@ export function compareDiary(a, b) {
  * Filter entries for the diary.
  * @param {Array<object>} entries
  * @param {Map<number, object>} animeById
- * @param {{ q?: string, status?: string, ratingMin?: number, ratingMax?: number, year?: number, liked?: boolean }} [filter]
+ * @param {{ q?: string, status?: string, ratingMin?: number, ratingMax?: number, unrated?: boolean, year?: number, liked?: boolean }} [filter]
  */
 export function filterEntries(entries, animeById, filter = {}) {
   const q = (filter.q || '').trim().toLowerCase();
   return entries.filter(e => {
     if (filter.status && e.status !== filter.status) return false;
     if (filter.liked && !e.liked) return false;
+    if (filter.unrated && e.rating != null) return false;
     if (filter.year && !e.watchedOn.startsWith(String(filter.year))) return false;
     if (filter.ratingMin != null && (e.rating == null || e.rating < filter.ratingMin)) return false;
     if (filter.ratingMax != null && (e.rating == null || e.rating > filter.ratingMax)) return false;

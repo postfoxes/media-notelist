@@ -178,12 +178,24 @@ export async function checkDuplicate(animeId, watchedOn, exceptId) {
   return false;
 }
 
+/** Stored anime snapshot, or null (lets the editor work offline for anime already in the diary). */
+export async function getAnime(animeId) {
+  const c = await load();
+  return c.anime.get(animeId) || null;
+}
+
 /** Number of entries per animeId (search results show "sudah dicatat"). */
 export async function countsByAnime() {
   const c = await load();
   const m = new Map();
   for (const e of c.entries.values()) m.set(e.animeId, (m.get(e.animeId) || 0) + 1);
   return m;
+}
+
+/** Years that have entries, newest first (diary year filter). */
+export async function watchedYears() {
+  const c = await load();
+  return [...new Set([...c.entries.values()].map(e => Number(e.watchedOn.slice(0, 4))))].sort((a, b) => b - a);
 }
 
 /** Counts for the settings/health view. */

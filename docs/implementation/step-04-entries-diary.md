@@ -1,4 +1,4 @@
-Status: SEDANG DIKERJAKAN
+Status: MENUNGGU KONFIRMASI
 
 # Langkah 04 — Catatan & diary
 

@@ -91,6 +91,7 @@ test('filterEntries by title, status, rating, year, liked', () => {
   assert.deepEqual(ids({ ratingMax: 5 }), ['b']);
   assert.deepEqual(ids({ year: 2026 }), ['b', 'c']);
   assert.deepEqual(ids({ liked: true }), ['a']);
+  assert.deepEqual(ids({ unrated: true }), ['c']);
   assert.deepEqual(ids({}), ['a', 'b', 'c']);
 });
 
