@@ -2,6 +2,12 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [1.1.0] - 2026-12-21
+
+### Ditambahkan
+- Halaman **Statistik** (tab baru di menu bawah, `#/statistik`): jumlah catatan, anime, rata-rata rating, disukai; distribusi rating 1–10 (kolom terbanyak menyala kuning); catatan dan rata-rata per tahun (ketuk tahun untuk membuka Diary tahun itu) atau per bulan bila satu tahun dipilih; 8 genre teratas; jumlah per status dan tonton ulang.
+- `h()` menerima custom property CSS (`style: { '--w': '40%' }`).
+
 ## [1.0.2] - 2026-12-21
 
 ### Diubah

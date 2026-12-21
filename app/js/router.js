@@ -11,6 +11,7 @@ const ROUTES = [
   { name: 'entryDetail', re: new RegExp(`^/catatan/(${UUID})/?$`), keys: ['entryId'] },
   { name: 'anime', re: /^\/anime\/(\d{1,9})\/?$/, keys: ['animeId'], ints: ['animeId'] },
   { name: 'story', re: new RegExp(`^/story/(${UUID})/?$`), keys: ['entryId'] },
+  { name: 'stats', re: /^\/statistik\/?$/ },
   { name: 'settings', re: /^\/pengaturan\/?$/ },
 ];
 
@@ -45,6 +46,7 @@ export function href(name, params = {}) {
     case 'slides': return `#/catatan/${params.entryId}/ulasan/slide`;
     case 'anime': return `#/anime/${params.animeId}`;
     case 'story': return `#/story/${params.entryId}`;
+    case 'stats': return '#/statistik';
     case 'settings': return '#/pengaturan';
     default: throw new Error(`href(): unknown route "${name}"`);
   }

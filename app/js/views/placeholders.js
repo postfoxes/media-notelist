@@ -7,6 +7,7 @@ import { storyView } from './story.js';
 import { longReviewView } from './longreview.js';
 import { slidesView } from './slides.js';
 import { settingsView } from './settings.js';
+import { statsView } from './stats.js';
 
 export const views = {
   diary: () => diaryView(),
@@ -21,5 +22,6 @@ export const views = {
   story: storyView,
   longReview: longReviewView,
   slides: slidesView,
+  stats: statsView,
   settings: settingsView,
 };

@@ -5,6 +5,7 @@ import {
   validateEntryInput, normalizeAnime, shouldReplaceAnime, compareDiary,
   filterEntries, paginate, averageRating, todayLocal,
 } from './logic/rules.js';
+import { computeStats } from './logic/stats.js';
 
 export const UNDO_WINDOW_MS = 6000; // UI shows 5 s (R6); 1 s slack
 
@@ -207,6 +208,12 @@ export async function countsByAnime() {
 export async function watchedYears() {
   const c = await load();
   return [...new Set([...c.entries.values()].map(e => Number(e.watchedOn.slice(0, 4))))].sort((a, b) => b - a);
+}
+
+/** Collection statistics, optionally for one watch year (F13, desain 05 stats()). */
+export async function stats({ year = null } = {}) {
+  const c = await load();
+  return computeStats([...c.entries.values()], c.anime, { year });
 }
 
 /** Counts for the settings/health view. */

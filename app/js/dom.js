@@ -5,7 +5,7 @@ const FORBIDDEN = new Set(['innerHTML', 'outerHTML', 'srcdoc']);
 /**
  * Create an element.
  * @param {string} tag
- * @param {Record<string, any>|null} [attrs] class, style (object), dataset (object),
+ * @param {Record<string, any>|null} [attrs] class, style (object; `--name` keys set custom properties), dataset (object),
  *   on<Event> (function), boolean attributes (true/false), other attributes (string/number).
  * @param {...any} children strings, numbers, Nodes, arrays, null/false (skipped)
  * @returns {HTMLElement}
@@ -16,7 +16,7 @@ export function h(tag, attrs, ...children) {
     if (FORBIDDEN.has(key)) throw new Error(`h(): attribute "${key}" is not allowed`);
     if (value == null || value === false) continue;
     if (key === 'class') el.className = Array.isArray(value) ? value.filter(Boolean).join(' ') : value;
-    else if (key === 'style') Object.assign(el.style, value);
+    else if (key === 'style') for (const [k, v] of Object.entries(value)) k.startsWith('--') ? el.style.setProperty(k, v) : (el.style[k] = v);
     else if (key === 'dataset') Object.assign(el.dataset, value);
     else if (key.startsWith('on') && typeof value === 'function') el.addEventListener(key.slice(2).toLowerCase(), value);
     else if (value === true) el.setAttribute(key, '');
@@ -64,6 +64,7 @@ const ICONS = {
   download: 'M12 3v12M7 10l5 5 5-5M5 20h14',
   upload: 'M12 16V4M7 9l5-5 5 5M5 20h14',
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+  stats: 'M4 20h16M6.5 20v-6M12 20V5M17.5 20v-10',
 };
 
 export function icon(name) {

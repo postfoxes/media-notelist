@@ -54,6 +54,13 @@ function groupByMonth(items) {
   return groups;
 }
 
+/** Open the diary filtered to one watch year (from Statistik). */
+export function diaryForYear(year) {
+  Object.assign(state.filter, { q: '', status: '', rating: '', year: String(year), liked: false });
+  state.pages = 1;
+  state.scrollY = 0;
+}
+
 export function diaryView() {
   const f = state.filter;
   const q = h('input', { id: 'd-q', class: 'input search-input', type: 'search', placeholder: 'Cari judul', 'aria-label': 'Cari judul di diary', value: f.q, autocomplete: 'off' });
