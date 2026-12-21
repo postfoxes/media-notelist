@@ -6,6 +6,7 @@ import { href } from '../router.js';
 import * as entries from '../entries.js';
 import * as longReviews from '../longreviews.js';
 import { cover } from './cover.js';
+import { logError } from '../errorlog.js';
 import { ratingInput, toast } from './ui.js';
 import { plan, ready, renderSlide } from '../slides.js';
 import {
@@ -95,6 +96,7 @@ export function longReviewView({ entryId }) {
           status.classList.remove('msg-error');
           await refreshPlan();
         } catch (err) {
+          logError(err, { where: 'longreview.save' });
           status.textContent = `Belum tersimpan: ${err.message}`;
           status.classList.add('msg-error');
           dirty = true;

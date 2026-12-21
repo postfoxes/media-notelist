@@ -4,6 +4,7 @@ import { href } from '../router.js';
 import * as entries from '../entries.js';
 import { cover } from './cover.js';
 import { score, heart, formatMonth, STATUS_LABEL } from './ui.js';
+import { reminderBanner } from './banner.js';
 
 const PAGE = 100;
 const weekday = new Intl.DateTimeFormat('id-ID', { weekday: 'short' });
@@ -116,6 +117,7 @@ export function diaryView() {
   io.observe(sentinel);
 
   const root = h('div', null,
+    reminderBanner(),
     h('div', { class: 'filters' }, h('div', { class: 'filter-head' }, q, toggle), panel),
     summary, list, more, sentinel);
 

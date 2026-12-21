@@ -1,8 +1,4 @@
-// View registry. The remaining placeholder (settings) is replaced in step 06
-// (see docs/implementation/README.md).
-import { h } from '../dom.js';
-import { href } from '../router.js';
-import { devtoolsSection } from './devtools.js';
+// View registry: route name -> view function (all placeholders replaced by Langkah 07).
 import { searchView } from './search.js';
 import { diaryView } from './diary.js';
 import { newEntryView, editEntryView } from './editor.js';
@@ -10,14 +6,7 @@ import { entryDetailView, animeView } from './detail.js';
 import { storyView } from './story.js';
 import { longReviewView } from './longreview.js';
 import { slidesView } from './slides.js';
-
-function empty(title, text, action) {
-  return h('section', { class: 'empty' },
-    h('h2', null, title),
-    h('p', null, text),
-    action && h('a', { class: 'btn', href: action.href }, action.label),
-  );
-}
+import { settingsView } from './settings.js';
 
 export const views = {
   diary: () => diaryView(),
@@ -32,10 +21,5 @@ export const views = {
   story: storyView,
   longReview: longReviewView,
   slides: slidesView,
-  settings: () => ({
-    title: 'Pengaturan',
-    body: h('div', null,
-      empty('Backup & kesehatan', 'Ekspor/impor dan info penyimpanan hadir di langkah 07.'),
-      devtoolsSection()),
-  }),
+  settings: settingsView,
 };

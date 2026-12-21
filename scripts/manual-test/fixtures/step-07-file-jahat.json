@@ -1,0 +1,97 @@
+{
+ "format": "cinescope-backup",
+ "schemaVersion": 3,
+ "data": {
+ "__proto__": { "polluted": true },
+  "anime": [
+   {
+    "id": 900003,
+    "title": {
+     "romaji": "<img src=x onerror=alert(1)>",
+     "english": null,
+     "native": null
+    },
+    "year": 2023,
+    "season": "FALL",
+    "format": "TV",
+    "episodes": 12,
+    "genres": [
+     "Drama"
+    ],
+    "cover": {
+     "large": "javascript:alert(1)",
+     "medium": "https://evil.example/x.png",
+     "color": "red"
+    },
+    "fetchedAt": 1797000000000
+   }
+  ],
+  "entries": [
+   {
+    "id": "jahat-0001",
+    "animeId": 900003,
+    "rating": 80,
+    "status": "completed",
+    "watchedOn": "2026-11-01",
+    "liked": false,
+    "rewatch": false,
+    "review": "<script>alert(1)</script>",
+    "spoiler": false,
+    "createdAt": 1797000000000,
+    "updatedAt": 1797000000000
+   },
+   {
+    "id": "jahat-0002",
+    "animeId": 900003,
+    "rating": 500,
+    "status": "completed",
+    "watchedOn": "2026-11-01",
+    "liked": false,
+    "rewatch": false,
+    "review": "",
+    "spoiler": false,
+    "createdAt": 1797000000000,
+    "updatedAt": 1797000000000
+   },
+   {
+    "id": "jahat-0003",
+    "animeId": 900003,
+    "rating": 80,
+    "status": "hacked",
+    "watchedOn": "2026-11-01",
+    "liked": false,
+    "rewatch": false,
+    "review": "",
+    "spoiler": false,
+    "createdAt": 1797000000000,
+    "updatedAt": 1797000000000
+   },
+   {
+    "id": "jahat-0004",
+    "animeId": 424242,
+    "rating": 80,
+    "status": "completed",
+    "watchedOn": "2026-11-01",
+    "liked": false,
+    "rewatch": false,
+    "review": "",
+    "spoiler": false,
+    "createdAt": 1797000000000,
+    "updatedAt": 1797000000000
+   },
+   {
+    "id": "<b>id</b>",
+    "animeId": 900003,
+    "rating": 80,
+    "status": "completed",
+    "watchedOn": "2026-11-01",
+    "liked": false,
+    "rewatch": false,
+    "review": "",
+    "spoiler": false,
+    "createdAt": 1797000000000,
+    "updatedAt": 1797000000000
+   }
+  ]
+ }
+}

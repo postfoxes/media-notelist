@@ -1,0 +1,102 @@
+{
+ "format": "cinescope-backup",
+ "schemaVersion": 3,
+ "appVersion": "0.7.0",
+ "exportedAt": "2026-12-21T09:00:00+07:00",
+ "data": {
+  "anime": [
+   {
+    "id": 900001,
+    "title": {
+     "romaji": "Contoh Uji Satu",
+     "english": null,
+     "native": null
+    },
+    "year": 2023,
+    "season": "FALL",
+    "format": "TV",
+    "episodes": 12,
+    "genres": [
+     "Drama"
+    ],
+    "cover": {
+     "medium": null,
+     "large": null,
+     "color": "#6a7fa0"
+    },
+    "fetchedAt": 1797000000000
+   },
+   {
+    "id": 900002,
+    "title": {
+     "romaji": "Contoh Uji Dua",
+     "english": null,
+     "native": null
+    },
+    "year": 2023,
+    "season": "FALL",
+    "format": "TV",
+    "episodes": 12,
+    "genres": [
+     "Drama"
+    ],
+    "cover": {
+     "medium": null,
+     "large": null,
+     "color": "#6a7fa0"
+    },
+    "fetchedAt": 1797000000000
+   }
+  ],
+  "entries": [
+   {
+    "id": "uji-0001",
+    "animeId": 900001,
+    "rating": 87,
+    "status": "completed",
+    "watchedOn": "2026-11-01",
+    "liked": true,
+    "rewatch": false,
+    "review": "Catatan contoh dari file uji Langkah 07.",
+    "spoiler": false,
+    "createdAt": 1797000000000,
+    "updatedAt": 1797000000000
+   },
+   {
+    "id": "uji-0002",
+    "animeId": 900002,
+    "rating": 55,
+    "status": "dropped",
+    "watchedOn": "2026-11-15",
+    "liked": false,
+    "rewatch": false,
+    "review": "",
+    "spoiler": false,
+    "createdAt": 1797000000000,
+    "updatedAt": 1797000000000
+   }
+  ],
+  "longReviews": [
+   {
+    "entryId": "uji-0001",
+    "mode": "sections",
+    "hook": "Ulasan panjang contoh",
+    "pullQuote": "",
+    "theme": "dark",
+    "sections": [
+     {
+      "id": "s1",
+      "title": "Cerita",
+      "body": "Isi bagian contoh.",
+      "rating": 90,
+      "spoiler": false
+     }
+    ],
+    "slides": [],
+    "createdAt": 1797000000000,
+    "updatedAt": 1797000000000
+   }
+  ],
+  "rankings": []
+ }
+}

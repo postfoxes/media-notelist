@@ -68,3 +68,7 @@ Tanpa layanan eksternal (privasi N5, biaya N6):
 ## Komponen berbayar
 
 Tidak ada. Backup memakai penyimpanan milik user (Drive/Files) lewat share sheet; monitoring lokal. [pricing-estimate.md](pricing-estimate.md) tidak berubah.
+
+## Catatan revisi selama implementasi
+
+- **2026-12-21, Langkah 07 (backup & monitoring):** pengingat backup juga muncul bila belum pernah backup sama sekali, 30 hari setelah catatan pertama, dan bisa ditunda 7 hari ("Nanti"). Banner "penyimpanan tidak permanen" tidak ditampilkan di Diary (Chrome sering menolak `persist()` untuk situs yang belum di-install, jadi banner itu akan selalu muncul); statusnya ada di Pengaturan → Kesehatan dengan tombol Minta izin. Tawaran ekspor sebelum migrasi skema belum dibuat: migrasi berjalan saat database dibuka, sebelum UI ada; ditinjau saat migrasi v4 (Langkah 11). Error karena file impor yang salah tidak masuk log error (bukan kesalahan app). Detail: [log Langkah 07](../implementation/logs/step-07-backup-settings-log.md).

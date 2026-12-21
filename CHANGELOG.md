@@ -2,6 +2,19 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [0.7.0] - 2026-12-21
+
+### Ditambahkan
+- **Pengaturan → Backup**: ekspor semua data (catatan, anime, ulasan panjang) ke satu file `cinescope-YYYY-MM-DD.json`, lewat menu bagikan bila browser mendukung, atau diunduh.
+- **Pulihkan dari backup**: pilih file, lihat pratinjau (jumlah catatan, berapa yang baru, data yang dilewati beserta alasannya), lalu **Gabungkan** (menambah yang belum ada) atau **Ganti semua data** (dengan konfirmasi). File dari versi lama dikonversi; file dari versi lebih baru, file rusak, dan file bukan backup ditolak dengan pesan jelas. Isi file yang tidak valid dilewati, bukan menggagalkan seluruh impor. Batas 50 MB.
+- **Kesehatan**: versi app dan skema, jumlah catatan/anime/ulasan panjang, ruang terpakai, status penyimpanan permanen (dengan tombol Minta izin), backup terakhir.
+- **Laporan error**: 50 error terakhir (kode, pesan teknis, waktu, rute, versi; tanpa isi review atau judul) dengan tombol Salin dan Hapus log.
+- Banner di Diary: pengingat backup (30 hari tanpa backup dan ada perubahan; atau belum pernah backup 30 hari setelah catatan pertama) dengan pilihan Nanti (7 hari), dan peringatan penyimpanan hampir penuh (> 80%).
+- App meminta penyimpanan permanen (`navigator.storage.persist()`) sekali setelah catatan pertama ada.
+
+### Dihapus
+- Panel sementara "Alat pengembang" di Pengaturan (dipakai sejak Langkah 02).
+
 ## [0.6.0] - 2026-12-21
 
 ### Diperbaiki

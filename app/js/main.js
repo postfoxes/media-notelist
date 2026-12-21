@@ -3,6 +3,11 @@ import { h, mount, icon } from './dom.js';
 import { startRouter, href } from './router.js';
 import { views } from './views/placeholders.js';
 import { APP_VERSION } from '../version.js';
+import { installGlobalHandlers } from './errorlog.js';
+import * as entries from './entries.js';
+import { ensurePersistOnce } from './backup.js';
+
+installGlobalHandlers();
 
 const TABS = [
   { name: 'diary', label: 'Diary', icon: 'diary', match: ['diary', 'entryDetail', 'entryEdit', 'anime', 'story', 'longReview', 'slides'] },
@@ -35,3 +40,9 @@ startRouter(route => {
   main.focus({ preventScroll: true });
   scrollTo(0, 0);
 });
+
+// Ask for persistent storage once the first entry exists (desain 07 K1).
+let persistTimer = null;
+const askPersist = () => { clearTimeout(persistTimer); persistTimer = setTimeout(() => ensurePersistOnce().catch(() => {}), 1500); };
+entries.onChange(askPersist);
+askPersist();

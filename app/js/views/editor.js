@@ -3,6 +3,7 @@ import { h, icon, mount } from '../dom.js';
 import { href } from '../router.js';
 import { anilist } from '../anilist.js';
 import * as entries from '../entries.js';
+import { logError } from '../errorlog.js';
 import { ErrorCode } from '../errors.js';
 import { REVIEW_MAX, SNAPSHOT_MAX_AGE_MS, todayLocal } from '../logic/rules.js';
 import { cover } from './cover.js';
@@ -94,6 +95,7 @@ function form(anime, initial, { isNew, entryId }) {
       toast('Tersimpan.');
       location.replace(href('entryDetail', { entryId: saved.id }));
     } catch (err) {
+      if (err.code !== ErrorCode.VALIDATION_FAILED) logError(err, { where: 'entry.save' });
       save.disabled = false;
       const f = err.code === ErrorCode.VALIDATION_FAILED ? err.details?.fields || {} : {};
       mount(errorBox, h('p', { class: 'msg msg-error' }, err.message),
