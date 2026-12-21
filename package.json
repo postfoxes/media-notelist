@@ -1,6 +1,6 @@
 {
   "name": "cinescope",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Personal anime rating diary PWA (no build step, no runtime dependencies).",
   "type": "module",

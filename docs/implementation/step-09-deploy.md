@@ -41,3 +41,7 @@ Lighthouse 12 mobile (lokal, simulasi 4G lambat, tanpa kompresi server lokal): P
 - Workflow run pertama hijau (tes, keamanan, cek versi, upload, deploy); peringatan Node.js 20 → action dinaikkan ke checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5; run kedua hijau tanpa peringatan.
 - Diuji di Edge headless terhadap URL Pages: versi 1.0.0, service worker aktif tanpa `?sw=1`, tidak ada error installability, tidak ada error konsol, terbuka lagi saat offline.
 - Belum diuji: buka dari HP, pasang ke layar utama, bagikan kartu/slide ke Instagram/TikTok (butuh HTTPS, sekarang tersedia).
+
+## Perbaikan setelah uji di HP (1.0.1)
+
+User memasang app di Android (Chrome) dan ikon layar utama berupa huruf "CS" polos, bukan ikon layar + bintang. Chrome membuat ikon huruf dari `short_name` bila tidak memakai ikon dari manifest. Perbaikan: daftar ikon manifest hanya PNG (SVG `sizes: any` dilepas), ikon `maskable` terpisah (`icon-maskable-192/512.png`, sumber `tools/icons/icon-maskable.svg`, latar penuh, gambar di lingkaran aman 80%), dan `id: "./"`. Ikon lama di HP tidak berubah sendiri: hapus app dari layar utama, lalu pasang lagi.

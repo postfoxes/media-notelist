@@ -2,6 +2,11 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [1.0.1] - 2026-12-21
+
+### Diperbaiki
+- Ikon di layar utama Android: Chrome menampilkan ikon huruf "CS" buatan sendiri. Manifest kini hanya berisi PNG (SVG dilepas dari daftar ikon, tetap dipakai sebagai favicon), dengan ikon `maskable` terpisah berlatar penuh dan gambar di area aman 80%, plus `id` app yang tetap.
+
 ## [1.0.0] - 2026-12-21
 
 Rilis pertama yang siap dipakai di HP lewat GitHub Pages.
