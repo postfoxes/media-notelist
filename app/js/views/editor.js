@@ -1,13 +1,13 @@
 // Entry editor for new and existing entries (F2–F4, R1–R5; docs/implementation/step-04).
 import { h, icon, mount } from '../dom.js';
 import { href } from '../router.js';
-import { anilist } from '../anilist.js';
+import { loadTitle, refreshable } from '../sources.js';
 import * as entries from '../entries.js';
 import { logError } from '../errorlog.js';
 import { ErrorCode } from '../errors.js';
 import { REVIEW_MAX, SNAPSHOT_MAX_AGE_MS, todayLocal } from '../logic/rules.js';
 import { cover } from './cover.js';
-import { displayTitle, parseTitleId, KIND_LABEL } from '../logic/titles.js';
+import { displayTitle, KIND_LABEL } from '../logic/titles.js';
 import { ratingInput, toast, STATUS_LABEL } from './ui.js';
 
 const FIELD_LABEL = { rating: 'Rating', status: 'Status', watchedOn: 'Tanggal', review: 'Review', liked: 'Suka', rewatch: 'Tonton ulang', spoiler: 'Spoiler' };
@@ -107,8 +107,8 @@ function form(work, initial, { isNew, entryId }) {
   syncReview();
   checkDup();
   // R8: refresh a stale snapshot quietly when online.
-  if (work.source === 'anilist' && Date.now() - (work.fetchedAt || 0) > SNAPSHOT_MAX_AGE_MS) {
-    anilist.getById(work.sourceId, { fresh: true }).then(a => { freshWork = a; }).catch(() => {});
+  if (refreshable(work) && Date.now() - (work.fetchedAt || 0) > SNAPSHOT_MAX_AGE_MS) {
+    loadTitle(work.id, { fresh: true }).then(a => { if (a.fetchedAt > work.fetchedAt) freshWork = a; }).catch(() => {});
   }
   return el;
 }
@@ -117,15 +117,12 @@ function form(work, initial, { isNew, entryId }) {
 export function newEntryView({ titleId }) {
   const body = h('div', null, h('p', { class: 'msg' }, 'Memuat…'));
   (async () => {
-    const key = parseTitleId(titleId);
     let work = null;
     try {
-      // AniList titles are fetched fresh; others come from the collection until Langkah 13 adds TMDB.
-      if (key?.source !== 'anilist') throw new Error('Judul ini belum ada di koleksi.');
-      work = await anilist.getById(key.sourceId);
+      work = await loadTitle(titleId);   // from its source, else the stored copy (offline)
     } catch (err) {
-      work = await entries.getTitle(titleId); // offline but already in the diary
-      if (!work) { mount(body, h('p', { class: 'msg msg-error' }, err.message), h('a', { class: 'btn btn-ghost', href: href('search') }, 'Kembali ke Cari')); return; }
+      mount(body, h('p', { class: 'msg msg-error' }, err.message), h('a', { class: 'btn btn-ghost', href: href('search') }, 'Kembali ke Cari'));
+      return;
     }
     const count = (await entries.countsByTitle()).get(titleId) || 0;
     mount(body, form(work, {

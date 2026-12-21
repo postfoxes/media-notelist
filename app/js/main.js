@@ -14,9 +14,9 @@ import { canShareFiles, shareFile, download } from './share.js';
 installGlobalHandlers();
 
 const TABS = [
-  { name: 'diary', label: 'Diary', icon: 'diary', match: ['diary', 'entryDetail', 'entryEdit', 'title', 'story', 'longReview', 'slides'] },
+  { name: 'diary', label: 'Diary', icon: 'diary', match: ['diary', 'entryDetail', 'entryEdit', 'title', 'titleEdit', 'story', 'longReview', 'slides'] },
   { name: 'rankings', label: 'List', icon: 'list', match: ['rankings', 'ranking', 'rankingStory'] },
-  { name: 'search', label: 'Cari', icon: 'search', match: ['search', 'entryNew'] },
+  { name: 'search', label: 'Cari', icon: 'search', match: ['search', 'entryNew', 'show', 'manualNew'] },
   { name: 'stats', label: 'Statistik', icon: 'stats', match: ['stats'] },
   { name: 'settings', label: 'Pengaturan', icon: 'settings', match: ['settings'] },
 ];

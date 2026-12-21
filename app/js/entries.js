@@ -80,6 +80,7 @@ export async function create(input, workRaw) {
     return { e, work: shouldReplaceTitle(stored, work, now) ? work : stored };
   });
   c.titles.set(work.id, entry.work);
+  staged.delete(work.id);
   c.entries.set(entry.e.id, entry.e);
   sorted = null;
   emit();
@@ -198,10 +199,43 @@ export async function checkDuplicate(titleId, watchedOn, exceptId) {
   return false;
 }
 
-/** Stored title snapshot, or null (lets the editor work offline for titles already in the diary). */
+/** Stored title snapshot, a manual title not saved yet, or null (lets the editor work offline). */
 export async function getTitle(titleId) {
   const c = await load();
-  return c.titles.get(titleId) || null;
+  return c.titles.get(titleId) || staged.get(titleId) || null;
+}
+
+// Manual titles filled in but not yet saved with an entry. Kept in memory only, so a form that is
+// abandoned leaves nothing behind (R7: a title exists in the store only while an entry or list uses it).
+const staged = new Map();
+
+/** New key for a manual title (Langkah 13). */
+export const manualTitleId = () => `manual:${newId()}`;
+
+/** Hold a manual title for the entry form. Returns the validated snapshot. */
+export function stageTitle(raw) {
+  const work = normalizeTitle({ ...raw, fetchedAt: Date.now() });
+  if (work.source !== 'manual') throw new AppError(ErrorCode.VALIDATION_FAILED, 'Hanya judul manual.', { fields: { id: 'bukan judul manual' } });
+  staged.set(work.id, work);
+  return work;
+}
+
+/**
+ * Change a manual title that is already in the collection (AniList and TMDB titles follow their source).
+ * @returns {Promise<object>} the saved snapshot
+ */
+export async function updateTitle(titleId, raw) {
+  const work = normalizeTitle({ ...raw, id: titleId, fetchedAt: Date.now() });
+  if (work.source !== 'manual') throw new AppError(ErrorCode.VALIDATION_FAILED, 'Judul dari AniList atau TMDB tidak bisa diubah.', { fields: { id: 'bukan judul manual' } });
+  const c = await load();
+  await tx(['titles'], 'readwrite', async (s) => {
+    if (!await req(s.titles.get(titleId))) throw new AppError(ErrorCode.TITLE_NOT_FOUND, undefined, { titleId });
+    await req(s.titles.put(work));
+  });
+  c.titles.set(titleId, work);
+  staged.delete(titleId);
+  emit();
+  return work;
 }
 
 /** Number of entries per titleId (search results show "sudah dicatat"). */
@@ -231,9 +265,9 @@ export async function watchedFormats() {
 }
 
 /** Collection statistics, optionally for one watch year (F13, desain 05 stats()). */
-export async function stats({ year = null } = {}) {
+export async function stats({ year = null, kind = null } = {}) {
   const c = await load();
-  return computeStats([...c.entries.values()], c.titles, { year });
+  return computeStats([...c.entries.values()], c.titles, { year, kind });
 }
 
 /** Kinds that have entries, in TITLE_KINDS order (diary and stats kind filters). */

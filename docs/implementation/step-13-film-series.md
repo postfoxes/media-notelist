@@ -1,4 +1,4 @@
-Status: RENCANA (menunggu persetujuan user)
+Status: SELESAI DIKERJAKAN, menunggu konfirmasi user (2026-12-21)
 
 # Langkah 13 — Film dan TV series (TMDB dan input manual)
 
@@ -51,3 +51,29 @@ Memilih series di hasil pencarian membuka daftar musim (poster musim, tahun, jum
 - Edge headless dengan respons TMDB tiruan (tanpa key sungguhan): cari film → catat → muncul di Diary dengan filter Jenis; cari series → pilih Musim 2 → catat; isi manual tanpa key; list campur dan kartunya; Statistik per jenis; Pengaturan simpan/hapus token; tidak ada token di file backup.
 - Uji dengan token TMDB milikmu di HP: cari, catat, bagikan kartu.
 - Rilis **2.1.0**.
+
+## Hasil implementasi (2026-12-21)
+
+Rilis 2.1.0. Yang dibuat:
+
+- `app/js/tmdb.js`: `searchMovies`, `searchShows`, `getMovie`, `getShow` (musim urut, Spesial terakhir), `getSeason`, `test` (Uji koneksi lewat `/3/authentication`). Token dikirim hanya di header `Authorization`; satu kali ulang untuk galat jaringan seperti AniList; 401 → `TMDB_TOKEN_INVALID`, tanpa token → `TMDB_NO_TOKEN`. Poster hanya dari path `/xxx.jpg` di `image.tmdb.org` (`w342` daftar, `w780` kartu).
+- `app/js/sources.js`: `loadTitle(titleId)` memilih sumber menurut kunci (AniList, TMDB film, TMDB musim, manual) dengan cadangan salinan tersimpan saat offline. Editor memakai ini, termasuk penyegaran snapshot lama (R8) untuk TMDB.
+- `app/js/views/titles.js`: halaman **Pilih musim** (`#/series/<id>`), **Isi manual** (`#/judul/baru/<jenis>`), dan **Ubah judul** manual (`#/judul/manual:<uuid>/ubah`). Judul manual baru disimpan di memori (`entries.stageTitle`) dan baru masuk database bersama catatan pertamanya, jadi form yang ditinggal tidak meninggalkan judul yatim (R7).
+- Cari: pilihan Anime / Film / Series, pesan token dengan tombol ke Pengaturan dan Isi manual, tautan "Tidak ketemu? Isi manual", atribusi TMDB.
+- Diary: filter Jenis (hanya muncul bila koleksi punya lebih dari satu jenis), Format menjadi Format anime, jenis kecil di bawah judul film/series. Statistik: pilihan Jenis dan bagian "Per jenis" (`stats({ year, kind })` → `byKind`). List: saringan jenis di pemilih judul.
+- Kartu: `metaLine` dan `listWords` di `logic/card.js`. Judul kartu Story dan slide memakai judul utama; musim pindah ke baris info.
+- Pengaturan → Film & series (TMDB): token tersembunyi, Simpan (diuji dulu ke TMDB), Uji koneksi, Hapus token, atribusi TMDB.
+- Keamanan: CSP `connect-src` + `api.themoviedb.org`, `image.tmdb.org`; `img-src` + `image.tmdb.org`. Service worker menyimpan poster `w342` cache-first dan `w780` network-first, di cache yang sama dengan cover AniList. Laporan error menyamarkan token (`Bearer …`, `eyJ…`) dan id di rute.
+
+Perbedaan dari rencana:
+
+- TMDB dipanggil dengan `language=en-US`, bukan `id-ID`: nama genre jadi sama bahasanya dengan AniList (Statistik menghitung "Drama" sekali, bukan "Drama" dan "Drama" versi Indonesia), dan judul Indonesia di TMDB jarang ada.
+- Isi manual juga boleh untuk anime (pilihan jenis Anime/Film/Series), karena modelnya sama.
+- Teks halaman Cari dan Statistik yang umum ("Cari judul") diganti; Pencarian anime tetap menulis "Judul anime".
+
+Hasil uji:
+
+- `npm test`: 99 lulus (baru `tests/tmdb.test.mjs`: pemetaan film/series/musim, poster asing ditolak, token hanya di header, galat 401/404/429/5xx, ulang sekali, memo 5 menit, `metaLine`, `listWords`, penyamaran token; statistik per jenis; rute baru).
+- Edge headless dengan respons TMDB tiruan: tanpa token muncul penjelasan; token pendek ditolak, token benar diuji lalu tersimpan; cari film → catat; cari series → Musim 1, Musim 2, Spesial → catat Musim 2; isi manual film → catat → ubah judulnya; Diary filter Jenis Film menampilkan 2 film dan menyembunyikan Format anime; Statistik per jenis (Film 2, Series 1); list campur; kartu Story series "SERIES · MUSIM 2 · 2025 · 10 EPS"; file backup dan laporan error tanpa token; token tidak pernah ada di URL; tanpa error konsol.
+- Uji ulang List, filter format, statistik, kartu, dan migrasi v4: tanpa error.
+- Skrip uji manual: `scripts/manual-test/step-13.ps1`.

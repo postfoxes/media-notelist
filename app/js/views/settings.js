@@ -4,7 +4,8 @@ import * as backup from '../backup.js';
 import { canShareFiles, shareFile, download } from '../share.js';
 import { listErrors, clearErrors, errorsAsText, logError, LOG_MAX } from '../errorlog.js';
 import { confirmDialog, toast } from './ui.js';
-import { getAuthor, setAuthor, AUTHOR_MAX } from '../prefs.js';
+import { getAuthor, setAuthor, AUTHOR_MAX, getTmdbToken, setTmdbToken } from '../prefs.js';
+import { tmdb, isTokenShape } from '../tmdb.js';
 import { pwaState, onPwaChange, promptInstall, checkForUpdate, applyUpdate, isIos } from '../pwa.js';
 
 const dateTime = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -209,6 +210,47 @@ export function settingsView() {
     authorTimer = setTimeout(() => { setAuthor(author.value); authorMsg.textContent = author.value.trim() ? 'Tersimpan.' : 'Tersimpan. Kartu dan slide tanpa nama.'; }, 400);
   });
 
+  // ---------- Films & series (TMDB token, Langkah 13; desain 08) ----------
+  const tmdbBox = h('div', { class: 'set-tmdb' });
+  function renderTmdb(msg = '') {
+    const has = Boolean(getTmdbToken());
+    const field = h('input', { id: 'set-tmdb', class: 'input', type: 'password', autocomplete: 'off', spellcheck: 'false', maxlength: 1000,
+      placeholder: has ? 'Tempel token baru untuk mengganti' : 'Tempel API Read Access Token' });
+    const status = h('p', { class: 'set-note', role: 'status' }, msg);
+    const busy = on => { for (const b of tmdbBox.querySelectorAll('button')) b.disabled = on; };
+    const save = h('button', { class: 'btn btn-small', type: 'button', onclick: async () => {
+      const t = field.value.trim();
+      if (!isTokenShape(t)) { status.textContent = 'Ini bukan token TMDB. Salin "API Read Access Token" (teks panjang yang diawali eyJ).'; return; }
+      busy(true); status.textContent = 'Menguji token…';
+      try {
+        await tmdb.test(t);
+        setTmdbToken(t); tmdb.clearMemo();
+        renderTmdb('Token tersimpan dan berfungsi. Cari film dan series sudah bisa dipakai.');
+      } catch (err) {
+        logError(err, { where: 'tmdb.test' });
+        status.textContent = err.message; busy(false);
+      }
+    } }, 'Simpan');
+    const test = has ? h('button', { class: 'link-btn', type: 'button', onclick: async () => {
+      busy(true); status.textContent = 'Menguji koneksi…';
+      try { await tmdb.test(getTmdbToken()); status.textContent = 'Terhubung ke TMDB.'; } catch (err) { status.textContent = err.message; }
+      busy(false);
+    } }, 'Uji koneksi') : null;
+    const remove = has ? h('button', { class: 'link-btn link-danger', type: 'button', onclick: async () => {
+      if (!await confirmDialog({ title: 'Hapus token TMDB?', text: 'Cari film dan series berhenti sampai token diisi lagi. Catatan yang ada tidak berubah.', confirmLabel: 'Hapus', danger: true })) return;
+      setTmdbToken(''); tmdb.clearMemo(); renderTmdb('Token dihapus dari perangkat ini.');
+    } }, 'Hapus token') : null;
+    mount(tmdbBox,
+      h('p', { class: 'set-lead' }, 'Cari film dan series memakai TMDB. Buat akun gratis di themoviedb.org, buka Settings → API, lalu salin "API Read Access Token" ke sini.'),
+      h('div', { class: 'field' }, h('label', { for: 'set-tmdb', class: 'field-label' }, has ? 'Token TMDB · tersimpan' : 'Token TMDB'), field),
+      h('div', { class: 'set-actions' }, save, test, remove),
+      status,
+      h('p', { class: 'set-note' }, 'Token hanya disimpan di perangkat ini: tidak ikut file backup, tidak masuk laporan error, dan hanya dikirim ke api.themoviedb.org. Tanpa token, film dan series tetap bisa diisi manual.'),
+      h('p', { class: 'set-note' }, h('a', { href: 'https://www.themoviedb.org', target: '_blank', rel: 'noopener noreferrer' }, 'TMDB'),
+        '. This product uses the TMDB API but is not endorsed or certified by TMDB.'));
+  }
+  renderTmdb();
+
   // ---------- App (install, offline, updates) ----------
   const appBox = h('div', { class: 'set-app' });
   function renderApp(s = pwaState()) {
@@ -241,6 +283,7 @@ export function settingsView() {
 
   mount(body,
     section('Aplikasi', appBox),
+    section('Film & series (TMDB)', tmdbBox),
     section('Kartu & slide',
       h('div', { class: 'field' }, h('label', { for: 'set-author', class: 'field-label' }, 'Nama di kartu'), author),
       h('p', { class: 'set-note' }, 'Tampil di kartu Story serta slide pembuka dan penutup ulasan panjang.'),

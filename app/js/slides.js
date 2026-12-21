@@ -1,6 +1,6 @@
 // TikTok carousel slides, 1080×1920 each (Langkah 06). Layout plan comes from logic/longreview.planSlides;
 // this module only draws. Content stays clear of TikTok's top tabs, right-hand buttons and bottom caption.
-import { wrapText, themeColors, cardFileName } from './logic/card.js';
+import { wrapText, themeColors, cardFileName, metaLine } from './logic/card.js';
 import { formatRating } from './logic/rules.js';
 import {
   SLIDE_W, SLIDE_H, TT_SAFE_TOP, TT_SAFE_BOTTOM, TT_SAFE_RIGHT, TT_PAD, TEXT_W, BODY_FONT, BODY_LINE,
@@ -64,10 +64,10 @@ function bigScore(ctx, c, rating, x, base, size) {
 function drawOpen(ctx, c, entry, review, bmp, author) {
   const a = entry.work;
   font(ctx, 800, 72, true);
-  const title = wrapText(displayTitle(a), TEXT_W, s => ctx.measureText(s).width, 3);
+  const title = wrapText(a.title.main, TEXT_W, s => ctx.measureText(s).width, 3);   // season is in the info line
   font(ctx, 600, 46);
   const hook = review.hook ? wrapText(review.hook, TEXT_W, s => ctx.measureText(s).width, 4) : [];
-  const meta = [a.year, a.format, a.episodes && `${a.episodes} EPS`].filter(Boolean).join('  ·  ');
+  const meta = metaLine(a);
   const textH = title.length * 78 + (meta ? 56 : 0) + (author ? 46 : 0) + (entry.rating != null ? 190 : 0) + (hook.length ? 40 + hook.length * 62 : 0);
   const coverH = Math.max(300, Math.min(600, ZONE_BOTTOM - ZONE_TOP - 56 - textH));
   const coverW = Math.round(coverH / 1.42);

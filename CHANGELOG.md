@@ -2,6 +2,19 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [2.1.0] - 2026-12-21
+
+### Ditambahkan
+- **Film dan TV series.** Halaman Cari punya pilihan Anime / Film / Series. Film dan series dicari lewat TMDB dengan token TMDB milikmu sendiri (gratis), diisi di Pengaturan → Film & series. Token hanya disimpan di perangkat ini.
+- Series dinilai **per musim**: pilih series, lalu pilih musimnya (Spesial di paling bawah). Judulnya tampil seperti "Severance · Musim 2".
+- **Isi manual** untuk judul yang tidak ada di TMDB atau saat belum ada token: jenis, judul, tahun, musim, episode, genre. Judul manual bisa diubah dari halaman judulnya.
+- Filter **Jenis** di Diary dan Statistik, serta bagian "Per jenis" di Statistik. Pemilih judul di List bisa disaring per jenis.
+
+### Diubah
+- Filter Format di Diary menjadi **Format anime** dan hanya tampil saat jenis Semua atau Anime.
+- Kartu Story dan slide ulasan panjang menulis jenis dan musim di baris info ("SERIES · MUSIM 2 · 2025"). Kartu List menulis "PERINGKAT FILM", "LIST SERIES", dan seterusnya bila isinya satu jenis.
+- Poster TMDB ikut disimpan untuk dibuka offline, seperti cover AniList.
+
 ## [2.0.0] - 2026-12-21
 
 ### Diubah

@@ -99,3 +99,30 @@ export function cardFileName(title, watchedOn) {
     .slice(0, 40).replace(/-+$/, '') || 'anime';
   return `cinescope-${slug}${watchedOn ? `-${watchedOn}` : ''}.png`;
 }
+
+const KIND_WORD = { anime: 'ANIME', film: 'FILM', series: 'SERIES' };
+
+/**
+ * Info line under the title on the entry card and the first slide (Langkah 13):
+ * anime "2023 · TV · 28 EPS", film "FILM · 1999", series "SERIES · MUSIM 2 · 2025 · 10 EPS".
+ */
+export function metaLine(w) {
+  if (!w) return '';
+  const eps = w.episodes ? `${w.episodes} EPS` : null;
+  if (w.kind === 'film') return ['FILM', w.year].filter(Boolean).join('  ·  ');
+  if (w.kind === 'series') {
+    const season = Number.isInteger(w.seasonNumber) ? (w.seasonNumber === 0 ? 'SPESIAL' : `MUSIM ${w.seasonNumber}`) : null;
+    return ['SERIES', season, w.year, eps].filter(Boolean).join('  ·  ');
+  }
+  return [w.year, w.format, eps].filter(Boolean).join('  ·  ');
+}
+
+/** Words for a list card: one kind names it ("PERINGKAT FILM", "12 SERIES"); a mix says "JUDUL". */
+export function listWords(works, ranked) {
+  const kinds = new Set(works.map(w => w?.kind).filter(Boolean));
+  const word = kinds.size === 1 ? KIND_WORD[[...kinds][0]] || 'JUDUL' : 'JUDUL';
+  return {
+    label: kinds.size === 1 ? `${ranked ? 'PERINGKAT' : 'LIST'} ${word}` : (ranked ? 'PERINGKAT' : 'LIST'),
+    count: n => (ranked ? `TOP ${n}` : `${n} ${word}`),
+  };
+}

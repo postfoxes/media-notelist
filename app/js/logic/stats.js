@@ -11,8 +11,12 @@ export const ratingBucket = r => Math.min(10, Math.floor(r / 10));
  * @param {Map<string, {genres?: string[]}>} titleById
  * @param {{ year?: number|null }} [opts] limit to one watch year; perPeriod is then per month
  */
-export function computeStats(entries, titleById, { year = null } = {}) {
-  const list = year ? entries.filter(e => e.watchedOn.startsWith(`${year}-`)) : entries;
+export function computeStats(entries, titleById, { year = null, kind = null } = {}) {
+  const inYear = year ? entries.filter(e => e.watchedOn.startsWith(`${year}-`)) : entries;
+  // Entries per kind for the chosen year, before the kind filter (the kind picker shows them all).
+  const byKind = { anime: 0, film: 0, series: 0 };
+  for (const e of inYear) { const k = titleById.get(e.titleId)?.kind; if (k in byKind) byKind[k] += 1; }
+  const list = kind ? inYear.filter(e => titleById.get(e.titleId)?.kind === kind) : inYear;
   const total = list.length;
   const rated = list.filter(e => e.rating != null);
 
@@ -49,7 +53,7 @@ export function computeStats(entries, titleById, { year = null } = {}) {
     .slice(0, TOP_GENRES);
 
   return {
-    year, total, titles: titles.size, rated: rated.length, average: averageRating(rated), liked, rewatch, status,
+    year, kind, byKind, total, titles: titles.size, rated: rated.length, average: averageRating(rated), liked, rewatch, status,
     ratingHistogram, perPeriod, topGenres,
   };
 }

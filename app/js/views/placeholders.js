@@ -10,17 +10,21 @@ import { settingsView } from './settings.js';
 import { statsView } from './stats.js';
 import { rankingsView, rankingView } from './rankings.js';
 import { rankingStoryView } from './rankingstory.js';
+import { showView, manualNewView, titleEditView } from './titles.js';
 
 export const views = {
   diary: () => diaryView(),
   search: () => ({
-    title: 'Cari anime',
+    title: 'Cari',
     body: searchView(),
   }),
   entryNew: newEntryView,
   entryDetail: entryDetailView,
   entryEdit: editEntryView,
   title: titleView,
+  titleEdit: titleEditView,
+  manualNew: manualNewView,
+  show: showView,
   story: storyView,
   longReview: longReviewView,
   slides: slidesView,

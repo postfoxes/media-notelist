@@ -12,6 +12,7 @@ const MEDIUM = 'cinescope-covers-medium';
 const LARGE = 'cinescope-covers-large';
 const LIMITS = { [MEDIUM]: 2000, [LARGE]: 50 };
 const COVER_HOST = 's4.anilist.co';
+const TMDB_IMG_HOST = 'image.tmdb.org';   // film and series posters (Langkah 13): w342 in lists, w780 on cards
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(APP_CACHE).then(c => c.addAll(self.CS_FILES.map(f => new Request(f, { cache: 'reload' })))));
@@ -85,4 +86,6 @@ self.addEventListener('fetch', event => {
   }
   if (url.hostname === COVER_HOST && url.pathname.includes('/cover/medium/')) { event.respondWith(coverCacheFirst(req)); return; }
   if (url.hostname === COVER_HOST && url.pathname.includes('/cover/large/')) { event.respondWith(coverNetworkFirst(req)); return; }
+  if (url.hostname === TMDB_IMG_HOST && url.pathname.startsWith('/t/p/w342/')) { event.respondWith(coverCacheFirst(req)); return; }
+  if (url.hostname === TMDB_IMG_HOST && url.pathname.startsWith('/t/p/w780/')) { event.respondWith(coverNetworkFirst(req)); return; }
 });

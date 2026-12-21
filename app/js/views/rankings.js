@@ -8,7 +8,7 @@ import { KINDS, KIND_LABEL, LIST_TITLE_MAX, LIST_MAX, moveItem } from '../logic/
 import { cover } from './cover.js';
 import { score, toast, confirmDialog } from './ui.js';
 import { logError } from '../errorlog.js';
-import { displayTitle, isTitleId } from '../logic/titles.js';
+import { displayTitle, isTitleId, KIND_LABEL as TITLE_KIND_LABEL, TITLE_KINDS } from '../logic/titles.js';
 
 const titleOf = a => (a ? displayTitle(a) : 'Judul');
 
@@ -59,14 +59,15 @@ function pickAnime(exclude) {
   return new Promise(resolve => {
     const q = h('input', { class: 'input search-input', type: 'search', placeholder: 'Cari di koleksi', 'aria-label': 'Cari judul di koleksi', autocomplete: 'off' });
     const list = h('ul', { class: 'rk-pick-list' });
+    const kind = h('select', { class: 'input rk-pick-kind', 'aria-label': 'Jenis', hidden: true }, h('option', { value: '' }, 'Semua jenis'));
     const dlg = h('dialog', { class: 'dialog rk-pick', 'aria-label': 'Pilih judul' },
       h('div', { class: 'rk-pick-head' }, h('h2', null, 'Pilih judul'),
         h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Tutup', onclick: () => dlg.close() }, icon('close'))),
-      q, list);
+      h('div', { class: 'rk-pick-filters' }, q, kind), list);
     let all = [];
     const draw = () => {
       const term = q.value.trim().toLowerCase();
-      const rows = all.filter(c => !exclude.has(c.titleId) && (!term || [displayTitle(c.work), c.work.title.english, c.work.title.native].filter(Boolean).join(' ').toLowerCase().includes(term)));
+      const rows = all.filter(c => !exclude.has(c.titleId) && (!kind.value || c.work.kind === kind.value) && (!term || [displayTitle(c.work), c.work.title.english, c.work.title.native].filter(Boolean).join(' ').toLowerCase().includes(term)));
       mount(list, rows.length ? rows.slice(0, 200).map(c => h('li', null,
         h('button', { class: 'rk-pick-row', type: 'button', onclick: () => { dlg.returnValue = c.titleId; dlg.close(); } },
           cover(c.work, { className: 'cover cover-sm' }),
@@ -75,10 +76,17 @@ function pickAnime(exclude) {
         : h('li', { class: 'msg' }, all.length ? 'Tidak ada yang cocok.' : 'Semua judul di koleksi sudah masuk.'));
     };
     q.addEventListener('input', draw);
+    kind.addEventListener('change', draw);
     dlg.addEventListener('close', () => { const v = dlg.returnValue; resolve(isTitleId(v) ? v : null); dlg.remove(); });
     document.body.append(dlg);
     dlg.showModal();
-    entries.rankCandidates().then(c => { all = c; draw(); });
+    entries.rankCandidates().then(c => {
+      all = c;
+      const present = TITLE_KINDS.filter(k => c.some(x => x.work.kind === k));
+      kind.append(...present.map(k => h('option', { value: k }, TITLE_KIND_LABEL[k])));
+      kind.hidden = present.length < 2;
+      draw();
+    });
   });
 }
 

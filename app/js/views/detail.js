@@ -47,7 +47,7 @@ function hero(a) {
   const textEl = h('div', { class: 'hero-text' },
     titleEl,
     sub && h('p', null, sub),
-    h('p', null, [a.kind !== 'anime' && KIND_LABEL[a.kind], a.year, a.kind === 'anime' && a.format, a.episodes && `${a.episodes} eps`, ...a.genres.slice(0, 3)].filter(Boolean).join(' · ')),
+    h('p', null, [a.kind !== 'anime' && KIND_LABEL[a.kind], a.source === 'manual' && 'Isi manual', a.year, a.kind === 'anime' && a.format, a.episodes && `${a.episodes} eps`, ...a.genres.slice(0, 3)].filter(Boolean).join(' · ')),
     link && h('a', { class: 'link-btn', href: link.url, target: '_blank', rel: 'noopener noreferrer' }, link.label, icon('external')));
   const heroEl = h('div', { class: 'hero' }, coverEl, textEl);
   fitHeroTitle(heroEl, coverEl, textEl, titleEl, name);
@@ -116,7 +116,9 @@ export function titleView({ titleId }) {
           e.liked ? heart() : null,
           e.rewatch ? icon('rewatch') : null,
           e.status !== 'completed' ? h('span', { class: 'tag' }, STATUS_LABEL[e.status]) : null)))),
-      h('div', { class: 'actions' }, h('a', { class: 'btn', href: href('entryNew', { titleId }) }, icon('plus'), 'Catat lagi')),
+      h('div', { class: 'actions' },
+        h('a', { class: 'btn', href: href('entryNew', { titleId }) }, icon('plus'), 'Catat lagi'),
+        work.source === 'manual' ? h('a', { class: 'link-btn', href: href('titleEdit', { titleId }) }, icon('edit'), 'Ubah judul') : null),
     );
   }).catch(err => mount(body, notFound(err, h('a', { class: 'btn', href: href('entryNew', { titleId }) }, 'Catat judul ini'))));
   return { title: 'Judul', back: true, body };

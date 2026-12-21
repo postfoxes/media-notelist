@@ -1,7 +1,7 @@
 // Story card for a list (F12, Langkah 11). Ranked: podium 1-2-3, then places 4+ as rows, as many as fit.
 // Plain: a grid of covers whose size follows the number of anime.
 // Same 1080×1920 canvas, safe areas and themes as the entry card (storycard.js).
-import { CARD_W, CARD_H, SAFE_TOP, SAFE_BOTTOM, THEMES, wrapText, themeColors } from './logic/card.js';
+import { CARD_W, CARD_H, SAFE_TOP, SAFE_BOTTOM, THEMES, wrapText, themeColors, listWords } from './logic/card.js';
 import { formatRating } from './logic/rules.js';
 import { rankingFileName } from './logic/ranking.js';
 import { font, spacing, fontsReady, loadCover, caps, byline, background, drawCover } from './storycard.js';
@@ -41,9 +41,10 @@ export async function render(ranking, places, { theme = 'cover', author = getAut
   const headY = SAFE_TOP + 92;
   const markW = caps(ctx, 'CINESCOPE', PAD, headY, c.ink, 26);
   ctx.fillStyle = c.star; ctx.fillRect(PAD + markW + 14, headY - 19, 10, 10);
-  caps(ctx, ranked ? `TOP ${places.length}` : `${places.length} ANIME`, CARD_W - PAD, headY, c.mute, 24, 'right');
+  const words = listWords(places.map(p => p.work), ranked);
+  caps(ctx, words.count(places.length), CARD_W - PAD, headY, c.mute, 24, 'right');
   const footY = CARD_H - SAFE_BOTTOM - 72;
-  const leftW = caps(ctx, ranked ? 'PERINGKAT ANIME' : 'LIST ANIME', PAD, footY, c.mute, 24);
+  const leftW = caps(ctx, words.label, PAD, footY, c.mute, 24);
   byline(ctx, author, CARD_W - PAD, footY, CARD_W - 2 * PAD - leftW - 40, c.ink, 24);
 
   // Title.

@@ -22,7 +22,7 @@ Lingkungan uji user: **Windows, PowerShell** (skrip uji ditulis untuk PowerShell
 | 10 | [Statistik](step-10-stats.md) | F13 (Could): halaman Statistik, tab keempat, rilis 1.1.0 | Selesai | 2026-12-21 | [log](logs/step-10-stats-log.md) |
 | 11 | [List (awalnya Peringkat ala Podiums)](step-11-rankings.md) | F12 (Could): list berperingkat / tanpa peringkat, jumlah bebas, editor seret, kartu Story, skema v4, filter format Diary, rilis 1.2.0–1.3.1 | Selesai | 2026-12-21 | [log](logs/step-11-rankings-log.md) |
 | 12 | [Model judul umum, skema v5](step-12-titles-model.md) | F16: kunci judul per sumber, migrasi v4→v5 dengan tawaran backup, backup skema 5, rilis 2.0.0 | Selesai | 2026-12-21 | [log](logs/step-12-titles-model-log.md) |
-| 13 | [Film dan TV series](step-13-film-series.md) | F16: TMDB + input manual, series per musim, filter dan statistik per jenis, rilis 2.1.0 | Rencana | — | — |
+| 13 | [Film dan TV series](step-13-film-series.md) | F16: TMDB + input manual, series per musim, filter dan statistik per jenis, rilis 2.1.0 | Menunggu konfirmasi | — | — |
 | 14 | [Pemain dan kru](step-14-credits.md) | F16: karakter/pemain dan kru di halaman catatan dan judul, dari AniList dan TMDB, rilis 2.2.0 | Rencana | — | — |
 
 Status: Belum → Sedang dikerjakan → Menunggu konfirmasi → Selesai.

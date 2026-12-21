@@ -40,7 +40,8 @@ test('href is the inverse of parseRoute', () => {
   const cases = [
     ['diary', {}], ['search', {}], ['settings', {}],
     ['entryNew', { titleId: 'anilist:5' }], ['entryNew', { titleId: 'manual:00000000-0000-4000-8000-000000000000' }], ['entryDetail', { entryId: ID }], ['entryEdit', { entryId: ID }],
-    ['title', { titleId: 'tmdb-movie:550' }], ['story', { entryId: ID }],
+    ['title', { titleId: 'tmdb-movie:550' }], ['show', { showId: 95396 }], ['manualNew', { kind: 'series' }],
+    ['titleEdit', { titleId: 'manual:00000000-0000-4000-8000-000000000000' }], ['story', { entryId: ID }],
     ['longReview', { entryId: ID }], ['slides', { entryId: ID }],
   ];
   for (const [name, params] of cases) {
@@ -49,4 +50,11 @@ test('href is the inverse of parseRoute', () => {
     assert.deepEqual(r.params, params);
   }
   assert.throws(() => href('nope'));
+});
+
+test('manual and season routes reject what they do not own', () => {
+  for (const h of ['#/judul/baru/game', '#/judul/anilist:1/ubah', '#/series/0', '#/series/abc', '#/judul/manual:xyz/ubah']) {
+    assert.equal(parseRoute(h).redirected, true, h);
+  }
+  assert.equal(parseRoute('#/judul/baru/film').name, 'manualNew');
 });

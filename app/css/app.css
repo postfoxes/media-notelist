@@ -386,7 +386,7 @@ label.btn { cursor: pointer; }
 
 /* ---------- Statistik (F13) ---------- */
 .stats { display: grid; gap: 36px; padding-bottom: 24px; }
-.st-head { display: flex; justify-content: flex-end; margin-bottom: -16px; }
+.st-head { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-bottom: -16px; }
 .st-year { width: auto; min-width: 160px; }
 .st-body { display: grid; gap: 40px; }
 .st-figs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px 16px; padding: 8px 0 4px; }
@@ -488,3 +488,12 @@ a.btn[aria-disabled] { opacity: .5; }
 .upgrade { display: grid; gap: 14px; max-width: 560px; padding-top: 8px; }
 .upgrade h2 { margin: 0; font-stretch: 125%; font-weight: 800; font-size: 26px; line-height: 1.15; }
 .upgrade p { margin: 0; color: var(--mute); }
+.diary-kind { color: var(--mute); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; }
+.rk-pick-filters { display: flex; gap: 8px; }
+.rk-pick-filters .search-input { flex: 1; min-width: 0; }
+.rk-pick-kind { width: auto; }
+.search-kinds { margin-bottom: 12px; }
+.search-manual { margin-top: 16px; color: var(--mute); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.need-token { display: grid; gap: 10px; }
+.need-token .actions { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.set-tmdb { display: grid; gap: 12px; }

@@ -72,3 +72,22 @@ test('empty collection', () => {
   assert.deepEqual(s.topGenres, []);
   assert.equal(s.ratingHistogram.length, 10);
 });
+
+test('kind filter and counts per kind (Langkah 13)', () => {
+  const works = new Map([['anilist:1', { kind: 'anime', genres: ['Drama'] }], ['tmdb-movie:2', { kind: 'film', genres: ['Drama'] }], ['tmdb-tv:3:1', { kind: 'series', genres: [] }]]);
+  const list = [
+    { titleId: 'anilist:1', watchedOn: '2026-01-01', rating: 80, status: 'completed' },
+    { titleId: 'tmdb-movie:2', watchedOn: '2026-02-01', rating: 60, status: 'completed' },
+    { titleId: 'tmdb-movie:2', watchedOn: '2025-02-01', rating: 70, status: 'completed' },
+    { titleId: 'tmdb-tv:3:1', watchedOn: '2026-03-01', rating: null, status: 'watching' },
+  ];
+  const all = computeStats(list, works);
+  assert.deepEqual(all.byKind, { anime: 1, film: 2, series: 1 });
+  const films = computeStats(list, works, { kind: 'film' });
+  assert.equal(films.total, 2);
+  assert.equal(films.titles, 1);
+  assert.deepEqual(films.byKind, { anime: 1, film: 2, series: 1 });   // the picker still sees every kind
+  const films2026 = computeStats(list, works, { kind: 'film', year: 2026 });
+  assert.equal(films2026.total, 1);
+  assert.deepEqual(films2026.byKind, { anime: 1, film: 1, series: 1 });
+});

@@ -3,7 +3,7 @@
 // that Instagram covers with its own UI.
 import {
   CARD_W, CARD_H, SAFE_TOP, SAFE_BOTTOM, THEMES,
-  clipQuote, wrapText, themeColors, cardFileName,
+  clipQuote, wrapText, themeColors, cardFileName, metaLine,
 } from './logic/card.js';
 import { formatRating } from './logic/rules.js';
 import { initials } from './views/cover.js';
@@ -154,14 +154,14 @@ function layoutText(ctx, entry, { titleLines = 3, engLines = 2 } = {}) {
   const m = (w, s, wide) => (font(ctx, w, s, wide), str => ctx.measureText(str).width);
 
   let titleSize = 76;
-  let title = wrapText(displayTitle(a), INNER, m(800, titleSize, true), titleLines);
+  let title = wrapText(a.title.main, INNER, m(800, titleSize, true), titleLines);   // season is in the info line
   if (title.length >= 3 || title.at(-1).endsWith('…')) {
     titleSize = 58;
-    title = wrapText(displayTitle(a), INNER, m(800, titleSize, true), titleLines);
+    title = wrapText(a.title.main, INNER, m(800, titleSize, true), titleLines);
   }
   const eng = engLines && a.title.english && a.title.english.toLowerCase() !== a.title.main.toLowerCase()
     ? wrapText(a.title.english, INNER, m(500, 36), engLines) : [];
-  const meta = [a.year, a.format, a.episodes && `${a.episodes} EPS`].filter(Boolean).join('  ·  ');
+  const meta = metaLine(a);
 
   const review = entry.spoiler ? '' : clipQuote(entry.review);
   const quote = review ? wrapText(review, INNER - 40, m(400, 42), QUOTE_LINES) : [];
