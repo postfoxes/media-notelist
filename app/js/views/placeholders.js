@@ -1,4 +1,4 @@
-// View registry. Remaining placeholders (story, settings) are replaced in steps 05–06
+// View registry. The remaining placeholder (settings) is replaced in step 06
 // (see docs/implementation/README.md).
 import { h } from '../dom.js';
 import { href } from '../router.js';
@@ -7,6 +7,7 @@ import { searchView } from './search.js';
 import { diaryView } from './diary.js';
 import { newEntryView, editEntryView } from './editor.js';
 import { entryDetailView, animeView } from './detail.js';
+import { storyView } from './story.js';
 
 function empty(title, text, action) {
   return h('section', { class: 'empty' },
@@ -26,10 +27,7 @@ export const views = {
   entryDetail: entryDetailView,
   entryEdit: editEntryView,
   anime: animeView,
-  story: ({ entryId }) => ({
-    title: 'Kartu Story', back: true,
-    body: empty('Kartu Instagram Story', `Kartu untuk catatan ${entryId} hadir di langkah 05.`),
-  }),
+  story: storyView,
   settings: () => ({
     title: 'Pengaturan',
     body: h('div', null,

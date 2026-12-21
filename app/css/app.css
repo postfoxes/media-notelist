@@ -290,3 +290,19 @@ select.input { padding-right: 32px; }
 .dialog h2 { margin: 0 0 8px; font: 700 20px/1.2 var(--display); }
 .dialog p { margin: 0 0 16px; color: var(--mute); }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Story card */
+.story { display: grid; gap: 20px; justify-items: center; }
+.story-frame { position: relative; width: min(100%, 360px, calc((100dvh - 330px) * 0.5625)); min-width: 220px; aspect-ratio: 9 / 16;
+  border-radius: 18px; overflow: hidden; background: var(--surface-2); box-shadow: 0 12px 40px rgb(0 0 0 / .3); }
+.story-frame[aria-busy="true"]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .12) 50%, transparent 70%) -200% 0 / 200% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { to { background-position: 200% 0; } }
+@media (prefers-reduced-motion: reduce) { .story-frame[aria-busy="true"]::after { animation: none; } }
+.story-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.story-img:not([src]) { visibility: hidden; }
+.story-side { display: grid; gap: 16px; width: 100%; max-width: 420px; }
+.story-side .msg { margin: 0; }
+@media (min-width: 900px) {
+  .story { grid-template-columns: auto minmax(280px, 420px); align-items: start; justify-content: center; gap: 40px; }
+  .story-frame { width: min(400px, calc((100dvh - 140px) * 0.5625)); }
+}

@@ -2,6 +2,16 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [0.5.0] - 2026-12-21
+
+### Ditambahkan
+- Kartu Instagram Story 1080×1920: cover, judul (diperkecil bila panjang), judul Inggris, tahun/format/episode, bintang + angka, hati, tonton ulang, status, kutipan review ≤ 280 karakter, tanggal tonton. Semua teks di dalam area aman 250 px.
+- Tiga tema kartu: warna cover (latar diambil dari cover, kontras teks ≥ 7:1), gelap, terang; pilihan tema diingat.
+- Bagikan lewat menu share HP (Web Share Level 2) dengan fallback unduh PNG; review berspoiler tidak tampil di kartu.
+
+### Diperbaiki
+- Cover dimuat dengan `crossorigin="anonymous"` supaya salinan di cache bisa dipakai canvas; kartu mencoba ulang tanpa cache bila salinan lama tidak punya header CORS.
+
 ## [0.4.0] - 2026-12-21
 
 ### Ditambahkan

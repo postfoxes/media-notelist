@@ -16,7 +16,7 @@ export function cover(anime, { size = 'medium', className = 'cover' } = {}) {
   if (anime?.cover?.color) box.style.backgroundColor = anime.cover.color;
   const fallback = () => box.replaceChildren(h('span', { class: 'cover-initials' }, initials(anime?.title?.romaji)));
   if (!url) { fallback(); return box; }
-  const img = h('img', { src: url, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', width: 100, height: 142 });
+  const img = h('img', { src: url, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', crossorigin: 'anonymous', width: 100, height: 142 });
   img.addEventListener('error', fallback, { once: true });
   box.append(img);
   return box;
