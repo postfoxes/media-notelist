@@ -1,4 +1,4 @@
-Status: SEDANG DIKERJAKAN
+Status: SELESAI
 
 # Langkah 10 — Statistik (Could)
 
