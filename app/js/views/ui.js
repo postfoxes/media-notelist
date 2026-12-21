@@ -33,8 +33,8 @@ export function starInput({ value = null, onChange, id }) {
     class: 'star-input', id, role: 'slider', tabindex: 0,
     'aria-label': 'Rating', 'aria-valuemin': 0, 'aria-valuemax': 10,
   });
-  const text = h('span', { class: 'star-input-text' });
-  const clear = h('button', { class: 'btn btn-ghost btn-small', type: 'button' }, 'Hapus rating');
+  const text = h('span', { class: 'star-input-text', 'aria-hidden': 'true' });
+  const clear = h('button', { class: 'link-btn', type: 'button', 'aria-label': 'Hapus rating' }, 'Hapus');
   const cells = Array.from({ length: 5 }, () => h('span', { class: 'star star-lg' }, icon('star'), h('span', { class: 'star-fill' }, icon('star'))));
   row.append(...cells);
 
@@ -44,8 +44,8 @@ export function starInput({ value = null, onChange, id }) {
       const fill = current == null ? 0 : Math.max(0, Math.min(1, (current - i * 2) / 2));
       c.lastChild.style.width = `${fill * 100}%`;
     });
-    const label = current == null ? 'Belum diberi rating' : `${String(current / 2).replace('.', ',')} bintang`;
-    text.textContent = label;
+    const label = current == null ? 'Tanpa rating' : `${String(current / 2).replace('.', ',')} bintang`;
+    text.textContent = current == null ? '' : String(current / 2).replace('.', ',');
     row.setAttribute('aria-valuenow', current ?? 0);
     row.setAttribute('aria-valuetext', label);
     clear.hidden = current == null;
@@ -120,4 +120,7 @@ const parse = iso => { const [y, m, d] = iso.split('-').map(Number); return new 
 export const formatDate = iso => dateFmt.format(parse(iso));
 export const formatMonth = ym => monthFmt.format(parse(`${ym}-01`));
 
-export const STATUS_LABEL = { completed: 'Selesai', watching: 'Sedang ditonton', dropped: 'Drop' };
+export const STATUS_LABEL = { completed: 'Selesai', watching: 'Lagi nonton', dropped: 'Drop' };
+
+/** Filled heart, labelled for screen readers. */
+export const heart = () => h('span', { class: 'heart', role: 'img', 'aria-label': 'Disukai' }, icon('heart'));

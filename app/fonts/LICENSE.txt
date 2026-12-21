@@ -1,5 +1,6 @@
 Fonts in this folder are subsets downloaded from Google Fonts and are licensed under the
 SIL Open Font License 1.1 (https://openfontlicense.org):
 
-- Inter (inter-latin-var.woff2) — Copyright 2020 The Inter Project Authors.
-- Zen Kaku Gothic New (zen-kaku-gothic-new-700-latin.woff2) — Copyright 2021 Yoshimichi Ohira.
+- Archivo (archivo-latin-var.woff2) — Copyright 2020 The Archivo Project Authors
+  (https://github.com/Omnibus-Type/Archivo). Subset: Latin + Latin Extended-A,
+  weight 400–900, width 100–125 %.

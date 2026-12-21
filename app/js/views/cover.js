@@ -17,7 +17,12 @@ export function cover(anime, { size = 'medium', className = 'cover' } = {}) {
   const fallback = () => box.replaceChildren(h('span', { class: 'cover-initials' }, initials(anime?.title?.romaji)));
   if (!url) { fallback(); return box; }
   const img = h('img', { src: url, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', crossorigin: 'anonymous', width: 100, height: 142 });
-  img.addEventListener('error', fallback, { once: true });
+  // A copy cached earlier without CORS headers fails a crossorigin load: retry once as a plain image.
+  img.addEventListener('error', () => {
+    if (!img.hasAttribute('crossorigin')) return fallback();
+    img.removeAttribute('crossorigin');
+    img.src = url;
+  });
   box.append(img);
   return box;
 }

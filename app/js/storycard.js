@@ -1,15 +1,17 @@
 // Instagram Story card on a 1080×1920 canvas (F8, F14, N9; desain 05 B `storycard`, 06 B6, 08 S7).
+// Signature: the 250 px areas Instagram covers with its own UI become black letterbox bars,
+// so the card is a widescreen frame and nothing important sits under the overlays.
 import {
   CARD_W, CARD_H, SAFE_TOP, SAFE_BOTTOM, THEMES,
   clipQuote, wrapText, starFills, themeColors, cardFileName,
 } from './logic/card.js';
 import { initials } from './views/cover.js';
 
-const PAD = 96;                       // side padding
+const BAR = '#0c0d0f';
+const PAD = 88;
 const INNER = CARD_W - PAD * 2;
-const DISPLAY = '"Zen Kaku Gothic New", "Inter", system-ui, sans-serif';
-const TEXT = '"Inter", system-ui, sans-serif';
-const STATUS = { watching: 'SEDANG DITONTON', dropped: 'DROP' };
+const FAMILY = '"Archivo", system-ui, sans-serif';
+const STATUS = { watching: 'LAGI NONTON', dropped: 'DROP' };
 const longDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
 let canvas = null;                    // one canvas, reused (06 B6)
@@ -17,12 +19,19 @@ const bitmaps = new Map();            // url -> ImageBitmap|null, last few only
 
 export { THEMES };
 
+/** Set font incl. width axis. `wide` = 125 % (expanded), else normal. */
+function font(ctx, weight, size, wide = false) {
+  if ('fontStretch' in ctx) ctx.fontStretch = wide ? 'expanded' : 'normal';
+  ctx.font = `${weight} ${size}px ${FAMILY}`;
+}
+function spacing(ctx, px) { if ('letterSpacing' in ctx) ctx.letterSpacing = `${px}px`; }
+
 async function fontsReady() {
   if (!document.fonts?.load) return;
   await Promise.all([
-    document.fonts.load(`700 80px ${DISPLAY}`),
-    document.fonts.load(`400 40px ${TEXT}`),
-    document.fonts.load(`600 40px ${TEXT}`),
+    document.fonts.load(`expanded 800 80px ${FAMILY}`),
+    document.fonts.load(`400 40px ${FAMILY}`),
+    document.fonts.load(`600 40px ${FAMILY}`),
   ]).catch(() => {});
 }
 
@@ -69,7 +78,7 @@ function starPath(ctx, cx, cy, r) {
   ctx.closePath();
 }
 
-function heartPath(ctx, x, y, s) { // top-left x,y; size s
+function heartPath(ctx, x, y, s) {
   ctx.beginPath();
   ctx.moveTo(x + s / 2, y + s * 0.92);
   ctx.bezierCurveTo(x - s * 0.15, y + s * 0.5, x + s * 0.05, y - s * 0.05, x + s / 2, y + s * 0.25);
@@ -79,7 +88,7 @@ function heartPath(ctx, x, y, s) { // top-left x,y; size s
 
 function drawStars(ctx, x, cy, size, rating, c) {
   const fills = starFills(rating);
-  const gap = size * 0.18;
+  const gap = size * 0.14;
   fills.forEach((f, i) => {
     const cx = x + i * (size + gap) + size / 2;
     starPath(ctx, cx, cy, size / 2);
@@ -95,92 +104,84 @@ function drawStars(ctx, x, cy, size, rating, c) {
   return fills.length * (size + gap) - gap;
 }
 
-function pill(ctx, x, cy, text, c, { fill, ink }) {
-  ctx.font = `600 30px ${TEXT}`;
-  const w = ctx.measureText(text).width + 44;
-  roundRect(ctx, x, cy - 27, w, 54, 27);
-  ctx.fillStyle = fill; ctx.fill();
-  ctx.fillStyle = ink; ctx.textBaseline = 'middle';
-  ctx.fillText(text, x + 22, cy + 1);
-  ctx.textBaseline = 'alphabetic';
+/** Small caps label (expanded, tracked). Returns its width. */
+function caps(ctx, text, x, y, color, size = 26, align = 'left') {
+  font(ctx, 700, size, true); spacing(ctx, size * 0.14);
+  ctx.fillStyle = color; ctx.textAlign = align;
+  ctx.fillText(text, x, y);
+  const w = ctx.measureText(text).width;
+  ctx.textAlign = 'left'; spacing(ctx, 0);
   return w;
 }
 
 function background(ctx, c, theme, bmp) {
+  const screenH = CARD_H - SAFE_TOP - SAFE_BOTTOM;
   ctx.fillStyle = c.bg;
-  ctx.fillRect(0, 0, CARD_W, CARD_H);
+  ctx.fillRect(0, SAFE_TOP, CARD_W, screenH);
   if (theme === 'cover' && bmp) {
     // Cheap cross-browser blur: shrink to a tiny canvas, then scale back up with smoothing.
     const tiny = document.createElement('canvas');
-    tiny.width = 18; tiny.height = 32;
-    const t = tiny.getContext('2d');
-    t.drawImage(bmp, 0, 0, 18, 32);
+    tiny.width = 18; tiny.height = 24;
+    tiny.getContext('2d').drawImage(bmp, 0, 0, 18, 24);
     ctx.save();
+    ctx.beginPath(); ctx.rect(0, SAFE_TOP, CARD_W, screenH); ctx.clip();
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.globalAlpha = 0.9;
-    ctx.drawImage(tiny, -60, -60, CARD_W + 120, CARD_H + 120);
+    ctx.drawImage(tiny, -80, SAFE_TOP - 80, CARD_W + 160, screenH + 160);
+    ctx.globalAlpha = 0.66; ctx.fillStyle = c.bg; ctx.fillRect(0, 0, CARD_W, CARD_H);
     ctx.restore();
-    ctx.globalAlpha = 0.62; ctx.fillStyle = c.bg; ctx.fillRect(0, 0, CARD_W, CARD_H); ctx.globalAlpha = 1;
   }
-  const g = ctx.createRadialGradient(CARD_W / 2, 520, 80, CARD_W / 2, 520, 1100);
-  g.addColorStop(0, theme === 'light' ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.06)');
-  g.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, CARD_W, CARD_H);
-  const v = ctx.createLinearGradient(0, CARD_H * 0.55, 0, CARD_H);
-  v.addColorStop(0, 'rgba(0,0,0,0)');
-  v.addColorStop(1, theme === 'light' ? 'rgba(120,90,160,0.10)' : 'rgba(0,0,0,0.35)');
-  ctx.fillStyle = v; ctx.fillRect(0, 0, CARD_W, CARD_H);
+  // Letterbox bars over Instagram's own UI areas.
+  ctx.fillStyle = BAR;
+  ctx.fillRect(0, 0, CARD_W, SAFE_TOP);
+  ctx.fillRect(0, CARD_H - SAFE_BOTTOM, CARD_W, SAFE_BOTTOM);
 }
 
-function drawCover(ctx, x, y, w, h, bmp, anime, c) {
+function drawCover(ctx, x, y, w, h, bmp, anime) {
   ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24;
-  roundRect(ctx, x, y, w, h, 28);
-  ctx.fillStyle = anime.cover?.color || '#5b4a8a'; ctx.fill();
+  ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 70; ctx.shadowOffsetY = 30;
+  roundRect(ctx, x, y, w, h, 8);
+  ctx.fillStyle = anime.cover?.color || '#4a5566'; ctx.fill();
   ctx.restore();
   ctx.save();
-  roundRect(ctx, x, y, w, h, 28); ctx.clip();
+  roundRect(ctx, x, y, w, h, 8); ctx.clip();
   if (bmp) {
     const s = Math.max(w / bmp.width, h / bmp.height);   // object-fit: cover
     const dw = bmp.width * s, dh = bmp.height * s;
     ctx.drawImage(bmp, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
   } else {
-    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = '#ffffff'; ctx.font = `700 ${Math.round(w * 0.3)}px ${DISPLAY}`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(x, y, w, h);
+    font(ctx, 800, Math.round(w * 0.28), true);
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(initials(anime.title.romaji), x + w / 2, y + h / 2);
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   }
   ctx.restore();
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2;
-  roundRect(ctx, x + 1, y + 1, w - 2, h - 2, 27); ctx.stroke();
 }
 
 /** Lay out the text blocks; returns heights so the cover can take what is left. */
 function layoutText(ctx, entry, quoteLines) {
   const a = entry.anime;
-  const m = font => (ctx.font = font, s => ctx.measureText(s).width);
+  const m = (w, s, wide) => (font(ctx, w, s, wide), str => ctx.measureText(str).width);
 
-  let titleSize = 80;
-  let title = wrapText(a.title.romaji, INNER, m(`700 ${titleSize}px ${DISPLAY}`), 3);
+  let titleSize = 76;
+  let title = wrapText(a.title.romaji, INNER, m(800, titleSize, true), 3);
   if (title.length === 3 || title.at(-1).endsWith('…')) {
-    titleSize = 64;
-    title = wrapText(a.title.romaji, INNER, m(`700 ${titleSize}px ${DISPLAY}`), 3);
+    titleSize = 58;
+    title = wrapText(a.title.romaji, INNER, m(800, titleSize, true), 3);
   }
   const eng = a.title.english && a.title.english.toLowerCase() !== a.title.romaji.toLowerCase()
-    ? wrapText(a.title.english, INNER, m(`500 38px ${TEXT}`), 2) : [];
-  const meta = [a.year, a.format, a.episodes && `${a.episodes} eps`].filter(Boolean).join('  ·  ');
+    ? wrapText(a.title.english, INNER, m(500, 36), 2) : [];
+  const meta = [a.year, a.format, a.episodes && `${a.episodes} EPS`].filter(Boolean).join('  ·  ');
 
   const review = entry.spoiler ? '' : clipQuote(entry.review);
-  const quote = review ? wrapText(review, INNER - 80, m(`400 40px ${TEXT}`), quoteLines) : [];
+  const quote = review ? wrapText(review, INNER - 40, m(400, 42), quoteLines) : [];
 
-  const titleH = title.length * titleSize * 1.14;
-  const engH = eng.length ? 12 + eng.length * 48 : 0;
-  const metaH = meta ? 18 + 40 : 0;
+  const titleH = title.length * titleSize * 1.06;
+  const engH = eng.length ? 14 + eng.length * 46 : 0;
+  const metaH = meta ? 22 + 30 : 0;
   const hasBadges = entry.rating != null || entry.liked || entry.rewatch;
-  const starsH = hasBadges ? 40 + 80 : 0;
-  const quoteH = quote.length ? 48 + 56 + quote.length * 58 + 40
-    : entry.spoiler && entry.review ? 48 + 54 : 0;
+  const starsH = hasBadges ? 44 + 72 : 0;
+  const quoteH = quote.length ? 52 + quote.length * 60 : entry.spoiler && entry.review ? 52 + 30 : 0;
   return { title, titleSize, eng, meta, quote, hasBadges, height: titleH + engH + metaH + starsH + quoteH };
 }
 
@@ -201,78 +202,69 @@ export async function render(entry, { theme = 'cover' } = {}) {
   const c = themeColors(theme, a.cover?.color);
   background(ctx, c, theme, bmp);
 
-  // Header (inside the top safe line).
-  const headY = SAFE_TOP + 20;
-  ctx.fillStyle = c.accent;
-  starPath(ctx, PAD + 18, headY - 11, 18); ctx.fill();
-  ctx.fillStyle = c.ink; ctx.font = `700 30px ${TEXT}`;
-  ctx.fillText('CINESCOPE', PAD + 48, headY);
-  if (STATUS[entry.status]) {
-    ctx.font = `600 30px ${TEXT}`;
-    const tw = ctx.measureText(STATUS[entry.status]).width + 44;
-    pill(ctx, CARD_W - PAD - tw, headY - 10, STATUS[entry.status], c, { fill: c.panel, ink: c.ink });
-  }
+  // Header line inside the screen.
+  const headY = SAFE_TOP + 92;
+  const markW = caps(ctx, 'CINESCOPE', PAD, headY, c.ink, 26);
+  ctx.fillStyle = c.star; ctx.fillRect(PAD + markW + 14, headY - 19, 10, 10);
+  if (STATUS[entry.status]) caps(ctx, STATUS[entry.status], CARD_W - PAD, headY, c.mute, 24, 'right');
 
-  // Footer (above the bottom safe line).
-  const footY = CARD_H - SAFE_BOTTOM - 10;
-  ctx.fillStyle = c.mute; ctx.font = `500 32px ${TEXT}`;
+  // Footer line inside the screen.
+  const footY = CARD_H - SAFE_BOTTOM - 72;
   const [y, mo, d] = entry.watchedOn.split('-').map(Number);
-  ctx.fillText(`Ditonton ${longDate.format(new Date(y, mo - 1, d))}`, PAD, footY);
+  caps(ctx, `DITONTON ${longDate.format(new Date(y, mo - 1, d)).toUpperCase()}`, PAD, footY, c.mute, 24);
 
   // Middle: cover takes the space the text does not need.
-  const top = headY + 60;
-  const bottom = footY - 70;
-  // Prefer a longer quote over a bigger cover, down to a 460 px cover and 3 quote lines.
-  let L = layoutText(ctx, entry, 6);
-  let coverH = bottom - top - 56 - L.height;
-  for (let lines = 5; coverH < 460 && lines >= 3 && L.quote.length > lines; lines--) {
+  const top = headY + 64;
+  const bottom = footY - 76;
+  let L = layoutText(ctx, entry, 5);
+  let coverH = bottom - top - 60 - L.height;
+  for (let lines = 4; coverH < 440 && lines >= 3 && L.quote.length > lines; lines--) {
     L = layoutText(ctx, entry, lines);
-    coverH = bottom - top - 56 - L.height;
+    coverH = bottom - top - 60 - L.height;
   }
-  coverH = Math.max(420, Math.min(860, coverH));
+  coverH = Math.max(400, Math.min(780, coverH));
   const coverW = Math.round(coverH / 1.42);
-  const free = bottom - top - (coverH + 56 + L.height);
-  let yy = top + Math.max(0, free * 0.4);
-  drawCover(ctx, (CARD_W - coverW) / 2, yy, coverW, coverH, bmp, a, c);
-  yy += coverH + 56;
+  const free = bottom - top - (coverH + 60 + L.height);
+  let yy = top + Math.max(0, free * 0.5);
+  drawCover(ctx, PAD, yy, coverW, coverH, bmp, a);
+  yy += coverH + 60;
 
-  ctx.fillStyle = c.ink; ctx.font = `700 ${L.titleSize}px ${DISPLAY}`;
-  for (const line of L.title) { yy += L.titleSize * 0.92; ctx.fillText(line, PAD, yy); yy += L.titleSize * 0.22; }
+  font(ctx, 800, L.titleSize, true); spacing(ctx, -L.titleSize * 0.015);
+  ctx.fillStyle = c.ink;
+  for (const line of L.title) { yy += L.titleSize * 0.9; ctx.fillText(line, PAD, yy); yy += L.titleSize * 0.16; }
+  spacing(ctx, 0);
   if (L.eng.length) {
-    yy += 12; ctx.fillStyle = c.mute; ctx.font = `500 38px ${TEXT}`;
-    for (const line of L.eng) { yy += 40; ctx.fillText(line, PAD, yy); yy += 8; }
+    yy += 14; font(ctx, 500, 36); ctx.fillStyle = c.mute;
+    for (const line of L.eng) { yy += 38; ctx.fillText(line, PAD, yy); yy += 8; }
   }
-  if (L.meta) { yy += 18 + 32; ctx.fillStyle = c.mute; ctx.font = `500 32px ${TEXT}`; ctx.fillText(L.meta, PAD, yy); yy += 8; }
+  if (L.meta) { yy += 22 + 26; caps(ctx, L.meta, PAD, yy, c.mute, 24); yy += 4; }
 
   if (L.hasBadges) {
-    yy += 40;
-    const cy = yy + 40;
+    yy += 44;
+    const cy = yy + 36;
     let x = PAD;
     if (entry.rating != null) {
-      x += drawStars(ctx, x, cy, 72, entry.rating, c) + 20;
-      ctx.fillStyle = c.ink; ctx.font = `700 44px ${TEXT}`; ctx.textBaseline = 'middle';
-      const num = String(entry.rating / 2).replace('.', ',');
-      ctx.fillText(num, x, cy + 2); x += ctx.measureText(num).width + 32;
+      x += drawStars(ctx, x, cy, 64, entry.rating, c) + 24;
+      font(ctx, 800, 48, true); ctx.fillStyle = c.ink; ctx.textBaseline = 'middle';
+      const n = String(entry.rating / 2).replace('.', ',');
+      ctx.fillText(n, x, cy + 3); x += ctx.measureText(n).width + 34;
       ctx.textBaseline = 'alphabetic';
     }
-    if (entry.liked) { heartPath(ctx, x, cy - 30, 62); ctx.fillStyle = c.accent; ctx.fill(); x += 62 + 28; }
-    if (entry.rewatch) pill(ctx, x, cy, '↻ Tonton ulang', c, { fill: c.panel, ink: c.ink });
-    yy += 80;
+    if (entry.liked) { heartPath(ctx, x, cy - 27, 56); ctx.fillStyle = c.accent; ctx.fill(); x += 56 + 30; }
+    if (entry.rewatch) caps(ctx, 'TONTON ULANG', x, cy + 9, c.mute, 24);
+    yy += 72;
   }
 
   if (L.quote.length) {
-    yy += 48;
-    const h = 56 + L.quote.length * 58 + 40 - 40;
-    roundRect(ctx, PAD, yy, INNER, h + 40, 32);
-    ctx.fillStyle = c.panel; ctx.fill();
-    ctx.fillStyle = c.accent; ctx.font = `700 96px ${DISPLAY}`;
-    ctx.fillText('“', PAD + 28, yy + 92);
-    ctx.fillStyle = c.ink; ctx.font = `400 40px ${TEXT}`;
-    let qy = yy + 56;
-    for (const line of L.quote) { qy += 44; ctx.fillText(line, PAD + 80, qy); qy += 14; }
+    yy += 52;
+    ctx.fillStyle = c.rule;
+    ctx.fillRect(PAD, yy - 4, 6, L.quote.length * 60 - 8);
+    font(ctx, 400, 42); ctx.fillStyle = c.ink;
+    let qy = yy - 4;
+    for (const line of L.quote) { qy += 44; ctx.fillText(line, PAD + 40, qy); qy += 16; }
   } else if (entry.spoiler && entry.review) {
-    yy += 48;
-    pill(ctx, PAD, yy + 27, 'Review mengandung spoiler', c, { fill: c.panel, ink: c.mute });
+    yy += 52 + 26;
+    caps(ctx, 'REVIEW BERISI SPOILER', PAD, yy, c.mute, 24);
   }
   return canvas;
 }

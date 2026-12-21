@@ -25,7 +25,7 @@ export function storyView({ entryId }) {
     const frame = h('div', { class: 'story-frame', 'aria-busy': 'true' });
     const img = h('img', { class: 'story-img', alt: `Kartu Story ${entry.anime.title.romaji}`, width: 1080, height: 1920 });
     frame.append(img);
-    const status = h('p', { class: 'msg', role: 'status' }, 'Membuat kartu…');
+    const status = h('p', { class: 'msg', role: 'status' });
 
     const shareBtn = h('button', { class: 'btn btn-wide', type: 'button', disabled: true }, icon('share'), 'Bagikan');
     const dlBtn = h('button', { class: 'btn btn-ghost btn-wide', type: 'button', disabled: true }, 'Unduh PNG');
@@ -39,7 +39,7 @@ export function storyView({ entryId }) {
       const my = ++busy;
       file = null; shareBtn.disabled = dlBtn.disabled = true;
       frame.setAttribute('aria-busy', 'true');
-      status.textContent = 'Membuat kartu…';
+      status.textContent = '';
       const t0 = performance.now();
       try {
         const cv = await render(entry, { theme });
@@ -52,9 +52,7 @@ export function storyView({ entryId }) {
         shareBtn.hidden = !canShare;
         dlBtn.className = canShare ? 'btn btn-ghost btn-wide' : 'btn btn-wide';
         shareBtn.disabled = dlBtn.disabled = false;
-        status.textContent = canShare
-          ? 'Ketuk Bagikan, pilih Instagram, lalu Story.'
-          : 'Browser ini tidak bisa membagikan gambar langsung. Unduh PNG, lalu unggah ke Instagram Story dari galeri.';
+        status.textContent = canShare ? '' : 'Unduh, lalu unggah dari galeri ke Instagram Story.';
         performance.measure?.('storycard', { start: t0, end: performance.now() });
       } catch (err) {
         if (my !== busy) return;
@@ -73,27 +71,22 @@ export function storyView({ entryId }) {
     shareBtn.addEventListener('click', () => {
       if (!file) return;
       shareFile(file, { title: entry.anime.title.romaji })   // no await before this call (user gesture)
-        .then(() => toast('Kartu dibagikan.'))
+        .then(() => toast('Dibagikan.'))
         .catch(err => {
           if (err.code === ErrorCode.SHARE_CANCELLED) return;
           download(file);
           toast(err.message);
         });
     });
-    dlBtn.addEventListener('click', () => { if (file) { download(file); toast(`Tersimpan: ${file.name}`); } });
+    dlBtn.addEventListener('click', () => { if (file) { download(file); toast('Diunduh.'); } });
 
-    const notes = [];
-    if (entry.spoiler && entry.review) notes.push('Review bertanda spoiler tidak ditampilkan di kartu.');
-    else if (entry.review && entry.review.replace(/\s+/g, ' ').trim().length > 280) notes.push('Review dipotong menjadi 280 karakter di kartu.');
 
     mount(body,
       frame,
       h('div', { class: 'story-side' },
         h('fieldset', { class: 'field' }, h('legend', null, 'Tema'), themes),
         status,
-        notes.map(n => h('p', { class: 'msg' }, n)),
-        h('div', { class: 'editor-actions' }, shareBtn, dlBtn,
-          h('a', { class: 'btn btn-ghost btn-wide', href: href('entryDetail', { entryId }) }, 'Kembali ke catatan'))));
+        h('div', { class: 'editor-actions' }, shareBtn, dlBtn)));
     draw();
 
     new MutationObserver((_, obs) => {

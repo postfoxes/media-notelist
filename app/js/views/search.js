@@ -37,7 +37,7 @@ function resultItem(a, logged) {
         h('strong', { class: 'result-title' }, a.title.romaji),
         sub && h('span', { class: 'result-sub' }, sub),
         h('span', { class: 'result-meta' }, meta(a)),
-        logged ? h('span', { class: 'badge' }, `Sudah dicatat${logged > 1 ? ` ×${logged}` : ''}`) : null,
+        logged ? h('span', { class: 'tag' }, `Dicatat ${logged}×`) : null,
       ),
     ));
 }
@@ -45,7 +45,7 @@ function resultItem(a, logged) {
 export function searchView() {
   const input = h('input', {
     id: 'search-q', class: 'search-input', type: 'search', inputmode: 'search', autocomplete: 'off',
-    enterkeyhint: 'search', placeholder: 'Judul anime, mis. Frieren', 'aria-label': 'Cari judul anime', maxlength: 100,
+    enterkeyhint: 'search', placeholder: 'Judul anime', 'aria-label': 'Cari judul anime', maxlength: 100,
   });
   const status = h('div', { class: 'search-status', role: 'status', 'aria-live': 'polite' });
   const list = h('ul', { class: 'results' });
@@ -65,18 +65,18 @@ export function searchView() {
     if (err.code === ErrorCode.RATE_LIMITED) {
       let left = err.details?.retryAfterSec || 60;
       const line = h('span', null);
-      const tick = () => { line.textContent = `Terlalu banyak pencarian. Coba lagi dalam ${left} detik.`; };
+      const tick = () => { line.textContent = `Terlalu banyak pencarian. Coba lagi dalam ${left} dtk.`; };
       tick();
       mount(status, h('p', { class: 'msg msg-warn' }, line));
       countdown = setInterval(() => {
         left -= 1;
         if (left > 0) return tick();
         clearInterval(countdown);
-        mount(status, h('p', { class: 'msg msg-warn' }, 'Silakan coba lagi. ', h('button', { class: 'btn btn-small', type: 'button', onclick: retry }, 'Coba lagi')));
+        mount(status, h('p', { class: 'msg msg-warn' }, h('button', { class: 'btn btn-small', type: 'button', onclick: retry }, 'Coba lagi')));
       }, 1000);
       return;
     }
-    const text = err.code === ErrorCode.NETWORK_OFFLINE ? `${err.message} Pencarian butuh internet; diary tetap bisa dibuka.` : err.message;
+    const text = err.code === ErrorCode.NETWORK_OFFLINE ? `${err.message} Diary tetap bisa dibuka.` : err.message;
     mount(status, h('p', { class: 'msg msg-error' }, text, ' ', h('button', { class: 'btn btn-small', type: 'button', onclick: retry }, 'Coba lagi')));
   }
 
@@ -87,7 +87,7 @@ export function searchView() {
     if (q.length < 2) {
       state.query = q; state.pages = []; state.hasNextPage = false;
       render();
-      mount(status, q.length ? h('p', { class: 'msg' }, 'Ketik minimal 2 huruf.') : h('p', { class: 'msg' }, 'Cari dari database AniList. Pilih hasil untuk mencatatnya.'));
+      mount(status, q.length ? h('p', { class: 'msg' }, 'Ketik minimal 2 huruf.') : null);
       return;
     }
     ctrl = new AbortController();

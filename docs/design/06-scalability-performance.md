@@ -80,3 +80,7 @@ Karena tidak ada server, "load test" = uji dengan data besar di perangkat:
 ## Komponen berbayar
 
 Tidak ada. Caching memakai service worker bawaan browser; GitHub Pages sudah menyertakan CDN. [pricing-estimate.md](pricing-estimate.md) tidak berubah.
+
+## Catatan revisi saat implementasi
+
+- **2026-12-21, Langkah 05 (revisi desain UI):** tampilan diganti ke arah "layar lebar" (layar perak di antara pita letterbox hitam). Font Inter + Zen Kaku Gothic New (58 KB) diganti satu font variabel Archivo (berat 400–900, lebar 100–125 %, subset Latin, 71 KB); ukuran app tetap jauh di bawah target 350 KB. Detail: [log Langkah 05](../implementation/logs/step-05-story-card-log.md).

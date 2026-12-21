@@ -47,7 +47,7 @@ test('cover theme keeps white text readable for any cover colour', () => {
     const { bg, ink } = themeColors('cover', c);
     assert.ok(contrast(bg, ink) >= 7, `${c} -> ${bg}`);
   }
-  assert.equal(themeColors('light').ink, '#1b1426');
+  assert.equal(themeColors('light').ink, '#131417');
   assert.ok(contrast(themeColors('light').bg, themeColors('light').ink) >= 7);
   assert.ok(contrast(themeColors('dark').bg, themeColors('dark').ink) >= 7);
 });

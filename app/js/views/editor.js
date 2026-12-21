@@ -16,8 +16,8 @@ function animeHeader(a) {
     cover(a, { size: 'medium' }),
     h('div', null,
       h('h2', null, a.title.romaji),
-      sub && h('p', { class: 'result-sub' }, sub),
-      h('p', { class: 'result-meta' }, [a.year, a.format, a.episodes && `${a.episodes} eps`].filter(Boolean).join(' · '))));
+      sub && h('p', null, sub),
+      h('p', null, [a.year, a.format, a.episodes && `${a.episodes} eps`].filter(Boolean).join(' · '))));
 }
 
 function form(anime, initial, { isNew, entryId }) {
@@ -31,18 +31,19 @@ function form(anime, initial, { isNew, entryId }) {
       h('span', null, label))));
 
   const date = h('input', { type: 'date', id: 'f-date', class: 'input', value: initial.watchedOn, max: today, required: true });
-  const dupWarn = h('p', { class: 'msg msg-warn', hidden: true }, 'Sudah ada catatan anime ini di tanggal yang sama. Tetap bisa disimpan.');
+  const dupWarn = h('p', { class: 'msg msg-warn', hidden: true }, 'Sudah ada catatan anime ini di tanggal ini.');
 
   const liked = h('button', { type: 'button', id: 'f-liked', class: 'toggle-like', 'aria-pressed': String(initial.liked) }, icon('heart'), h('span', null, 'Suka'));
   liked.addEventListener('click', () => liked.setAttribute('aria-pressed', String(liked.getAttribute('aria-pressed') !== 'true')));
 
   const rewatch = h('input', { type: 'checkbox', id: 'f-rewatch', checked: initial.rewatch });
-  const review = h('textarea', { id: 'f-review', class: 'input textarea', rows: 6, maxlength: REVIEW_MAX, placeholder: 'Tulis pendapatmu… (opsional)' });
+  const review = h('textarea', { id: 'f-review', class: 'input textarea', rows: 6, maxlength: REVIEW_MAX, placeholder: 'Tulis review' });
   review.value = initial.review;
   const counter = h('span', { class: 'counter' });
   const spoiler = h('input', { type: 'checkbox', id: 'f-spoiler', checked: initial.spoiler });
   const syncReview = () => {
     counter.textContent = `${review.value.length.toLocaleString('id-ID')} / ${REVIEW_MAX.toLocaleString('id-ID')}`;
+    counter.hidden = review.value.length < REVIEW_MAX * 0.8;
     spoiler.disabled = review.value.trim() === '';
     if (spoiler.disabled) spoiler.checked = false;
   };
@@ -54,19 +55,19 @@ function form(anime, initial, { isNew, entryId }) {
   date.addEventListener('change', checkDup);
 
   const errorBox = h('div', { role: 'alert' });
-  const save = h('button', { class: 'btn btn-wide', type: 'submit' }, isNew ? 'Simpan catatan' : 'Simpan perubahan');
+  const save = h('button', { class: 'btn btn-wide', type: 'submit' }, 'Simpan');
 
   const el = h('form', { class: 'editor', novalidate: true },
     animeHeader(anime),
     h('fieldset', { class: 'field' }, h('legend', null, 'Rating'), rating.el),
     h('fieldset', { class: 'field' }, h('legend', null, 'Status'), statusGroup),
-    h('div', { class: 'field' }, h('label', { for: 'f-date' }, 'Tanggal tonton'), date, dupWarn),
+    h('div', { class: 'field' }, h('label', { for: 'f-date', class: 'field-label' }, 'Tanggal'), date, dupWarn),
     h('div', { class: 'field field-row' }, liked,
       h('label', { class: 'check' }, rewatch, h('span', null, icon('rewatch'), 'Tonton ulang'))),
     h('div', { class: 'field' },
-      h('div', { class: 'field-head' }, h('label', { for: 'f-review' }, 'Review'), counter),
+      h('div', { class: 'field-head' }, h('label', { for: 'f-review', class: 'field-label' }, 'Review'), counter),
       review,
-      h('label', { class: 'check' }, spoiler, h('span', null, 'Mengandung spoiler'))),
+      h('label', { class: 'check' }, spoiler, h('span', null, 'Spoiler'))),
     errorBox,
     h('div', { class: 'editor-actions' },
       save,
@@ -90,7 +91,7 @@ function form(anime, initial, { isNew, entryId }) {
       const saved = isNew
         ? await entries.create(fields, freshAnime || anime)
         : await entries.update(entryId, fields, freshAnime || undefined);
-      toast(isNew ? 'Catatan tersimpan.' : 'Perubahan tersimpan.');
+      toast('Tersimpan.');
       location.replace(href('entryDetail', { entryId: saved.id }));
     } catch (err) {
       save.disabled = false;
@@ -111,7 +112,7 @@ function form(anime, initial, { isNew, entryId }) {
 
 /** #/catatan/baru/<animeId> */
 export function newEntryView({ animeId }) {
-  const body = h('div', null, h('p', { class: 'msg' }, 'Memuat data anime…'));
+  const body = h('div', null, h('p', { class: 'msg' }, 'Memuat…'));
   (async () => {
     let anime = null;
     try { anime = await anilist.getById(animeId); } catch (err) {
@@ -129,7 +130,7 @@ export function newEntryView({ animeId }) {
 
 /** #/catatan/<entryId>/ubah */
 export function editEntryView({ entryId }) {
-  const body = h('div', null, h('p', { class: 'msg' }, 'Memuat catatan…'));
+  const body = h('div', null, h('p', { class: 'msg' }, 'Memuat…'));
   entries.get(entryId)
     .then(e => mount(body, form(e.anime, e, { isNew: false, entryId })))
     .catch(err => mount(body, h('p', { class: 'msg msg-error' }, err.message), h('a', { class: 'btn btn-ghost', href: href('diary') }, 'Ke Diary')));

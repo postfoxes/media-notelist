@@ -79,24 +79,22 @@ export function contrast(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const FALLBACK_TINT = '#5b4a8a';
+const FALLBACK_TINT = '#4a5566';
 
 /**
- * Colours for a theme. `cover` darkens the cover colour until white text has ≥ 7:1 contrast,
- * so every card stays readable whatever the artwork.
+ * Colours for a theme (silver screen palette). `cover` darkens the cover colour until white text
+ * has ≥ 7:1 contrast, so every card stays readable whatever the artwork.
  */
 export function themeColors(theme, coverColor) {
-  if (theme === 'light') return { bg: '#f7f4fa', bg2: '#ece5f4', ink: '#1b1426', mute: '#5f5670', accent: '#e0445c', star: '#f0a800', starOff: '#d9d1e3', panel: '#ffffff' };
-  if (theme === 'dark') return { bg: '#140f1f', bg2: '#22193a', ink: '#f6f2fb', mute: '#b9b0c9', accent: '#ff5d73', star: '#ffc845', starOff: '#3a3150', panel: '#1f1830' };
+  const lamp = '#f2b33d';
+  if (theme === 'light') return { bg: '#e4e6e8', ink: '#131417', mute: '#5a5f67', accent: '#b3261e', star: lamp, starOff: '#b9bec4', rule: '#131417' };
+  if (theme === 'dark') return { bg: '#1b1d20', ink: '#eceef0', mute: '#9aa0a8', accent: '#e5483e', star: lamp, starOff: '#43474d', rule: lamp };
   const base = hexToRgb(coverColor) || hexToRgb(FALLBACK_TINT);
-  const night = [13, 10, 20];
+  const night = [12, 13, 15];
   let t = 0.45;
   let bg = rgbToHex(mix(base, night, t));
   while (contrast(bg, '#ffffff') < 7 && t < 0.95) { t += 0.05; bg = rgbToHex(mix(base, night, t)); }
-  return {
-    bg, bg2: rgbToHex(mix(base, night, Math.max(0.2, t - 0.25))), ink: '#ffffff', mute: '#e4ddef',
-    accent: '#ff5d73', star: '#ffc845', starOff: 'rgba(255,255,255,0.28)', panel: 'rgba(0,0,0,0.28)',
-  };
+  return { bg, ink: '#ffffff', mute: 'rgba(255,255,255,0.72)', accent: '#ff5a4e', star: lamp, starOff: 'rgba(255,255,255,0.25)', rule: lamp };
 }
 
 /** `cinescope-<slug>-<yyyy-mm-dd>.png`; slug is ASCII, ≤ 40 chars. */
