@@ -14,11 +14,16 @@ Lingkungan uji user: **Windows, PowerShell** (skrip uji ditulis untuk PowerShell
 | 02 | [Lapisan data](step-02-data-layer.md) | IndexedDB v1 + migrasi, modul `entries`, `AppError`, validasi | Selesai | 2026-12-21 | [log](logs/step-02-data-layer-log.md) |
 | 03 | [Pencarian AniList](step-03-anilist-search.md) | Modul `anilist`, view Cari | Selesai | 2026-12-21 | [log](logs/step-03-anilist-search-log.md) |
 | 04 | [Catatan & diary](step-04-entries-diary.md) | Editor (bintang setengah, spoiler), Detail, Diary, filter, urungkan hapus | Selesai | 2026-12-21 | [log](logs/step-04-entries-diary-log.md) |
-| 05 | [Kartu Instagram Story](step-05-story-card.md) | `storycard` (3 tema), `share`, view Kartu Story | Menunggu konfirmasi | — | — |
-| 06 | [Backup & pengaturan](step-06-backup-settings.md) | Ekspor/impor JSON, kesehatan, log error, persist, pengingat backup | Belum | — | — |
-| 07 | [PWA & offline](step-07-pwa-offline.md) | Service worker, cache cover, banner versi baru, install | Belum | — | — |
-| 08 | [Deploy & rilis 1.0.0](step-08-deploy.md) | GitHub Actions, uji performa 5.000 catatan, rilis | Belum | — | — |
-| 09 | [Statistik](step-09-stats.md) | F13 (Could) | Belum | — | — |
-| 10 | [Peringkat ala Podiums](step-10-rankings.md) | F12 (Could), skema v2 | Belum | — | — |
+| 05 | [Kartu Instagram Story](step-05-story-card.md) | `storycard` (3 tema), `share`, view Kartu Story; selama tinjauan: nama Cinescope, desain "layar lebar", rating 1,0–10,0 | Selesai | 2026-12-21 | [log](logs/step-05-story-card-log.md) |
+| 06 | [Ulasan Panjang (carousel TikTok)](step-06-long-review.md) | Fitur baru: ulasan panjang per catatan, bagian + rating aspek, slide kutipan, peringatan spoiler, skema v3, bagikan banyak slide | Rancangan menunggu persetujuan | — | — |
+| 07 | [Backup & pengaturan](step-07-backup-settings.md) | Ekspor/impor JSON (termasuk `longReviews`), kesehatan, log error, persist, pengingat backup | Belum | — | — |
+| 08 | [PWA & offline](step-08-pwa-offline.md) | Service worker, cache cover, banner versi baru, install | Belum | — | — |
+| 09 | [Deploy & rilis 1.0.0](step-09-deploy.md) | GitHub Actions, uji performa 5.000 catatan, rilis | Belum | — | — |
+| 10 | [Statistik](step-10-stats.md) | F13 (Could) | Belum | — | — |
+| 11 | [Peringkat ala Podiums](step-11-rankings.md) | F12 (Could), skema v4 | Belum | — | — |
 
 Status: Belum → Sedang dikerjakan → Menunggu konfirmasi → Selesai.
+
+## Catatan perubahan rencana
+
+- **2026-12-21:** fitur baru *Ulasan Panjang* (permintaan user setelah Langkah 05) disisipkan sebagai Langkah 06. Langkah lama 06–10 bergeser menjadi 07–11 (file diganti nama). Dokumen rencana dan log lama yang menyebut "Langkah 06–10" memakai penomoran lama.

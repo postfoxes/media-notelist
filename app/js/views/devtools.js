@@ -78,7 +78,7 @@ export function devtoolsSection() {
   const unsubscribe = entries.onChange(refresh);
   const section = h('section', { class: 'dev' },
     h('h2', null, 'Alat pengembang (sementara)'),
-    h('p', { class: 'dev-note' }, 'Untuk menguji penyimpanan data di Langkah 02. Bagian ini dihapus di Langkah 06.'),
+    h('p', { class: 'dev-note' }, 'Untuk menguji penyimpanan data di Langkah 02. Bagian ini dihapus di Langkah 07.'),
     count,
     h('div', { class: 'dev-actions' },
       h('button', { class: 'btn', type: 'button', id: 'dev-add', onclick: addSample }, 'Tambah catatan contoh'),

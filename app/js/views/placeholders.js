@@ -31,7 +31,7 @@ export const views = {
   settings: () => ({
     title: 'Pengaturan',
     body: h('div', null,
-      empty('Backup & kesehatan', 'Ekspor/impor dan info penyimpanan hadir di langkah 06.'),
+      empty('Backup & kesehatan', 'Ekspor/impor dan info penyimpanan hadir di langkah 07.'),
       devtoolsSection()),
   }),
 };

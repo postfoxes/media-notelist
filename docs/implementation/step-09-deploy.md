@@ -1,6 +1,6 @@
 Status: RENCANA
 
-# Langkah 08 — Deploy & rilis 1.0.0
+# Langkah 09 — Deploy & rilis 1.0.0
 
 ## Cakupan
 - `.github/workflows/deploy.yml` (tes, cek keamanan, cek versi, deploy `app/`).
