@@ -1,7 +1,7 @@
 erDiagram
   ANIME ||--o{ ENTRIES : "dicatat dalam"
   ENTRIES ||--o| LONG_REVIEWS : "punya (v3)"
-  RANKINGS }o--o{ ANIME : "mengurutkan (items[], v4)"
+  RANKINGS }o--o{ ANIME : "berisi (items[], v4)"
 
   ANIME {
     number id PK "ID AniList"
@@ -30,10 +30,10 @@ erDiagram
   }
 
   RANKINGS {
-    string id PK "UUID, store versi 4 (rencana)"
-    string title
-    string kind "podium|top"
-    numberArray items "animeId berurutan"
+    string id PK "UUID, store versi 4 (List)"
+    string title "maks 60"
+    string kind "ranked|plain (podium/top lama = ranked)"
+    numberArray items "animeId berurutan, jumlah bebas"
     number createdAt
     number updatedAt
   }
