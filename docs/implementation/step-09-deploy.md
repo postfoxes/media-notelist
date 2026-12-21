@@ -1,4 +1,4 @@
-Status: SEDANG DIKERJAKAN
+Status: SELESAI
 
 # Langkah 09 — Deploy & rilis 1.0.0
 

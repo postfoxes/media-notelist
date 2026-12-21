@@ -18,8 +18,8 @@ Lingkungan uji user: **Windows, PowerShell** (skrip uji ditulis untuk PowerShell
 | 06 | [Ulasan Panjang (carousel TikTok)](step-06-long-review.md) | Fitur baru: ulasan panjang per catatan (Per bagian / Per slide), rating aspek, slide kutipan, peringatan spoiler, skema v3, bagikan banyak slide | Selesai | 2026-12-21 | [log](logs/step-06-long-review-log.md) |
 | 07 | [Backup & pengaturan](step-07-backup-settings.md) | Ekspor/impor JSON (termasuk `longReviews`), kesehatan, log error, persist, pengingat backup | Selesai | 2026-12-21 | [log](logs/step-07-backup-settings-log.md) |
 | 08 | [PWA & offline](step-08-pwa-offline.md) | Service worker, cache cover, banner versi baru, install | Selesai | 2026-12-21 | [log](logs/step-08-pwa-offline-log.md) |
-| 09 | [Deploy & rilis 1.0.0](step-09-deploy.md) | GitHub Actions, uji performa 5.000 catatan, rilis | Sedang dikerjakan | — | — |
-| 10 | [Statistik](step-10-stats.md) | F13 (Could) | Belum | — | — |
+| 09 | [Deploy & rilis 1.0.0](step-09-deploy.md) | GitHub Actions, uji performa 5.000 catatan, rilis 1.0.0–1.0.2, ikon CS | Selesai | 2026-12-21 | [log](logs/step-09-deploy-log.md) |
+| 10 | [Statistik](step-10-stats.md) | F13 (Could) | Sedang dikerjakan | — | — |
 | 11 | [Peringkat ala Podiums](step-11-rankings.md) | F12 (Could), skema v4 | Belum | — | — |
 
 Status: Belum → Sedang dikerjakan → Menunggu konfirmasi → Selesai.
