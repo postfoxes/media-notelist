@@ -1,4 +1,4 @@
-Status: RENCANA
+Status: SEDANG DIKERJAKAN
 
 # Langkah 04 — Catatan & diary
 

@@ -193,3 +193,4 @@ Tidak ada. AniList gratis tanpa API key. [pricing-estimate.md](pricing-estimate.
 ## Catatan revisi saat implementasi
 
 - **2026-12-21, Langkah 02:** `entries.update(id, patch, animeSnapshot?)` menerima snapshot anime opsional untuk memperbarui data anime (R8); `entries.remove` memberi `{ undo, expiresAt }` dengan jendela 6 detik (UI 5 detik); ditambah `entries.counts()`, `onChange()`, `invalidate()`. Detail: [log Langkah 02](../implementation/logs/step-02-data-layer-log.md).
+- **2026-12-21, Langkah 03:** waktu tunggu 429 dibaca dari `X-RateLimit-Reset` karena `Retry-After` tidak diekspos CORS oleh AniList (fallback 60 detik); hasil pencarian yang rusak dilewati; `getById` memakai memo hasil pencarian 5 menit. Detail: [log Langkah 03](../implementation/logs/step-03-anilist-search-log.md).
