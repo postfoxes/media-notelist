@@ -107,7 +107,7 @@ test('file name and local ISO time', () => {
   assert.match(localIso(new Date(2026, 11, 21, 9, 5, 7)), /^2026-12-21T09:05:07[+-]\d\d:\d\d$/);
 });
 
-const ranking = (id, items, extra = {}) => ({ id, title: 'Top', kind: 'top', items, createdAt: 7000, updatedAt: 7000, ...extra });
+const ranking = (id, items, extra = {}) => ({ id, title: 'Top', kind: 'ranked', items, createdAt: 7000, updatedAt: 7000, ...extra });
 
 test('rankings round trip and keep their anime even without entries (R7)', () => {
   const data = { anime: [anime(1), anime(2), anime(3)], entries: [entry('a-1', 1)], longReviews: [], rankings: [ranking('r-1', [2, 1])] };
@@ -133,9 +133,9 @@ test('invalid rankings are skipped; positions without anime are dropped', () => 
   assert.deepEqual(p.skipped.filter(s => s.kind === 'rankings').map(s => s.reason), ['id tidak valid', 'title', 'id ganda di file', 'bukan objek']);
 });
 
-test('a podium with more than 3 items keeps the first 3', () => {
-  const p = parse(file({ anime: [anime(1), anime(2), anime(3), anime(4)], entries: [entry('a-1', 1)], rankings: [ranking('pod', [4, 3, 2, 1], { kind: 'podium' })] }, { schemaVersion: 4 }), 4);
-  assert.deepEqual(p.rankings[0].items, [4, 3, 2]);
+test('a 1.2.0 podium or top list imports as a ranked list with all its anime', () => {
+  const p = parse(file({ anime: [anime(1), anime(2), anime(3), anime(4)], entries: [entry('a-1', 1)], rankings: [ranking('pod', [4, 3, 2, 1], { kind: 'podium' }), ranking('top', [1, 2], { kind: 'top' })] }, { schemaVersion: 4 }), 4);
+  assert.deepEqual(p.rankings.map(r => [r.kind, r.items]), [['ranked', [4, 3, 2, 1]], ['ranked', [1, 2]]]);
 });
 
 test('planMerge adds rankings that are not stored, with their anime', () => {

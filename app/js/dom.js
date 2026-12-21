@@ -66,6 +66,7 @@ const ICONS = {
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   stats: 'M4 20h16M6.5 20v-6M12 20V5M17.5 20v-10',
   podium: 'M3 20h18M9 20V7h6v13M3 20v-8h6M15 20v-5h6',
+  list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
   grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
 };
 

@@ -1,29 +1,32 @@
-// Rankings module (F12, Langkah 11): the only writer of store `rankings`.
-// Anime snapshots stay while a ranking uses them, even without entries (R7).
+// Lists module (F12, Langkah 11): the only writer of store `rankings` (one record per list).
+// Anime snapshots stay while a list uses them, even without entries (R7).
 import { tx, req } from './store.js';
 import { AppError, ErrorCode } from './errors.js';
-import { validateRanking, removedIds, DEFAULT_TITLE, KINDS } from './logic/ranking.js';
+import { validateRanking, removedIds, normalizeKind, DEFAULT_TITLE, KINDS } from './logic/ranking.js';
 import * as entries from './entries.js';
 
 const listeners = new Set();
 export function onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 const emit = () => { for (const fn of listeners) { try { fn(); } catch { /* a view's problem */ } } };
 
-/** All rankings, most recently changed first. */
+// Records saved by 1.2.0 carry kind 'podium' / 'top'; they read as ranked lists.
+const norm = r => ({ ...r, kind: normalizeKind(r.kind) });
+
+/** All lists, most recently changed first. */
 export async function list() {
   const all = await tx(['rankings'], 'readonly', s => req(s.rankings.getAll()));
-  return all.sort((a, b) => b.updatedAt - a.updatedAt);
+  return all.map(norm).sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
 export async function get(id) {
   const r = await tx(['rankings'], 'readonly', s => req(s.rankings.get(id)));
   if (!r) throw new AppError(ErrorCode.RANKING_NOT_FOUND, undefined, { id });
-  return r;
+  return norm(r);
 }
 
-/** New empty ranking. */
-export async function create({ kind = 'top', title } = {}) {
-  const data = validateRanking({ kind, title: title?.trim() ? title : DEFAULT_TITLE[kind] ?? 'Peringkat', items: [] });
+/** New empty list. */
+export async function create({ kind = 'ranked', title } = {}) {
+  const data = validateRanking({ kind, title: title?.trim() ? title : DEFAULT_TITLE[kind] ?? 'List', items: [] });
   const now = Date.now();
   const rec = { id: crypto.randomUUID(), ...data, createdAt: now, updatedAt: now };
   await tx(['rankings'], 'readwrite', s => req(s.rankings.add(rec)));

@@ -1,4 +1,4 @@
-// #/peringkat/<id>/story: ranking card preview, theme, Bagikan / Unduh (F12 + F8).
+// #/list/<id>/story: list card preview, theme, Bagikan / Unduh (F12 + F8).
 import { h, icon, mount } from '../dom.js';
 import { href } from '../router.js';
 import * as rankings from '../rankings.js';
@@ -16,13 +16,13 @@ function savedTheme() {
 }
 
 export function rankingStoryView({ rankingId }) {
-  const body = h('div', { class: 'story' }, h('p', { class: 'msg' }, 'Memuat peringkat…'));
+  const body = h('div', { class: 'story' }, h('p', { class: 'msg' }, 'Memuat list…'));
 
   Promise.all([rankings.get(rankingId), entries.rankCandidates()]).then(async ([ranking, can]) => {
     const rating = new Map(can.map(c => [c.animeId, c.rating]));
     const places = (await Promise.all(ranking.items.map(async id => ({ anime: await entries.getAnime(id), rating: rating.get(id) ?? null }))))
       .filter(p => p.anime);
-    if (!places.length) throw new Error('Peringkat ini belum berisi anime.');
+    if (!places.length) throw new Error('List ini belum berisi anime.');
     let theme = savedTheme();
     let file = null;
     let busy = 0;
@@ -85,7 +85,7 @@ export function rankingStoryView({ rankingId }) {
     }).observe(document.body, { childList: true, subtree: true });
   }).catch(err => mount(body, h('section', { class: 'empty' },
     h('h2', null, 'Kartu belum bisa dibuat'), h('p', null, err.message),
-    h('a', { class: 'btn', href: href('ranking', { rankingId }) }, 'Ke peringkat'))));
+    h('a', { class: 'btn', href: href('ranking', { rankingId }) }, 'Ke list'))));
 
-  return { title: 'Kartu peringkat', back: true, body };
+  return { title: 'Kartu list', back: true, body };
 }

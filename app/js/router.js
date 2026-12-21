@@ -12,9 +12,9 @@ const ROUTES = [
   { name: 'anime', re: /^\/anime\/(\d{1,9})\/?$/, keys: ['animeId'], ints: ['animeId'] },
   { name: 'story', re: new RegExp(`^/story/(${UUID})/?$`), keys: ['entryId'] },
   { name: 'stats', re: /^\/statistik\/?$/ },
-  { name: 'rankings', re: /^\/peringkat\/?$/ },
-  { name: 'rankingStory', re: new RegExp(`^/peringkat/(${UUID})/story/?$`), keys: ['rankingId'] },
-  { name: 'ranking', re: new RegExp(`^/peringkat/(${UUID})/?$`), keys: ['rankingId'] },
+  { name: 'rankings', re: /^\/(?:list|peringkat)\/?$/ },
+  { name: 'rankingStory', re: new RegExp(`^/(?:list|peringkat)/(${UUID})/story/?$`), keys: ['rankingId'] },
+  { name: 'ranking', re: new RegExp(`^/(?:list|peringkat)/(${UUID})/?$`), keys: ['rankingId'] },
   { name: 'settings', re: /^\/pengaturan\/?$/ },
 ];
 
@@ -50,9 +50,9 @@ export function href(name, params = {}) {
     case 'anime': return `#/anime/${params.animeId}`;
     case 'story': return `#/story/${params.entryId}`;
     case 'stats': return '#/statistik';
-    case 'rankings': return '#/peringkat';
-    case 'ranking': return `#/peringkat/${params.rankingId}`;
-    case 'rankingStory': return `#/peringkat/${params.rankingId}/story`;
+    case 'rankings': return '#/list';
+    case 'ranking': return `#/list/${params.rankingId}`;
+    case 'rankingStory': return `#/list/${params.rankingId}/story`;
     case 'settings': return '#/pengaturan';
     default: throw new Error(`href(): unknown route "${name}"`);
   }

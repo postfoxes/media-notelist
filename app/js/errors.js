@@ -20,7 +20,7 @@ const MESSAGES = {
   VALIDATION_FAILED: 'Isian belum valid.',
   ENTRY_NOT_FOUND: 'Catatan tidak ditemukan. Mungkin sudah dihapus.',
   ANIME_NOT_FOUND: 'Anime tidak ditemukan.',
-  RANKING_NOT_FOUND: 'Peringkat tidak ditemukan. Mungkin sudah dihapus.',
+  RANKING_NOT_FOUND: 'List tidak ditemukan. Mungkin sudah dihapus.',
   NETWORK_OFFLINE: 'Tidak ada koneksi internet.',
   RATE_LIMITED: 'Terlalu banyak pencarian. Tunggu sebentar lalu coba lagi.',
   UPSTREAM_ERROR: 'AniList sedang bermasalah. Coba lagi nanti.',

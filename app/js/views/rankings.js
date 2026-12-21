@@ -1,10 +1,10 @@
-// Peringkat ala Podiums (F12, Langkah 11): list of rankings and the ranking editor.
+// Lists (F12, Langkah 11): the lists page and the list editor. A list is ranked (podium 1-2-3) or plain.
 // Order changes by dragging the grip (pointer events, works with touch) or with the ↑ ↓ buttons.
 import { h, icon, mount } from '../dom.js';
 import { href } from '../router.js';
 import * as rankings from '../rankings.js';
 import * as entries from '../entries.js';
-import { KINDS, KIND_LABEL, RANKING_TITLE_MAX, moveItem, changeKind } from '../logic/ranking.js';
+import { KINDS, KIND_LABEL, LIST_TITLE_MAX, LIST_MAX, moveItem } from '../logic/ranking.js';
 import { cover } from './cover.js';
 import { score, toast, confirmDialog } from './ui.js';
 import { logError } from '../errorlog.js';
@@ -15,25 +15,25 @@ const titleOf = a => a?.title?.romaji || 'Anime';
 
 export function rankingsView() {
   const out = h('div', { class: 'rk-list' }, h('p', { class: 'msg' }, 'Memuat…'));
-  const newBtn = kind => h('button', { class: kind === 'top' ? 'btn' : 'btn btn-ghost', type: 'button', onclick: async (ev) => {
+  const newBtn = kind => h('button', { class: kind === 'ranked' ? 'btn' : 'btn btn-ghost', type: 'button', onclick: async (ev) => {
     ev.currentTarget.disabled = true;
     try {
       const r = await rankings.create({ kind });
       location.hash = href('ranking', { rankingId: r.id });
     } catch (err) { logError(err, { where: 'rankings.create' }); toast(err.message); ev.currentTarget.disabled = false; }
-  } }, icon('plus'), `Buat ${KIND_LABEL[kind]}`);
+  } }, icon('plus'), kind === 'ranked' ? 'Buat list berperingkat' : 'Buat list biasa');
   const body = h('div', { class: 'rankings' },
-    h('div', { class: 'rk-new' }, newBtn('top'), newBtn('podium')),
+    h('div', { class: 'rk-new' }, newBtn('ranked'), newBtn('plain')),
     out);
 
   async function render() {
     const [list, can] = await Promise.all([rankings.list(), entries.rankCandidates()]);
     if (!list.length) {
       mount(out, h('section', { class: 'empty' },
-        h('h2', null, 'Belum ada peringkat'),
+        h('h2', null, 'Belum ada list'),
         h('p', null, can.length
-          ? 'Susun anime favoritmu jadi podium juara 1-2-3 atau Top 10, lalu bagikan ke Story.'
-          : 'Peringkat disusun dari anime di koleksimu. Catat anime dulu.'),
+          ? 'Kumpulkan anime dari koleksimu jadi list, dengan peringkat juara atau tanpa, lalu bagikan ke Story.'
+          : 'List disusun dari anime di koleksimu. Catat anime dulu.'),
         can.length ? null : h('a', { class: 'btn', href: href('search') }, icon('search'), 'Cari anime')));
       return;
     }
@@ -44,16 +44,16 @@ export function rankingsView() {
           animeOf[i].length ? animeOf[i].map(a => cover(a, { className: 'cover cover-sm' })) : h('span', { class: 'rk-strip-empty' }, 'Kosong')),
         h('span', { class: 'rk-card-main' },
           h('strong', null, r.title),
-          h('span', { class: 'rk-card-meta' }, `${KIND_LABEL[r.kind]} · ${r.items.length}/${KINDS[r.kind]}`)))))));
+          h('span', { class: 'rk-card-meta' }, `${KIND_LABEL[r.kind]} · ${r.items.length} anime`)))))));
   }
   render().catch(err => { logError(err, { where: 'rankings.list' }); mount(out, h('p', { class: 'msg msg-error' }, err.message)); });
   const off = rankings.onChange(() => { if (body.isConnected) render(); else off(); });
-  return { title: 'Peringkat', body };
+  return { title: 'List', body };
 }
 
 // ---------- picker ----------
 
-/** Dialog listing collection anime not yet in the ranking. Resolves with an animeId or null. */
+/** Dialog listing collection anime not yet in the list. Resolves with an animeId or null. */
 function pickAnime(exclude) {
   return new Promise(resolve => {
     const q = h('input', { class: 'input search-input', type: 'search', placeholder: 'Cari di koleksi', 'aria-label': 'Cari anime di koleksi', autocomplete: 'off' });
@@ -90,15 +90,15 @@ export function rankingView({ rankingId }) {
   let ratingById = new Map();
   let saving = Promise.resolve();
 
-  const titleIn = h('input', { id: 'rk-title', class: 'input rk-title-input', maxlength: RANKING_TITLE_MAX, 'aria-label': 'Judul peringkat', autocomplete: 'off' });
-  const kinds = h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Jenis peringkat' },
-    Object.keys(KINDS).reverse().map(k => h('label', null,
+  const titleIn = h('input', { id: 'rk-title', class: 'input rk-title-input', maxlength: LIST_TITLE_MAX, 'aria-label': 'Judul list', autocomplete: 'off' });
+  const kinds = h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Jenis list' },
+    KINDS.map(k => h('label', null,
       h('input', { type: 'radio', name: 'rk-kind', value: k }), h('span', null, KIND_LABEL[k]))));
   const podium = h('div', { class: 'rk-podium', 'aria-hidden': 'true' });
   const slots = h('ol', { class: 'rk-slots', 'aria-label': 'Urutan' });
   const live = h('p', { class: 'visually-hidden', 'aria-live': 'polite' });
   const storyBtn = h('a', { class: 'btn btn-wide' }, icon('share'), 'Kartu Story');
-  const delBtn = h('button', { class: 'link-btn rk-delete', type: 'button' }, icon('trash'), 'Hapus peringkat');
+  const delBtn = h('button', { class: 'link-btn rk-delete', type: 'button' }, icon('trash'), 'Hapus list');
 
   /** Save a change; the UI updates first, writes are chained so they land in order. */
   function commit(patch, announce) {
@@ -126,9 +126,10 @@ export function rankingView({ rankingId }) {
     const a = animeById.get(id);
     const n = rec.items.length;
     const btn = (label, ic, onclick, disabled) => h('button', { class: 'icon-btn', type: 'button', 'aria-label': label, disabled, onclick }, icon(ic));
-    const li = h('li', { class: ['rk-slot', i < 3 && `rk-top rk-top-${i + 1}`], dataset: { id: String(id) } },
+    const ranked = rec.kind === 'ranked';
+    const li = h('li', { class: ['rk-slot', ranked && i < 3 && `rk-top rk-top-${i + 1}`], dataset: { id: String(id) } },
       h('button', { class: 'rk-grip', type: 'button', 'aria-label': `Seret untuk memindah ${titleOf(a)}`, tabindex: '-1' }, icon('grip')),
-      h('b', { class: 'rk-pos' }, String(i + 1)),
+      h('b', { class: 'rk-pos' }, ranked ? String(i + 1) : ''),
       cover(a, { className: 'cover cover-sm' }),
       h('span', { class: 'rk-slot-main' },
         h('a', { class: 'rk-slot-title', href: href('anime', { animeId: id }) }, titleOf(a)),
@@ -143,10 +144,12 @@ export function rankingView({ rankingId }) {
     return li;
   }
 
+  const where = i => (rec.kind === 'ranked' ? `posisi ${i + 1}` : `urutan ${i + 1}`);
+
   function move(from, to) {
     if (to < 0 || to >= rec.items.length || from === to) return;
     const a = animeById.get(rec.items[from]);
-    commit({ items: moveItem(rec.items, from, to) }, `${titleOf(a)} sekarang di posisi ${to + 1}.`);
+    commit({ items: moveItem(rec.items, from, to) }, `${titleOf(a)} sekarang di ${where(to)}.`);
     requestAnimationFrame(() => slots.children[to]?.querySelector(to < from ? '[aria-label^="Naikkan"]' : '[aria-label^="Turunkan"]')?.focus());
   }
 
@@ -183,7 +186,7 @@ export function rankingView({ rankingId }) {
       const order = [...slots.querySelectorAll('.rk-slot[data-id]')].map(x => Number(x.dataset.id));
       const from = rec.items.indexOf(Number(li.dataset.id));
       const to = order.indexOf(Number(li.dataset.id));
-      if (from !== to) commit({ items: order }, `${titleOf(animeById.get(Number(li.dataset.id)))} sekarang di posisi ${to + 1}.`);
+      if (from !== to) commit({ items: order }, `${titleOf(animeById.get(Number(li.dataset.id)))} sekarang di ${where(to)}.`);
       else draw();
     };
     grip.addEventListener('pointermove', onMove);
@@ -195,20 +198,21 @@ export function rankingView({ rankingId }) {
     const id = await pickAnime(new Set(rec.items));
     if (id == null) return;
     if (!animeById.has(id)) animeById.set(id, await entries.getAnime(id));
-    await commit({ items: [...rec.items, id] }, `${titleOf(animeById.get(id))} masuk di posisi ${rec.items.length + 1}.`);
+    await commit({ items: [...rec.items, id] }, `${titleOf(animeById.get(id))} masuk di ${where(rec.items.length)}.`);
   }
 
   function draw() {
-    const max = KINDS[rec.kind];
+    const ranked = rec.kind === 'ranked';
     for (const input of kinds.querySelectorAll('input')) input.checked = input.value === rec.kind;
-    mount(podium, podiumBlock(2), podiumBlock(1), podiumBlock(3));
+    podium.hidden = !ranked;
+    if (ranked) mount(podium, podiumBlock(2), podiumBlock(1), podiumBlock(3));
+    slots.classList.toggle('rk-plain', !ranked);
     const rows = rec.items.map(slotRow);
-    const free = max - rec.items.length;
-    if (free > 0) {
+    if (rec.items.length < LIST_MAX) {
       rows.push(h('li', { class: 'rk-slot rk-slot-add' },
-        h('b', { class: 'rk-pos' }, String(rec.items.length + 1)),
+        h('b', { class: 'rk-pos' }, ranked ? String(rec.items.length + 1) : ''),
         h('button', { class: 'btn btn-ghost', type: 'button', onclick: add }, icon('plus'), 'Tambah anime'),
-        h('span', { class: 'rk-slot-note' }, free > 1 ? `${free} tempat kosong` : '1 tempat kosong')));
+        h('span', { class: 'rk-slot-note' }, `${rec.items.length} anime`)));
     }
     mount(slots, rows);
     storyBtn.toggleAttribute('aria-disabled', !rec.items.length);
@@ -226,25 +230,19 @@ export function rankingView({ rankingId }) {
   });
   titleIn.addEventListener('blur', () => { if (!titleIn.value.trim()) titleIn.value = rec.title; });
 
-  kinds.addEventListener('change', async ev => {
+  // Switching kind never removes anime: a ranked list keeps its order as ranks.
+  kinds.addEventListener('change', ev => {
     const kind = ev.target.value;
-    if (kind === rec.kind) return;
-    const lost = rec.items.length - KINDS[kind];
-    if (lost > 0 && !(await confirmDialog({
-      title: `Ubah ke ${KIND_LABEL[kind]}?`,
-      text: `Anime di posisi ${KINDS[kind] + 1}–${rec.items.length} akan dikeluarkan dari peringkat ini.`,
-      confirmLabel: 'Ubah', danger: true,
-    }))) { draw(); return; }
-    commit(changeKind(rec, kind));
+    if (kind !== rec.kind) commit({ kind }, kind === 'ranked' ? 'List sekarang berperingkat.' : 'List sekarang tanpa peringkat.');
   });
 
   delBtn.addEventListener('click', async () => {
-    if (!(await confirmDialog({ title: 'Hapus peringkat ini?', text: `"${rec.title}" akan dihapus. Catatan dan anime di koleksi tidak ikut terhapus.`, confirmLabel: 'Hapus', danger: true }))) return;
+    if (!(await confirmDialog({ title: 'Hapus list ini?', text: `"${rec.title}" akan dihapus. Catatan dan anime di koleksi tidak ikut terhapus.`, confirmLabel: 'Hapus', danger: true }))) return;
     try {
       await saving;
       const { undo } = await rankings.remove(rankingId);
       location.hash = href('rankings');
-      toast('Peringkat dihapus.', { actionLabel: 'Urungkan', onAction: async () => { const r = await undo(); location.hash = href('ranking', { rankingId: r.id }); } });
+      toast('List dihapus.', { actionLabel: 'Urungkan', onAction: async () => { const r = await undo(); location.hash = href('ranking', { rankingId: r.id }); } });
     } catch (err) { logError(err, { where: 'rankings.remove' }); toast(err.message); }
   });
 
@@ -260,13 +258,13 @@ export function rankingView({ rankingId }) {
       podium,
       h('section', { class: 'rk-order' },
         h('h2', { class: 'set-title' }, 'Urutan'),
-        h('p', { class: 'set-note' }, 'Seret ⠿ atau pakai ↑ ↓ untuk mengubah urutan. Tersimpan otomatis.'),
+        h('p', { class: 'set-note' }, 'Seret ⠿ atau pakai ↑ ↓ untuk mengubah urutan. Jumlah anime bebas. Tersimpan otomatis.'),
         slots, live),
       h('div', { class: 'editor-actions' }, storyBtn, delBtn));
     draw();
   }).catch(err => mount(body, h('section', { class: 'empty' },
-    h('h2', null, 'Peringkat tidak ditemukan'), h('p', null, err.message),
-    h('a', { class: 'btn', href: href('rankings') }, 'Ke Peringkat'))));
+    h('h2', null, 'List tidak ditemukan'), h('p', null, err.message),
+    h('a', { class: 'btn', href: href('rankings') }, 'Ke List'))));
 
-  return { title: 'Peringkat', back: true, body };
+  return { title: 'List', back: true, body };
 }

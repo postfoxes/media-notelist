@@ -2,6 +2,13 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [1.3.0] - 2026-12-21
+
+### Diubah
+- **Peringkat menjadi List.** Tab Peringkat sekarang bernama List (`#/list`). Buat list berperingkat (podium 1-2-3 dan nomor posisi) atau list biasa tanpa peringkat. Jumlah anime bebas, tidak lagi 3 atau 10. Ganti jenis tidak mengeluarkan anime.
+- Kartu Story list berperingkat menampilkan sebanyak mungkin posisi, sisanya ditulis "+N lainnya". List biasa digambar sebagai kisi cover yang ukurannya mengikuti jumlah anime.
+- Podium 3 dan Top 10 buatan 1.2.0, termasuk di file backup, otomatis menjadi list berperingkat.
+
 ## [1.2.1] - 2026-12-21
 
 ### Diperbaiki

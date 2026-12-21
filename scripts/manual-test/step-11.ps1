@@ -1,6 +1,6 @@
-# Uji manual Langkah 11 - Peringkat (PowerShell 5.1+)
+# Uji manual Langkah 11 - List (PowerShell 5.1+)
 # Menjalankan tes dan cek, menyiapkan 40 catatan uji di local-data\ (tidak di-commit),
-# lalu menyalakan server lokal dan membuka halaman Peringkat. Tidak mengubah apa pun di luar folder proyek.
+# lalu menyalakan server lokal dan membuka halaman List. Tidak mengubah apa pun di luar folder proyek.
 
 $ErrorActionPreference = 'Stop'
 $Project = 'D:\media-notelist'   # folder proyek
@@ -34,6 +34,6 @@ if ($results.Values -contains 'GAGAL') { exit 1 }
 
 Write-Host "`n== 5. Server lokal ==" -ForegroundColor Cyan
 Write-Host "Data 40 catatan: $Project\local-data\uji-40.json - impor hanya di profil/browser uji, bukan data aslimu." -ForegroundColor Yellow
-Write-Host "Membuka http://127.0.0.1:$Port/#/peringkat . Ctrl+C untuk berhenti." -ForegroundColor Yellow
-Start-Process "http://127.0.0.1:$Port/#/peringkat"
+Write-Host "Membuka http://127.0.0.1:$Port/#/list . Ctrl+C untuk berhenti." -ForegroundColor Yellow
+Start-Process "http://127.0.0.1:$Port/#/list"
 node scripts/dev-server.mjs $Port

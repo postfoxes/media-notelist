@@ -12,7 +12,7 @@ installGlobalHandlers();
 
 const TABS = [
   { name: 'diary', label: 'Diary', icon: 'diary', match: ['diary', 'entryDetail', 'entryEdit', 'anime', 'story', 'longReview', 'slides'] },
-  { name: 'rankings', label: 'Peringkat', icon: 'podium', match: ['rankings', 'ranking', 'rankingStory'] },
+  { name: 'rankings', label: 'List', icon: 'list', match: ['rankings', 'ranking', 'rankingStory'] },
   { name: 'search', label: 'Cari', icon: 'search', match: ['search', 'entryNew'] },
   { name: 'stats', label: 'Statistik', icon: 'stats', match: ['stats'] },
   { name: 'settings', label: 'Pengaturan', icon: 'settings', match: ['settings'] },

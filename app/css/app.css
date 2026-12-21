@@ -468,6 +468,10 @@ a.st-bar-row:hover .st-bar-name { text-decoration: underline; text-underline-off
 .rk-slot-add { grid-template-columns: 32px 30px auto 1fr; }
 .rk-slot-add .rk-pos { grid-column: 2; color: var(--mute); }
 .rk-slot-add .btn { min-height: 40px; }
+.rk-plain .rk-slot { grid-template-columns: 32px auto 1fr auto; }
+.rk-plain .rk-pos { display: none; }
+.rk-plain .rk-slot-add { grid-template-columns: 32px auto 1fr; }
+.rk-plain .rk-slot-add .btn { grid-column: 2; }
 .rk-delete { justify-self: start; color: var(--curtain); }
 .rk-delete:hover { color: var(--curtain); text-decoration: underline; }
 a.btn[aria-disabled] { opacity: .5; }

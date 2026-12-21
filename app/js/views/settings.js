@@ -9,7 +9,7 @@ import { pwaState, onPwaChange, promptInstall, checkForUpdate, applyUpdate, isIo
 
 const dateTime = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const number = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
-const KIND = { anime: 'anime', entries: 'catatan', longReviews: 'ulasan panjang', rankings: 'peringkat' };
+const KIND = { anime: 'anime', entries: 'catatan', longReviews: 'ulasan panjang', rankings: 'list' };
 
 function bytes(n) {
   if (n == null) return '–';
@@ -94,8 +94,8 @@ export function settingsView() {
     try {
       const r = await backup.importAll(chosen, { mode });
       importMsg.textContent = mode === 'replace'
-        ? `Selesai. ${plural(r.replaced, 'catatan lama')} diganti dengan ${plural(r.added, 'catatan')} dari file${r.longReviews ? `, ${plural(r.longReviews, 'ulasan panjang')}` : ''}${r.rankings ? `, ${plural(r.rankings, 'peringkat')}` : ''}.`
-        : `Selesai. ${plural(r.added, 'catatan baru')} ditambahkan${r.longReviews ? `, ${plural(r.longReviews, 'ulasan panjang')}` : ''}${r.rankings ? `, ${plural(r.rankings, 'peringkat')}` : ''}${r.skipped ? `, ${r.skipped} dilewati` : ''}.`;
+        ? `Selesai. ${plural(r.replaced, 'catatan lama')} diganti dengan ${plural(r.added, 'catatan')} dari file${r.longReviews ? `, ${plural(r.longReviews, 'ulasan panjang')}` : ''}${r.rankings ? `, ${plural(r.rankings, 'list')}` : ''}.`
+        : `Selesai. ${plural(r.added, 'catatan baru')} ditambahkan${r.longReviews ? `, ${plural(r.longReviews, 'ulasan panjang')}` : ''}${r.rankings ? `, ${plural(r.rankings, 'list')}` : ''}${r.skipped ? `, ${r.skipped} dilewati` : ''}.`;
       preview.hidden = true;
       input.value = '';
       refreshHealth();
@@ -137,7 +137,7 @@ export function settingsView() {
           row('Catatan', String(c.entries), h('small', null, ` · ${info.newEntries} baru`)),
           row('Anime', String(c.anime)),
           row('Ulasan panjang', String(c.longReviews)),
-          row('Peringkat', String(c.rankings))),
+          row('List', String(c.rankings))),
         skippedList(info.skipped),
         h('p', { class: 'set-note' }, info.newEntries
           ? 'Gabungkan menambah catatan yang belum ada. Catatan yang sudah ada tidak diubah.'
@@ -171,7 +171,7 @@ export function settingsView() {
         row('Catatan', String(x.entries)),
         row('Anime', String(x.anime)),
         row('Ulasan panjang', String(x.longReviews)),
-        row('Peringkat', String(x.rankings)),
+        row('List', String(x.rankings)),
         row('Penyimpanan', `${bytes(x.usage)}${used}`),
         row('Penyimpanan permanen', x.persisted == null ? 'Tidak diketahui' : x.persisted ? 'Ya' : 'Tidak', persistBtn ? [' · ', persistBtn] : null),
         row('Backup terakhir', when(x.lastBackupAt)));

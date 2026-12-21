@@ -6,7 +6,7 @@
 import { AppError, ErrorCode } from '../errors.js';
 import { validateEntryInput, normalizeAnime, shouldReplaceAnime, todayLocal, REVIEW_MAX } from './rules.js';
 import { validateLongReview, isEmptyLongReview } from './longreview.js';
-import { validateRanking, KINDS } from './ranking.js';
+import { validateRanking, LIST_MAX } from './ranking.js';
 
 export const BACKUP_FORMAT = 'cinescope-backup';
 export const MAX_FILE_BYTES = 50 * 1024 * 1024;
@@ -110,12 +110,11 @@ function cleanRanking(raw, animeIds) {
   const id = own(raw, 'id');
   if (typeof id !== 'string' || !ID_RE.test(id)) return { reason: 'id tidak valid' };
   const items = own(raw, 'items');
-  const kind = own(raw, 'kind');
   // Anime missing from the file cannot be shown: drop those positions, keep the rest in order.
   const kept = Array.isArray(items) ? items.filter(a => animeIds.has(a)) : items;
   let data;
   try {
-    data = validateRanking({ title: own(raw, 'title'), kind, items: Array.isArray(kept) && Object.hasOwn(KINDS, kind) ? kept.slice(0, KINDS[kind]) : kept });
+    data = validateRanking({ title: own(raw, 'title'), kind: own(raw, 'kind'), items: Array.isArray(kept) ? kept.slice(0, LIST_MAX) : kept });
   } catch (err) {
     if (err instanceof AppError) return { id, reason: Object.keys(err.details?.fields || {}).join(', ') || 'tidak valid' };
     throw err;
