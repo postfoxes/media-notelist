@@ -132,6 +132,19 @@ export function compareDiary(a, b) {
  * @param {Map<number, object>} animeById
  * @param {{ q?: string, status?: string, ratingMin?: number, ratingMax?: number, unrated?: boolean, year?: number, liked?: boolean }} [filter]
  */
+// Lower-cased searchable title per anime snapshot (snapshots are replaced, never mutated).
+const haystacks = new WeakMap();
+function haystack(anime) {
+  if (!anime) return '';
+  let s = haystacks.get(anime);
+  if (s == null) {
+    const t = anime.title || {};
+    s = [t.romaji, t.english, t.native].filter(Boolean).join(' ').toLowerCase();
+    haystacks.set(anime, s);
+  }
+  return s;
+}
+
 export function filterEntries(entries, animeById, filter = {}) {
   const q = (filter.q || '').trim().toLowerCase();
   return entries.filter(e => {
@@ -142,9 +155,7 @@ export function filterEntries(entries, animeById, filter = {}) {
     if (filter.ratingMin != null && (e.rating == null || e.rating < filter.ratingMin)) return false;
     if (filter.ratingMax != null && (e.rating == null || e.rating > filter.ratingMax)) return false;
     if (q) {
-      const t = animeById.get(e.animeId)?.title || {};
-      const hay = [t.romaji, t.english, t.native].filter(Boolean).join(' ').toLowerCase();
-      if (!hay.includes(q)) return false;
+      if (!haystack(animeById.get(e.animeId)).includes(q)) return false;
     }
     return true;
   });

@@ -7,6 +7,8 @@ import { score, heart, formatMonth, STATUS_LABEL } from './ui.js';
 import { reminderBanner } from './banner.js';
 
 const PAGE = 100;
+const FIRST_ROWS = 12;
+let renderSeq = 0;
 const weekday = new Intl.DateTimeFormat('id-ID', { weekday: 'short' });
 const RATING_MIN = [['', 'Semua rating'], ['90', '9,0 ke atas'], ['80', '8,0 ke atas'], ['70', '7,0 ke atas'], ['60', '6,0 ke atas'], ['50', '5,0 ke atas'], ['none', 'Tanpa rating']];
 
@@ -90,9 +92,30 @@ export function diaryView() {
     if (!items.length) {
       mount(list, h('p', { class: 'msg' }, 'Tidak ada yang cocok.'));
     } else {
-      mount(list, groupByMonth(items).map(g => h('section', { class: 'month' },
-        h('h2', { class: 'month-title' }, formatMonth(g.ym), h('span', null, `${g.items.length}`)),
-        h('ul', { class: 'diary-list' }, g.items.map(row)))));
+      // Build and show the first screenful now, the rest on the next frame: typing in the filter
+      // stays responsive with 5.000 catatan (desain 06 target < 100 ms per ketikan).
+      const token = ++renderSeq;
+      const lists = [];
+      const sections = groupByMonth(items).map(g => {
+        const ul = h('ul', { class: 'diary-list' });
+        lists.push([ul, g.items]);
+        return h('section', { class: 'month' }, h('h2', { class: 'month-title' }, formatMonth(g.ym), h('span', null, `${g.items.length}`)), ul);
+      });
+      let budget = FIRST_ROWS;
+      const rest = [];
+      for (const [ul, its] of lists) {
+        const now = its.slice(0, Math.max(0, budget));
+        ul.append(...now.map(row));
+        budget -= now.length;
+        if (now.length < its.length) rest.push([ul, its.slice(now.length)]);
+      }
+      const visible = sections.filter((_, i) => lists[i][0].childElementCount > 0);
+      mount(list, visible);
+      if (rest.length) requestAnimationFrame(() => setTimeout(() => {
+        if (token !== renderSeq) return;
+        for (const [ul, its] of rest) ul.append(...its.map(row));
+        list.append(...sections.filter(s => !visible.includes(s)));
+      }, 0));
     }
     summary.textContent = isFiltered(f) ? `${res.total} dari ${total}` : '';
     more.hidden = items.length >= res.total;

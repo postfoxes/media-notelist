@@ -9,3 +9,22 @@ Status: SEDANG DIKERJAKAN
 
 ## Selesai bila
 Workflow hijau di GitHub; app terbuka di URL Pages dari HP; target performa tercapai.
+
+## Hasil uji performa (5.000 catatan, 4.000 anime)
+
+Edge headless, viewport HP 390×844, **CPU diperlambat 4×** (acuan "HP menengah" desain 06), data dari `scripts/gen-test-data.mjs`.
+
+| Metrik | Target | Hasil |
+|---|---|---|
+| Buka app dari cache sampai diary tampil (diukur di halaman) | < 2 detik | 1,2–1,5 detik |
+| Filter koleksi (hitung) | < 100 ms per ketikan | 4–94 ms |
+| Ketik di kolom cari diary (tugas terpanjang per ketikan) | < 100 ms | median ± 70 ms, puncak 110–150 ms |
+| Simpan catatan | < 100 ms | 4–30 ms |
+| Buat kartu Story | < 1,5 detik | 0,27–0,95 detik |
+| Ekspor 5.000 catatan (3,0 MB) | < 2 detik | 0,39–1,7 detik |
+| Ukuran app terkirim | < 200 KB tanpa font, < 350 KB dengan font | 74 KB gzip tanpa font (204 KB mentah), font 69 KB; Lighthouse: 279 KiB total |
+| Impor 5.000 catatan | — | ± 1,4 detik |
+
+Angka berfluktuasi antar-run di laptop ini (beban lain); rentang di atas dari beberapa run. Puncak saat mengetik sedikit di atas target pada CPU 4× lebih lambat; di CPU normal semua di bawah 40 ms.
+
+Lighthouse 12 mobile (lokal, simulasi 4G lambat, tanpa kompresi server lokal): Performance 89, Accessibility 100, Best Practices 100; TBT 0 ms, CLS 0. Temuan yang diperbaiki: reload sekali saat kunjungan pertama (service worker) dan label aksesibel logo. `bf-cache` gagal hanya karena server lokal mengirim `Cache-Control: no-store`.

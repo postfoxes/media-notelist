@@ -17,7 +17,7 @@ const TABS = [
 ];
 
 const titleEl = h('h1', { class: 'bar-title' });
-const mark = h('a', { class: 'bar-mark', href: href('diary'), title: 'Cinescope', 'aria-label': 'Cinescope, ke Diary' }, 'C', h('span', null, 'S'));
+const mark = h('a', { class: 'bar-mark', href: href('diary'), title: 'Cinescope', 'aria-label': 'CS Cinescope, ke Diary' }, 'C', h('span', null, 'S'));
 const backBtn = h('button', { class: 'bar-back', type: 'button', 'aria-label': 'Kembali', onclick: () => history.length > 1 ? history.back() : (location.hash = href('diary')) }, icon('back'));
 const main = h('main', { id: 'view', tabindex: '-1' });
 const offlineTag = h('span', { class: 'bar-offline', hidden: true, role: 'status' }, 'Offline');

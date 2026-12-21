@@ -1,6 +1,7 @@
 // PWA glue (Langkah 08): service worker registration, "Versi baru tersedia" flow, install prompt,
 // online/offline state. The worker itself is app/sw.js.
 const listeners = new Set();
+let updateRequested = false;   // reload only for an update the user asked for, not the first install
 const state = { registration: null, waiting: null, installEvent: null, online: navigator.onLine !== false, enabled: false };
 
 export const pwaState = () => ({ ...state, standalone: isStandalone(), canInstall: Boolean(state.installEvent) });
@@ -56,7 +57,7 @@ export async function startPwa() {
   state.enabled = true;
   let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloading) return;
+    if (reloading || !updateRequested) return;
     reloading = true;
     location.reload();
   });
@@ -72,6 +73,7 @@ export async function startPwa() {
 
 /** User tapped "Muat ulang": activate the waiting version; controllerchange reloads the page. */
 export function applyUpdate() {
+  updateRequested = true;
   if (state.waiting) state.waiting.postMessage('SKIP_WAITING');
   else location.reload();
 }

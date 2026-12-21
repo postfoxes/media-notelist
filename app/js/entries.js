@@ -10,6 +10,8 @@ export const UNDO_WINDOW_MS = 6000; // UI shows 5 s (R6); 1 s slack
 
 // In-memory copy of all data (≤ ~10 MB by design, docs/design/02). Loaded once, updated after each commit.
 let cache = null;
+// All entries in diary order, kept until the next write (filtering keeps the order: no sort per keystroke).
+let sorted = null;
 const listeners = new Set();
 
 async function load() {
@@ -24,7 +26,7 @@ async function load() {
 }
 
 /** Drop the in-memory copy (after import or external change). */
-export function invalidate() { cache = null; emit(); }
+export function invalidate() { cache = null; sorted = null; emit(); }
 
 /** Subscribe to data changes. Returns an unsubscribe function. */
 export function onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
@@ -74,6 +76,7 @@ export async function create(input, animeRaw) {
   });
   c.anime.set(anime.id, entry.anime);
   c.entries.set(entry.e.id, entry.e);
+  sorted = null;
   emit();
   return view(c, entry.e);
 }
@@ -98,6 +101,7 @@ export async function update(id, patch, animeRaw) {
     return { next, a };
   });
   c.entries.set(id, saved.next);
+  sorted = null;
   if (saved.a) c.anime.set(saved.a.id, saved.a);
   emit();
   return view(c, saved.next);
@@ -125,6 +129,7 @@ export async function remove(id) {
     return { cur, anime, longReview };
   });
   c.entries.delete(id);
+  sorted = null;
   if (removed.anime) c.anime.delete(removed.anime.id);
   emit();
 
@@ -142,6 +147,7 @@ export async function remove(id) {
       });
       if (removed.anime) c.anime.set(removed.anime.id, removed.anime);
       c.entries.set(id, removed.cur);
+      sorted = null;
       emit();
       return view(c, removed.cur);
     },
@@ -159,7 +165,8 @@ export async function get(id) {
 /** Diary page: newest first, filtered (Q1, Q4). */
 export async function listDiary({ page = 1, limit = 100, filter = {} } = {}) {
   const c = await load();
-  const items = filterEntries([...c.entries.values()], c.anime, filter).sort(compareDiary);
+  sorted ||= [...c.entries.values()].sort(compareDiary);
+  const items = filterEntries(sorted, c.anime, filter);
   const p = paginate(items, page, limit);
   return { ...p, items: p.items.map(e => view(c, e)) };
 }

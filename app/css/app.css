@@ -213,6 +213,8 @@ main {
   font-stretch: 125%; font-weight: 800; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; }
 .month-title span { font-stretch: 100%; font-weight: 500; font-size: 13px; letter-spacing: 0; color: var(--mute); font-variant-numeric: tabular-nums; }
 .diary-list { list-style: none; margin: 0; padding: 0; }
+/* Rows off screen skip layout and paint until scrolled near (5.000 catatan, desain 06 B1). */
+.diary-list > li { content-visibility: auto; contain-intrinsic-size: auto 84px; }
 .diary-row { display: grid; grid-template-columns: 48px 44px 1fr; gap: 14px; align-items: center; padding: 10px 0; text-decoration: none; }
 .diary-row:hover .diary-title { text-decoration: underline; text-underline-offset: 3px; }
 .day { display: grid; justify-items: start; line-height: 1; }

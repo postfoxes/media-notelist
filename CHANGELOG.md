@@ -2,6 +2,21 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [1.0.0] - 2026-12-21
+
+Rilis pertama yang siap dipakai di HP lewat GitHub Pages.
+
+### Ditambahkan
+- Workflow GitHub Actions `.github/workflows/deploy.yml`: tes, cek keamanan, cek versi (file `app/` berubah tanpa menaikkan `APP_VERSION` menggagalkan deploy), lalu deploy folder `app/` ke GitHub Pages.
+- `scripts/gen-test-data.mjs`: membuat file backup sintetis (bawaan 5.000 catatan) di `local-data/` untuk uji performa.
+
+### Diperbaiki
+- Kunjungan pertama tidak lagi memuat ulang halaman sekali saat service worker mulai aktif; muat ulang hanya terjadi setelah mengetuk Muat ulang untuk versi baru.
+- Nama aksesibel logo CS memuat teks yang terlihat ("CS Cinescope, ke Diary").
+
+### Diubah
+- Diary dengan ribuan catatan lebih ringan: baris di luar layar tidak digambar sampai mendekat (`content-visibility`), layar pertama digambar lebih dulu, urutan diary disimpan sampai ada perubahan, dan judul untuk pencarian disiapkan sekali per anime.
+
 ## [0.8.0] - 2026-12-21
 
 ### Ditambahkan
