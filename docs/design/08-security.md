@@ -70,3 +70,7 @@ Tidak ada (keputusan Langkah 1). Tidak ada endpoint, sesi, atau token yang bisa 
 ## Komponen berbayar
 
 Tidak ada. 2FA GitHub gratis; tidak perlu WAF, secret manager, atau layanan scanning. [pricing-estimate.md](pricing-estimate.md) tidak berubah.
+
+## Catatan revisi saat implementasi
+
+- **2026-12-21, Langkah 05 (ganti nama):** aplikasi berganti nama dari *Anime diary* menjadi **Cinescope**, ditampilkan sebagai **CS** di UI (judul tab, merek di top bar, `short_name` manifest). `.gitignore` ditambah pola `cinescope-*.json` (pola lama tetap ada). Detail: [log Langkah 05](../implementation/logs/step-05-story-card-log.md).

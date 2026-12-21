@@ -24,7 +24,7 @@ const MESSAGES = {
   UPSTREAM_ERROR: 'AniList sedang bermasalah. Coba lagi nanti.',
   STORAGE_FAILED: 'Penyimpanan tidak tersedia. Keluar dari mode privat atau kosongkan ruang penyimpanan.',
   IMPORT_UNSUPPORTED_VERSION: 'File backup berasal dari versi app yang lebih baru. Perbarui app dulu.',
-  IMPORT_INVALID_FILE: 'Ini bukan file backup Anime diary, atau file rusak.',
+  IMPORT_INVALID_FILE: 'Ini bukan file backup Cinescope, atau file rusak.',
   SHARE_UNSUPPORTED: 'Browser ini tidak bisa membagikan gambar. Gambar akan diunduh.',
   SHARE_CANCELLED: 'Berbagi dibatalkan.',
 };

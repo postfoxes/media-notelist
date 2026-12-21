@@ -16,7 +16,7 @@ const main = h('main', { id: 'view', tabindex: '-1' });
 const tabLinks = TABS.map(t => h('a', { href: href(t.name), class: 'tab', dataset: { tab: t.name } }, icon(t.icon), h('span', null, t.label)));
 
 document.body.replaceChildren(
-  h('header', { class: 'top' }, backBtn, titleEl, h('span', { class: 'top-brand', 'aria-hidden': 'true' }, 'Anime diary')),
+  h('header', { class: 'top' }, backBtn, titleEl, h('span', { class: 'top-brand', title: 'Cinescope', 'aria-hidden': 'true' }, 'CS')),
   main,
   h('nav', { class: 'tabs', 'aria-label': 'Navigasi utama' }, tabLinks),
 );
@@ -25,7 +25,7 @@ document.documentElement.dataset.version = APP_VERSION;
 startRouter(route => {
   const view = (views[route.name] || views.diary)(route.params);
   titleEl.textContent = view.title;
-  document.title = `${view.title} · Anime diary`;
+  document.title = `${view.title} · CS`;
   backBtn.hidden = !view.back;
   const active = TABS.find(t => t.match.includes(route.name));
   for (const a of tabLinks) a.toggleAttribute('aria-current', a.dataset.tab === active?.name);

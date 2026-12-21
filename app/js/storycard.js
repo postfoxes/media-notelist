@@ -206,7 +206,7 @@ export async function render(entry, { theme = 'cover' } = {}) {
   ctx.fillStyle = c.accent;
   starPath(ctx, PAD + 18, headY - 11, 18); ctx.fill();
   ctx.fillStyle = c.ink; ctx.font = `700 30px ${TEXT}`;
-  ctx.fillText('ANIME DIARY', PAD + 48, headY);
+  ctx.fillText('CINESCOPE', PAD + 48, headY);
   if (STATUS[entry.status]) {
     ctx.font = `600 30px ${TEXT}`;
     const tw = ctx.measureText(STATUS[entry.status]).width + 44;

@@ -1,7 +1,7 @@
-// IndexedDB wrapper for database "anime-diary" (docs/design/04-database-design.md).
+// IndexedDB wrapper for database "cinescope" (docs/design/04-database-design.md).
 import { AppError, ErrorCode } from './errors.js';
 
-export const DB_NAME = 'anime-diary';
+export const DB_NAME = 'cinescope';
 export const SCHEMA_VERSION = 1;
 
 /**
@@ -47,7 +47,7 @@ export function openDB({ name = DB_NAME, version = SCHEMA_VERSION } = {}) {
       resolve(db);
     };
     req.onerror = () => reject(new AppError(ErrorCode.STORAGE_FAILED, undefined, { cause: String(req.error) }));
-    req.onblocked = () => reject(new AppError(ErrorCode.STORAGE_FAILED, 'Tutup tab Anime diary lain lalu muat ulang.', { cause: 'blocked' }));
+    req.onblocked = () => reject(new AppError(ErrorCode.STORAGE_FAILED, 'Tutup tab Cinescope lain lalu muat ulang.', { cause: 'blocked' }));
   });
   dbPromise.catch(() => { dbPromise = null; });
   return dbPromise;

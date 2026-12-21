@@ -36,5 +36,5 @@ createServer(async (req, res) => {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found');
   }
 }).listen(PORT, '127.0.0.1', () => {
-  console.log(`Anime diary dev server: http://127.0.0.1:${PORT}/  (folder: ${ROOT})`);
+  console.log(`Cinescope dev server: http://127.0.0.1:${PORT}/  (folder: ${ROOT})`);
 });

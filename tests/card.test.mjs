@@ -53,10 +53,10 @@ test('cover theme keeps white text readable for any cover colour', () => {
 });
 
 test('cardFileName makes an ASCII slug', () => {
-  assert.equal(cardFileName('Sousou no Frieren', '2026-12-01'), 'anime-diary-sousou-no-frieren-2026-12-01.png');
-  assert.equal(cardFileName('Shingeki no Kyojin: The Final Season – Kanketsu-hen'), 'anime-diary-shingeki-no-kyojin-the-final-season-kank.png');
-  assert.equal(cardFileName('葬送のフリーレン', '2026-01-02'), 'anime-diary-anime-2026-01-02.png');
-  assert.equal(cardFileName('Pokémon'), 'anime-diary-pokemon.png');
+  assert.equal(cardFileName('Sousou no Frieren', '2026-12-01'), 'cinescope-sousou-no-frieren-2026-12-01.png');
+  assert.equal(cardFileName('Shingeki no Kyojin: The Final Season – Kanketsu-hen'), 'cinescope-shingeki-no-kyojin-the-final-season-kank.png');
+  assert.equal(cardFileName('葬送のフリーレン', '2026-01-02'), 'cinescope-anime-2026-01-02.png');
+  assert.equal(cardFileName('Pokémon'), 'cinescope-pokemon.png');
 });
 
 test('wrapText ellipsis does not end mid-word when a space is available', () => {

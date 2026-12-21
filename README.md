@@ -1,6 +1,6 @@
-# Anime diary
+# Cinescope (CS)
 
-Personal anime rating diary in the spirit of Letterboxd/Podiums: log what you watched, rate it in half stars, write a review, and share a card to your Instagram Story. Installable PWA, all data stays on your device (IndexedDB), anime data from [AniList](https://anilist.co).
+Cinescope (shown as **CS** in the app) is a personal anime rating diary in the spirit of Letterboxd/Podiums: log what you watched, rate it in half stars, write a review, and share a card to your Instagram Story. Installable PWA, all data stays on your device (IndexedDB), anime data from [AniList](https://anilist.co).
 
 ## Run locally
 

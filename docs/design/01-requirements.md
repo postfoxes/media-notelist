@@ -77,3 +77,7 @@ User menyetujui dokumen tanpa jawaban khusus, sehingga dipakai usulan default be
 2. Peringkat ala Podiums (F12): tetap **Could**, dikerjakan setelah fitur Must selesai.
 3. Satuan catatan: **per entri AniList** (tiap season sudah entri terpisah); tidak ada pelacakan per episode.
 4. Field tambahan: **tidak ada** untuk tahap pertama; tag bebas dicatat sebagai kandidat Could.
+
+## Catatan revisi saat implementasi
+
+- **2026-12-21, Langkah 05 (ganti nama):** aplikasi berganti nama dari *Anime diary* menjadi **Cinescope**, ditampilkan sebagai **CS** di UI (judul tab, merek di top bar, `short_name` manifest). Isi requirement tidak berubah. Detail: [log Langkah 05](../implementation/logs/step-05-story-card-log.md).

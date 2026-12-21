@@ -1,6 +1,6 @@
 {
-  "name": "Anime diary",
-  "short_name": "Anime diary",
+  "name": "Cinescope",
+  "short_name": "CS",
   "description": "Catatan pribadi penilaian anime: rating, review, dan kartu Instagram Story.",
   "lang": "id",
   "start_url": "./#/diary",

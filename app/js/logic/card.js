@@ -99,11 +99,11 @@ export function themeColors(theme, coverColor) {
   };
 }
 
-/** `anime-diary-<slug>-<yyyy-mm-dd>.png`; slug is ASCII, ≤ 40 chars. */
+/** `cinescope-<slug>-<yyyy-mm-dd>.png`; slug is ASCII, ≤ 40 chars. */
 export function cardFileName(title, watchedOn) {
   const slug = String(title ?? '')
     .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
     .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
     .slice(0, 40).replace(/-+$/, '') || 'anime';
-  return `anime-diary-${slug}${watchedOn ? `-${watchedOn}` : ''}.png`;
+  return `cinescope-${slug}${watchedOn ? `-${watchedOn}` : ''}.png`;
 }

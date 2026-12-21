@@ -5,6 +5,7 @@ dist/
 # Personal data: backups & local test data must never be committed (docs/design/08-security.md S6)
 *.backup.json
 anime-diary-*.json
+cinescope-*.json
 local-data/
 
 # OS / editor

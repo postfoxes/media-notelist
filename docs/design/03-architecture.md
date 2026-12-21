@@ -101,3 +101,7 @@ Pertimbangan framework (mis. Preact/Svelte) vs tanpa framework dibahas tuntas di
 ## Komponen berbayar
 
 Tidak ada. Lihat [pricing-estimate.md](pricing-estimate.md).
+
+## Catatan revisi saat implementasi
+
+- **2026-12-21, Langkah 05 (ganti nama):** aplikasi berganti nama dari *Anime diary* menjadi **Cinescope**, ditampilkan sebagai **CS** di UI (judul tab, merek di top bar, `short_name` manifest). Nama file ekspor menjadi `cinescope-YYYY-MM-DD.json`. Detail: [log Langkah 05](../implementation/logs/step-05-story-card-log.md).

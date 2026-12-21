@@ -95,3 +95,7 @@ Tidak ada pekerjaan scaling server. Arah evolusi yang mungkin, sudah disiapkan o
 ## Komponen berbayar
 
 Tidak ada yang baru: GitHub Actions gratis untuk repo publik. Ringkasan biaya total ditutup di [pricing-estimate.md](pricing-estimate.md).
+
+## Catatan revisi saat implementasi
+
+- **2026-12-21, Langkah 05 (ganti nama):** aplikasi berganti nama dari *Anime diary* menjadi **Cinescope**, ditampilkan sebagai **CS** di UI (judul tab, merek di top bar, `short_name` manifest). Nama cache service worker menjadi `cinescope-<APP_VERSION>`. Detail: [log Langkah 05](../implementation/logs/step-05-story-card-log.md).

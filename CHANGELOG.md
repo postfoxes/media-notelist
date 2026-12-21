@@ -4,6 +4,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi
 
 ## [0.5.0] - 2026-12-21
 
+### Diubah
+- Nama aplikasi menjadi **Cinescope**, disingkat **CS** di UI (judul tab, top bar, nama ikon di layar utama). Kartu Story memakai tanda "CINESCOPE". Nama DB, file kartu, dan file backup memakai awalan `cinescope`.
+
 ### Ditambahkan
 - Kartu Instagram Story 1080×1920: cover, judul (diperkecil bila panjang), judul Inggris, tahun/format/episode, bintang + angka, hati, tonton ulang, status, kutipan review ≤ 280 karakter, tanggal tonton. Semua teks di dalam area aman 250 px.
 - Tiga tema kartu: warna cover (latar diambil dari cover, kontras teks ≥ 7:1), gelap, terang; pilihan tema diingat.

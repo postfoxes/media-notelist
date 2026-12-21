@@ -61,3 +61,7 @@ Catatan:
 | `anime` | Diperbarui dari AniList bila `fetchedAt` > 30 hari saat dibuka/disimpan | R8 |
 | semua | Migrasi berurutan di transaksi `versionchange` (atomik) | Langkah 4, K3 |
 | — | Tidak ada trigger (IndexedDB tidak mendukung); semua aturan di modul `entries` | |
+
+## Catatan revisi saat implementasi
+
+- **2026-12-21, Langkah 05 (ganti nama):** aplikasi berganti nama dari *Anime diary* menjadi **Cinescope**, ditampilkan sebagai **CS** di UI (judul tab, merek di top bar, `short_name` manifest). Diagram arsitektur dirender ulang dengan nama DB `cinescope`. Detail: [log Langkah 05](../implementation/logs/step-05-story-card-log.md).

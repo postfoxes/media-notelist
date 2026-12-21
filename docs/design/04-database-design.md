@@ -136,3 +136,4 @@ Tidak ada (IndexedDB bawaan browser). [pricing-estimate.md](pricing-estimate.md)
 ## Catatan revisi saat implementasi
 
 - **2026-12-21, Langkah 02:** diary (Q1) dibaca dari salinan data di memori (bukan cursor `byWatched`), konsisten dengan B2/B3 di desain 06; index `byWatched` tetap dibuat. Detail: [log Langkah 02](../implementation/logs/step-02-data-layer-log.md).
+- **2026-12-21, Langkah 05 (ganti nama):** aplikasi berganti nama dari *Anime diary* menjadi **Cinescope**, ditampilkan sebagai **CS** di UI (judul tab, merek di top bar, `short_name` manifest). Nama DB IndexedDB menjadi `cinescope` (belum ada data pengguna nyata, jadi tanpa migrasi dari `anime-diary`). Detail: [log Langkah 05](../implementation/logs/step-05-story-card-log.md).

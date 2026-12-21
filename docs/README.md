@@ -1,4 +1,4 @@
-# Dokumentasi proyek: Anime diary
+# Dokumentasi proyek: Cinescope (CS)
 
 Aplikasi pribadi pencatat rating dan komentar anime (gaya Letterboxd/Podiums) dengan kartu Instagram Story.
 
