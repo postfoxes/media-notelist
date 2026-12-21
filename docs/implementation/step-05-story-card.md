@@ -1,4 +1,4 @@
-Status: RENCANA
+Status: SEDANG DIKERJAKAN
 
 # Langkah 05 — Kartu Instagram Story
 
