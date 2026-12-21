@@ -1,4 +1,4 @@
-Status: RENCANA
+Status: SEDANG DIKERJAKAN
 
 # Langkah 07 — Backup & pengaturan
 

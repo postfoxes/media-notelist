@@ -15,8 +15,8 @@ Lingkungan uji user: **Windows, PowerShell** (skrip uji ditulis untuk PowerShell
 | 03 | [Pencarian AniList](step-03-anilist-search.md) | Modul `anilist`, view Cari | Selesai | 2026-12-21 | [log](logs/step-03-anilist-search-log.md) |
 | 04 | [Catatan & diary](step-04-entries-diary.md) | Editor (bintang setengah, spoiler), Detail, Diary, filter, urungkan hapus | Selesai | 2026-12-21 | [log](logs/step-04-entries-diary-log.md) |
 | 05 | [Kartu Instagram Story](step-05-story-card.md) | `storycard` (3 tema), `share`, view Kartu Story; selama tinjauan: nama Cinescope, desain "layar lebar", rating 1,0–10,0 | Selesai | 2026-12-21 | [log](logs/step-05-story-card-log.md) |
-| 06 | [Ulasan Panjang (carousel TikTok)](step-06-long-review.md) | Fitur baru: ulasan panjang per catatan, bagian + rating aspek, slide kutipan, peringatan spoiler, skema v3, bagikan banyak slide | Menunggu konfirmasi | — | — |
-| 07 | [Backup & pengaturan](step-07-backup-settings.md) | Ekspor/impor JSON (termasuk `longReviews`), kesehatan, log error, persist, pengingat backup | Belum | — | — |
+| 06 | [Ulasan Panjang (carousel TikTok)](step-06-long-review.md) | Fitur baru: ulasan panjang per catatan (Per bagian / Per slide), rating aspek, slide kutipan, peringatan spoiler, skema v3, bagikan banyak slide | Selesai | 2026-12-21 | [log](logs/step-06-long-review-log.md) |
+| 07 | [Backup & pengaturan](step-07-backup-settings.md) | Ekspor/impor JSON (termasuk `longReviews`), kesehatan, log error, persist, pengingat backup | Sedang dikerjakan | — | — |
 | 08 | [PWA & offline](step-08-pwa-offline.md) | Service worker, cache cover, banner versi baru, install | Belum | — | — |
 | 09 | [Deploy & rilis 1.0.0](step-09-deploy.md) | GitHub Actions, uji performa 5.000 catatan, rilis | Belum | — | — |
 | 10 | [Statistik](step-10-stats.md) | F13 (Could) | Belum | — | — |
