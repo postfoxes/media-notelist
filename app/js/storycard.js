@@ -9,6 +9,8 @@ import { formatRating } from './logic/rules.js';
 import { initials } from './views/cover.js';
 
 const PAD = 88;
+const QUOTE_LINES = 5;   // review lines on the card (user request)
+const COVER_MIN = 260;   // smallest cover height before the text gives up lines
 const INNER = CARD_W - PAD * 2;
 const FAMILY = '"Archivo", system-ui, sans-serif';
 const STATUS = { watching: 'LAGI NONTON', dropped: 'DROP' };
@@ -135,22 +137,22 @@ function drawCover(ctx, x, y, w, h, bmp, anime) {
 }
 
 /** Lay out the text blocks; returns heights so the cover can take what is left. */
-function layoutText(ctx, entry, quoteLines) {
+function layoutText(ctx, entry, { titleLines = 3, engLines = 2 } = {}) {
   const a = entry.anime;
   const m = (w, s, wide) => (font(ctx, w, s, wide), str => ctx.measureText(str).width);
 
   let titleSize = 76;
-  let title = wrapText(a.title.romaji, INNER, m(800, titleSize, true), 3);
-  if (title.length === 3 || title.at(-1).endsWith('…')) {
+  let title = wrapText(a.title.romaji, INNER, m(800, titleSize, true), titleLines);
+  if (title.length >= 3 || title.at(-1).endsWith('…')) {
     titleSize = 58;
-    title = wrapText(a.title.romaji, INNER, m(800, titleSize, true), 3);
+    title = wrapText(a.title.romaji, INNER, m(800, titleSize, true), titleLines);
   }
-  const eng = a.title.english && a.title.english.toLowerCase() !== a.title.romaji.toLowerCase()
-    ? wrapText(a.title.english, INNER, m(500, 36), 2) : [];
+  const eng = engLines && a.title.english && a.title.english.toLowerCase() !== a.title.romaji.toLowerCase()
+    ? wrapText(a.title.english, INNER, m(500, 36), engLines) : [];
   const meta = [a.year, a.format, a.episodes && `${a.episodes} EPS`].filter(Boolean).join('  ·  ');
 
   const review = entry.spoiler ? '' : clipQuote(entry.review);
-  const quote = review ? wrapText(review, INNER - 40, m(400, 42), quoteLines) : [];
+  const quote = review ? wrapText(review, INNER - 40, m(400, 42), QUOTE_LINES) : [];
 
   const titleH = title.length * titleSize * 1.06;
   const engH = eng.length ? 14 + eng.length * 46 : 0;
@@ -192,13 +194,15 @@ export async function render(entry, { theme = 'cover' } = {}) {
   // Middle: cover takes the space the text does not need.
   const top = headY + 64;
   const bottom = footY - 76;
-  let L = layoutText(ctx, entry, 5);
-  let coverH = bottom - top - 60 - L.height;
-  for (let lines = 4; coverH < 440 && lines >= 3 && L.quote.length > lines; lines--) {
-    L = layoutText(ctx, entry, lines);
+  // The review always keeps its 5 lines; when space runs short the cover shrinks first,
+  // then the English subtitle drops to 1 line, then the title to 2 lines.
+  let L, coverH;
+  for (const opts of [{}, { engLines: 1 }, { engLines: 1, titleLines: 2 }, { engLines: 0, titleLines: 2 }]) {
+    L = layoutText(ctx, entry, opts);
     coverH = bottom - top - 60 - L.height;
+    if (coverH >= COVER_MIN) break;
   }
-  coverH = Math.max(400, Math.min(780, coverH));
+  coverH = Math.max(COVER_MIN, Math.min(780, coverH));
   const coverW = Math.round(coverH / 1.42);
   const free = bottom - top - (coverH + 60 + L.height);
   let yy = top + Math.max(0, free * 0.5);

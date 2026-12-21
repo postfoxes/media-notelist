@@ -5,6 +5,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi
 ## [0.5.0] - 2026-12-21
 
 ### Diubah
+- Kartu Story selalu menampilkan review sampai 5 baris. Bila ruang sempit, cover mengecil lebih dulu, lalu subjudul Inggris dan judul dipangkas barisnya.
 - Skala rating 1,0–10,0 dengan satu desimal (mis. 6,1), menggantikan 0,5–5 bintang. Ditampilkan sebagai angka; diisi dengan slider plus tombol −/+ 0,1. Catatan lama otomatis dikonversi (3,5★ menjadi 7,0) lewat migrasi database v2.
 - Kolom pencarian di Cari dan Diary berbentuk pil membulat dengan ikon kaca pembesar.
 - Desain UI baru "layar lebar": layar perak di antara pita hitam letterbox (top bar dan tab bar), font Archivo (huruf lebar untuk judul, normal untuk teks), aksen kuning lampu proyektor dan merah tirai. Diary tanpa kotak dan pil; filter dilipat di balik tombol Filter; detail memakai satu baris ringkasan (rating, hati, tanggal). Teks penjelas dipangkas di semua halaman.
