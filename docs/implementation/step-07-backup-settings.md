@@ -1,4 +1,4 @@
-Status: SEDANG DIKERJAKAN
+Status: SELESAI (dikonfirmasi user 2026-12-21)
 
 # Langkah 07 — Backup & pengaturan
 
@@ -9,7 +9,7 @@ Status: SEDANG DIKERJAKAN
 ## Selesai bila
 Uji pemulihan: ekspor → hapus data situs → impor → data identik; file jahat ditolak/dilewati sesuai aturan.
 
-## Hasil implementasi (menunggu konfirmasi user)
+## Hasil implementasi
 
 - `app/js/logic/backup.js` (murni, 10 tes): format file, `parseBackup` (validasi + migrasi file v1), `planMerge`, `needsBackupReminder`.
 - `app/js/backup.js`: `exportAll`, `markBackedUp`, `inspect`, `importAll` (merge/replace dalam satu transaksi), meta, `health`, `requestPersist`, `ensurePersistOnce`.
