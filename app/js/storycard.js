@@ -7,6 +7,7 @@ import {
 } from './logic/card.js';
 import { formatRating } from './logic/rules.js';
 import { initials } from './views/cover.js';
+import { getAuthor } from './prefs.js';
 
 const PAD = 88;
 const QUOTE_LINES = 5;   // review lines on the card (user request)
@@ -98,6 +99,16 @@ function caps(ctx, text, x, y, color, size = 26, align = 'left') {
   return w;
 }
 
+/** Author name in caps, shortened with "…" to fit maxW. Returns the drawn width. */
+function byline(ctx, name, x, y, maxW, color, size, align = 'right') {
+  if (!name || maxW < 80) return 0;
+  font(ctx, 700, size, true); spacing(ctx, size * 0.14);
+  let t = name.toUpperCase();
+  while (t.length > 1 && ctx.measureText(t).width > maxW) t = t.slice(0, -2).trimEnd() + '…';
+  spacing(ctx, 0);
+  return caps(ctx, t, x, y, color, size, align);
+}
+
 function background(ctx, c, theme, bmp, veil = 0.66) {
   ctx.fillStyle = c.bg;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
@@ -169,7 +180,7 @@ function layoutText(ctx, entry, { titleLines = 3, engLines = 2 } = {}) {
  * @param {{ theme?: 'cover'|'dark'|'light' }} [opts]
  * @returns {Promise<HTMLCanvasElement>}
  */
-export async function render(entry, { theme = 'cover' } = {}) {
+export async function render(entry, { theme = 'cover', author = getAuthor() } = {}) {
   if (!THEMES.includes(theme)) theme = 'cover';
   const a = entry.anime;
   const [bmp] = await Promise.all([loadCover(a.cover?.large || a.cover?.medium), fontsReady()]);
@@ -189,7 +200,8 @@ export async function render(entry, { theme = 'cover' } = {}) {
   // Footer line inside the screen.
   const footY = CARD_H - SAFE_BOTTOM - 72;
   const [y, mo, d] = entry.watchedOn.split('-').map(Number);
-  caps(ctx, `DITONTON ${longDate.format(new Date(y, mo - 1, d)).toUpperCase()}`, PAD, footY, c.mute, 24);
+  const dateW = caps(ctx, `DITONTON ${longDate.format(new Date(y, mo - 1, d)).toUpperCase()}`, PAD, footY, c.mute, 24);
+  byline(ctx, author, CARD_W - PAD, footY, CARD_W - 2 * PAD - dateW - 40, c.ink, 24);
 
   // Middle: cover takes the space the text does not need.
   const top = headY + 64;
@@ -261,4 +273,4 @@ export function toFile(cv, entry) {
 }
 
 // Drawing helpers shared with the TikTok carousel (slides.js, Langkah 06).
-export { font, spacing, fontsReady, loadCover, caps, background, drawCover, heartPath, longDate, STATUS };
+export { font, spacing, fontsReady, loadCover, caps, byline, background, drawCover, heartPath, longDate, STATUS };

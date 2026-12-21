@@ -7,8 +7,9 @@ import {
   planSlides, slideFileName,
 } from './logic/longreview.js';
 import {
-  font, spacing, fontsReady, loadCover, caps, background, drawCover, heartPath, longDate, STATUS,
+  font, spacing, fontsReady, loadCover, caps, byline, background, drawCover, heartPath, longDate, STATUS,
 } from './storycard.js';
+import { getAuthor } from './prefs.js';
 
 const RIGHT = SLIDE_W - TT_SAFE_RIGHT;      // right edge of text (TikTok buttons beyond)
 const TOP = TT_SAFE_TOP + 70;              // header baseline
@@ -59,14 +60,14 @@ function bigScore(ctx, c, rating, x, base, size) {
   return w + caps(ctx, '/10', x + w + 8, base, c.mute, Math.round(size * 0.22)) + 8;
 }
 
-function drawOpen(ctx, c, entry, review, bmp) {
+function drawOpen(ctx, c, entry, review, bmp, author) {
   const a = entry.anime;
   font(ctx, 800, 72, true);
   const title = wrapText(a.title.romaji, TEXT_W, s => ctx.measureText(s).width, 3);
   font(ctx, 600, 46);
   const hook = review.hook ? wrapText(review.hook, TEXT_W, s => ctx.measureText(s).width, 4) : [];
   const meta = [a.year, a.format, a.episodes && `${a.episodes} EPS`].filter(Boolean).join('  ·  ');
-  const textH = title.length * 78 + (meta ? 56 : 0) + (entry.rating != null ? 190 : 0) + (hook.length ? 40 + hook.length * 62 : 0);
+  const textH = title.length * 78 + (meta ? 56 : 0) + (author ? 46 : 0) + (entry.rating != null ? 190 : 0) + (hook.length ? 40 + hook.length * 62 : 0);
   const coverH = Math.max(300, Math.min(600, ZONE_BOTTOM - ZONE_TOP - 56 - textH));
   const coverW = Math.round(coverH / 1.42);
   let y = ZONE_TOP + Math.max(0, (ZONE_BOTTOM - ZONE_TOP - 56 - textH - coverH) * 0.4);
@@ -76,6 +77,7 @@ function drawOpen(ctx, c, entry, review, bmp) {
   for (const l of title) { y += 66; ctx.fillText(l, TT_PAD, y); y += 12; }
   spacing(ctx, 0);
   if (meta) { y += 46; caps(ctx, meta, TT_PAD, y, c.mute, 24); y += 10; }
+  if (author) { y += 46; byline(ctx, `ULASAN ${author}`, TT_PAD, y, TEXT_W, c.ink, 24, 'left'); }
   if (entry.rating != null) {
     y += 170;
     const w = bigScore(ctx, c, entry.rating, TT_PAD, y, 150);
@@ -139,7 +141,7 @@ function drawSpoiler(ctx, c) {
   y += 100; caps(ctx, 'BELUM NONTON? BERHENTI DI SINI', TT_PAD, y, c.mute, 24);
 }
 
-function drawClose(ctx, c, slide, entry) {
+function drawClose(ctx, c, slide, entry, author) {
   const a = entry.anime;
   let y = ZONE_TOP + 30;
   caps(ctx, 'NILAI AKHIR', TT_PAD, y, c.mute, 24);
@@ -157,15 +159,19 @@ function drawClose(ctx, c, slide, entry) {
     y += 80; caps(ctx, 'TANPA RATING', TT_PAD, y, c.mute, 30);
   }
   y += 40;
+  // All aspects stay; rows get tighter (86 → 56 px) to leave room for the date and author lines.
   const rows = slide.aspects.slice(0, 8);
   if (rows.length) {
+    const room = ZONE_BOTTOM - (author ? 130 : 90) - y;
+    const rowH = Math.max(56, Math.min(86, Math.floor(room / rows.length)));
+    const small = rowH < 76;
     for (const r of rows) {
       ctx.fillStyle = c.rule; ctx.globalAlpha = 0.35; ctx.fillRect(TT_PAD, y, TEXT_W, 2); ctx.globalAlpha = 1;
-      y += 62;
-      font(ctx, 500, 40); ctx.fillStyle = c.ink;
+      y += rowH - 24;
+      font(ctx, 500, small ? 34 : 40); ctx.fillStyle = c.ink;
       const name = wrapText(r.title, TEXT_W - 200, s => ctx.measureText(s).width, 1)[0];
       ctx.fillText(name, TT_PAD, y);
-      font(ctx, 800, 44, true); ctx.textAlign = 'right';
+      font(ctx, 800, small ? 38 : 44, true); ctx.textAlign = 'right';
       ctx.fillText(formatRating(r.rating), RIGHT, y);
       ctx.textAlign = 'left';
       y += 24;
@@ -174,6 +180,7 @@ function drawClose(ctx, c, slide, entry) {
   const [yy, mo, d] = entry.watchedOn.split('-').map(Number);
   const status = STATUS[entry.status] ? `  ·  ${STATUS[entry.status]}` : '';
   caps(ctx, `DITONTON ${longDate.format(new Date(yy, mo - 1, d)).toUpperCase()}${status}`, TT_PAD, ZONE_BOTTOM - 40, c.mute, 22);
+  if (author) byline(ctx, `ULASAN ${author}`, TT_PAD, ZONE_BOTTOM - 84, TEXT_W, c.ink, 24, 'left');
 }
 
 /**
@@ -183,7 +190,7 @@ function drawClose(ctx, c, slide, entry) {
  * @param {object} review normalized long review
  * @param {{ theme?: string }} [opts]
  */
-export async function renderSlide(slide, entry, review, { theme = review.theme || 'cover' } = {}) {
+export async function renderSlide(slide, entry, review, { theme = review.theme || 'cover', author = getAuthor() } = {}) {
   const a = entry.anime;
   const [bmp] = await Promise.all([loadCover(a.cover?.large || a.cover?.medium), fontsReady()]);
   if (!canvas) { canvas = document.createElement('canvas'); canvas.width = SLIDE_W; canvas.height = SLIDE_H; }
@@ -193,11 +200,11 @@ export async function renderSlide(slide, entry, review, { theme = review.theme |
   const c = themeColors(theme, a.cover?.color);
   background(ctx, c, theme, bmp, 0.86);   // text-heavy slides need a darker veil than the Story card
   header(ctx, c, slide, entry);
-  if (slide.kind === 'open') drawOpen(ctx, c, entry, review, bmp);
+  if (slide.kind === 'open') drawOpen(ctx, c, entry, review, bmp, author);
   else if (slide.kind === 'section') drawSection(ctx, c, slide);
   else if (slide.kind === 'quote') drawQuote(ctx, c, slide);
   else if (slide.kind === 'spoiler') drawSpoiler(ctx, c);
-  else drawClose(ctx, c, slide, entry);
+  else drawClose(ctx, c, slide, entry, author);
   return canvas;
 }
 

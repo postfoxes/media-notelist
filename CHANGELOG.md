@@ -11,6 +11,10 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi
 - **Laporan error**: 50 error terakhir (kode, pesan teknis, waktu, rute, versi; tanpa isi review atau judul) dengan tombol Salin dan Hapus log.
 - Banner di Diary: pengingat backup (30 hari tanpa backup dan ada perubahan; atau belum pernah backup 30 hari setelah catatan pertama) dengan pilihan Nanti (7 hari), dan peringatan penyimpanan hampir penuh (> 80%).
 - App meminta penyimpanan permanen (`navigator.storage.persist()`) sekali setelah catatan pertama ada.
+- **Nama di kartu** (Pengaturan → Kartu & slide, bawaan "Miftah Ilman"): tampil di kaki kartu Story (kanan, sejajar tanggal) serta slide pembuka dan penutup ulasan panjang ("ULASAN MIFTAH ILMAN"). Nama panjang dipotong dengan "…"; dikosongkan berarti tanpa nama. Disimpan di preferensi browser, tidak ikut backup.
+
+### Diperbaiki
+- Slide penutup ulasan panjang dengan 7–8 rating aspek tidak lagi menimpa baris tanggal: baris aspek dirapatkan supaya semuanya muat.
 
 ### Dihapus
 - Panel sementara "Alat pengembang" di Pengaturan (dipakai sejak Langkah 02).

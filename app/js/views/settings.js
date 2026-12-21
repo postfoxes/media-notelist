@@ -4,6 +4,7 @@ import * as backup from '../backup.js';
 import { canShareFiles, shareFile, download } from '../share.js';
 import { listErrors, clearErrors, errorsAsText, logError, LOG_MAX } from '../errorlog.js';
 import { confirmDialog, toast } from './ui.js';
+import { getAuthor, setAuthor, AUTHOR_MAX } from '../prefs.js';
 
 const dateTime = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const number = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
@@ -196,7 +197,20 @@ export function settingsView() {
       h('div', { class: 'set-actions' }, copy, clear));
   }
 
+  // ---------- Name on cards ----------
+  const author = h('input', { id: 'set-author', class: 'input', maxlength: AUTHOR_MAX, value: getAuthor(), placeholder: 'Kosongkan bila tidak ingin ada nama', autocomplete: 'name' });
+  const authorMsg = h('p', { class: 'set-note', role: 'status' });
+  let authorTimer = null;
+  author.addEventListener('input', () => {
+    clearTimeout(authorTimer);
+    authorTimer = setTimeout(() => { setAuthor(author.value); authorMsg.textContent = author.value.trim() ? 'Tersimpan.' : 'Tersimpan. Kartu dan slide tanpa nama.'; }, 400);
+  });
+
   mount(body,
+    section('Kartu & slide',
+      h('div', { class: 'field' }, h('label', { for: 'set-author', class: 'field-label' }, 'Nama di kartu'), author),
+      h('p', { class: 'set-note' }, 'Tampil di kartu Story serta slide pembuka dan penutup ulasan panjang.'),
+      authorMsg),
     section('Backup',
       h('p', { class: 'set-lead' }, 'Semua catatan hanya ada di perangkat ini. Simpan file backup di tempat lain supaya tidak hilang saat data browser terhapus.'),
       lastBackup,
