@@ -2,6 +2,7 @@
 import { h, icon, mount } from '../dom.js';
 import { href } from '../router.js';
 import * as entries from '../entries.js';
+import * as longReviews from '../longreviews.js';
 import { cover } from './cover.js';
 import { score, heart, toast, confirmDialog, formatDate, STATUS_LABEL } from './ui.js';
 
@@ -44,7 +45,7 @@ const notFound = (err, action) => h('section', { class: 'empty' }, h('h2', null,
 
 export function entryDetailView({ entryId }) {
   const body = h('div', null);
-  entries.get(entryId).then(e => {
+  Promise.all([entries.get(entryId), longReviews.has(entryId).catch(() => false)]).then(([e, hasLong]) => {
     mount(body,
       hero(e.anime),
       h('div', { class: 'verdict' },
@@ -56,6 +57,7 @@ export function entryDetailView({ entryId }) {
       reviewBlock(e),
       h('div', { class: 'actions' },
         h('a', { class: 'btn', href: href('story', { entryId: e.id }) }, icon('share'), 'Kartu Story'),
+        h('a', { class: 'btn btn-ghost', href: href('longReview', { entryId: e.id }) }, icon('slides'), hasLong ? 'Lanjut menulis' : 'Ulasan panjang'),
         h('a', { class: 'link-btn', href: href('entryEdit', { entryId: e.id }) }, icon('edit'), 'Ubah'),
         h('button', { class: 'link-btn link-danger', type: 'button', onclick: () => deleteEntry(e).catch(err => toast(err.message)) }, icon('trash'), 'Hapus'),
         h('a', { class: 'link-btn', href: href('anime', { animeId: e.animeId }) }, 'Semua catatan')),

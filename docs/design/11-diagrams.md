@@ -65,3 +65,4 @@ Catatan:
 ## Catatan revisi saat implementasi
 
 - **2026-12-21, Langkah 05 (ganti nama):** aplikasi berganti nama dari *Anime diary* menjadi **Cinescope**, ditampilkan sebagai **CS** di UI (judul tab, merek di top bar, `short_name` manifest). Diagram arsitektur dirender ulang dengan nama DB `cinescope`. Detail: [log Langkah 05](../implementation/logs/step-05-story-card-log.md).
+- **2026-12-21, Langkah 06 (ulasan panjang):** diagram arsitektur ditambah view Ulasan panjang, modul `slides + longreviews`, TikTok di sistem operasi HP, dan IndexedDB v3; skema database ditambah `LONG_REVIEWS` (relasi 1–0..1 ke `ENTRIES`), rating catatan 10–100, peringkat v4. Detail: [log Langkah 06](../implementation/logs/step-06-long-review-log.md).

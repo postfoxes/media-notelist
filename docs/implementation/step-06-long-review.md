@@ -1,4 +1,4 @@
-Status: DRAF — menunggu persetujuan user
+Status: MENUNGGU KONFIRMASI (rancangan disetujui user 2026-12-21)
 
 # Langkah 06 — Ulasan Panjang (carousel TikTok)
 

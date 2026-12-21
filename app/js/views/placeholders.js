@@ -8,6 +8,8 @@ import { diaryView } from './diary.js';
 import { newEntryView, editEntryView } from './editor.js';
 import { entryDetailView, animeView } from './detail.js';
 import { storyView } from './story.js';
+import { longReviewView } from './longreview.js';
+import { slidesView } from './slides.js';
 
 function empty(title, text, action) {
   return h('section', { class: 'empty' },
@@ -28,6 +30,8 @@ export const views = {
   entryEdit: editEntryView,
   anime: animeView,
   story: storyView,
+  longReview: longReviewView,
+  slides: slidesView,
   settings: () => ({
     title: 'Pengaturan',
     body: h('div', null,

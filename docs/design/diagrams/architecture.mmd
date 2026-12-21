@@ -16,6 +16,7 @@ flowchart TB
       editor["Detail / Editor<br/>(rating, review, spoiler)"]
       diary["Diary<br/>(per bulan, filter)"]
       story["Kartu Story<br/>(pratinjau, tema)"]
+      lrview["Ulasan panjang<br/>(editor autosave, slide TikTok)"]
       setting["Pengaturan<br/>(backup, kesehatan, log)"]
     end
     subgraph svc["Modul layanan (JS)"]
@@ -23,12 +24,13 @@ flowchart TB
       anilistm["anilist<br/>(klien GraphQL, 429/offline)"]
       entries["entries<br/>(aturan bisnis, satu-satunya penulis)"]
       storycard["storycard<br/>(Canvas 2D 1080×1920)"]
-      share["share<br/>(Web Share / unduh PNG)"]
+      slidesm["slides + longreviews<br/>(carousel 1080×1920, maks 20)"]
+      share["share<br/>(Web Share / unduh PNG, banyak file)"]
       backup["backup<br/>(ekspor/impor JSON berversi)"]
     end
     subgraph data["Penyimpanan lokal"]
       direction LR
-      idb[("IndexedDB cinescope<br/>(anime, entries, meta)")]
+      idb[("IndexedDB cinescope v3<br/>(anime, entries, longReviews, meta)")]
       ls[("localStorage<br/>(preferensi, log error)")]
       swc[("Cache service worker<br/>(app shell, cover)")]
     end
@@ -47,6 +49,7 @@ flowchart TB
     direction LR
     sheet["Share sheet OS"]
     ig["Instagram<br/>(editor Story)"]
+    tt["TikTok<br/>(postingan foto)"]
   end
 
   gha["GitHub Actions<br/>(tes, cek keamanan, deploy app/)"]
@@ -57,6 +60,10 @@ flowchart TB
   diary -->|listDiary, filter| entries
   story -->|render entry| storycard
   story -->|PNG| share
+  lrview -->|simpan otomatis, render| slidesm
+  slidesm -->|baca / tulis longReviews| idb
+  slidesm -->|muat cover besar| cdn
+  lrview -->|PNG bernomor| share
   setting -->|ekspor / impor| backup
   setting -->|preferensi, log| ls
 
@@ -74,3 +81,4 @@ flowchart TB
   share -->|file PNG| sheet
   backup -->|file JSON| sheet
   sheet -->|pilih Story| ig
+  sheet -->|pilih TikTok| tt

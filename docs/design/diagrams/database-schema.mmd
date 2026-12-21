@@ -1,6 +1,7 @@
 erDiagram
   ANIME ||--o{ ENTRIES : "dicatat dalam"
-  RANKINGS }o--o{ ANIME : "mengurutkan (items[], v2)"
+  ENTRIES ||--o| LONG_REVIEWS : "punya (v3)"
+  RANKINGS }o--o{ ANIME : "mengurutkan (items[], v4)"
 
   ANIME {
     number id PK "ID AniList"
@@ -17,7 +18,7 @@ erDiagram
   ENTRIES {
     string id PK "UUID"
     number animeId FK "ke ANIME.id, index byAnime"
-    number rating "1-10 setengah bintang, nullable"
+    number rating "10-100 persepuluhan (1,0-10,0), nullable"
     string status "completed|watching|dropped"
     string watchedOn "YYYY-MM-DD lokal, index byWatched"
     boolean liked
@@ -29,10 +30,20 @@ erDiagram
   }
 
   RANKINGS {
-    string id PK "UUID, store versi 2"
+    string id PK "UUID, store versi 4 (rencana)"
     string title
     string kind "podium|top"
     numberArray items "animeId berurutan"
+    number createdAt
+    number updatedAt
+  }
+
+  LONG_REVIEWS {
+    string entryId PK "ke ENTRIES.id, store versi 3"
+    string hook "maks 140"
+    objectArray sections "maks 8: title, body maks 3.000, rating 10-100|null, spoiler"
+    string pullQuote "maks 160"
+    string theme "cover|dark|light"
     number createdAt
     number updatedAt
   }

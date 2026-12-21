@@ -5,7 +5,7 @@ import { views } from './views/placeholders.js';
 import { APP_VERSION } from '../version.js';
 
 const TABS = [
-  { name: 'diary', label: 'Diary', icon: 'diary', match: ['diary', 'entryDetail', 'entryEdit', 'anime', 'story'] },
+  { name: 'diary', label: 'Diary', icon: 'diary', match: ['diary', 'entryDetail', 'entryEdit', 'anime', 'story', 'longReview', 'slides'] },
   { name: 'search', label: 'Cari', icon: 'search', match: ['search', 'entryNew'] },
   { name: 'settings', label: 'Pengaturan', icon: 'settings', match: ['settings'] },
 ];

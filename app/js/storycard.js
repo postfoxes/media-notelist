@@ -98,7 +98,7 @@ function caps(ctx, text, x, y, color, size = 26, align = 'left') {
   return w;
 }
 
-function background(ctx, c, theme, bmp) {
+function background(ctx, c, theme, bmp, veil = 0.66) {
   ctx.fillStyle = c.bg;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
   if (theme === 'cover' && bmp) {
@@ -109,7 +109,7 @@ function background(ctx, c, theme, bmp) {
     ctx.save();
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(tiny, -80, -80, CARD_W + 160, CARD_H + 160);
-    ctx.globalAlpha = 0.66; ctx.fillStyle = c.bg; ctx.fillRect(0, 0, CARD_W, CARD_H);
+    ctx.globalAlpha = veil; ctx.fillStyle = c.bg; ctx.fillRect(0, 0, CARD_W, CARD_H);
     ctx.restore();
   }
 }
@@ -259,3 +259,6 @@ export function toFile(cv, entry) {
       : reject(new Error('Gagal membuat gambar kartu.')), 'image/png');
   });
 }
+
+// Drawing helpers shared with the TikTok carousel (slides.js, Langkah 06).
+export { font, spacing, fontsReady, loadCover, caps, background, drawCover, heartPath, longDate, STATUS };

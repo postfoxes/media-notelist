@@ -6,6 +6,8 @@ const ROUTES = [
   { name: 'search', re: /^\/cari\/?$/ },
   { name: 'entryNew', re: /^\/catatan\/baru\/(\d{1,9})\/?$/, keys: ['animeId'], ints: ['animeId'] },
   { name: 'entryEdit', re: new RegExp(`^/catatan/(${UUID})/ubah/?$`), keys: ['entryId'] },
+  { name: 'longReview', re: new RegExp(`^/catatan/(${UUID})/ulasan/?$`), keys: ['entryId'] },
+  { name: 'slides', re: new RegExp(`^/catatan/(${UUID})/ulasan/slide/?$`), keys: ['entryId'] },
   { name: 'entryDetail', re: new RegExp(`^/catatan/(${UUID})/?$`), keys: ['entryId'] },
   { name: 'anime', re: /^\/anime\/(\d{1,9})\/?$/, keys: ['animeId'], ints: ['animeId'] },
   { name: 'story', re: new RegExp(`^/story/(${UUID})/?$`), keys: ['entryId'] },
@@ -39,6 +41,8 @@ export function href(name, params = {}) {
     case 'entryNew': return `#/catatan/baru/${params.animeId}`;
     case 'entryDetail': return `#/catatan/${params.entryId}`;
     case 'entryEdit': return `#/catatan/${params.entryId}/ubah`;
+    case 'longReview': return `#/catatan/${params.entryId}/ulasan`;
+    case 'slides': return `#/catatan/${params.entryId}/ulasan/slide`;
     case 'anime': return `#/anime/${params.animeId}`;
     case 'story': return `#/story/${params.entryId}`;
     case 'settings': return '#/pengaturan';

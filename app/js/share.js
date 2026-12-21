@@ -1,9 +1,10 @@
 // Share a file through the OS share sheet (Web Share Level 2), or download it (F9; desain 05 B `share`).
 import { AppError, ErrorCode } from './errors.js';
 
-/** True when this browser can share files (Chrome Android, Safari iOS ≥ 15, some desktops). */
+/** True when this browser can share this file (or array of files, Langkah 06) (Chrome Android, Safari iOS ≥ 15, some desktops). */
 export function canShareFiles(file) {
-  try { return Boolean(navigator.canShare && navigator.share && navigator.canShare({ files: [file] })); }
+  const files = Array.isArray(file) ? file : [file];
+  try { return Boolean(navigator.canShare && navigator.share && navigator.canShare({ files })); }
   catch { return false; }
 }
 
@@ -12,9 +13,10 @@ export function canShareFiles(file) {
  * @returns {Promise<'shared'>}
  */
 export async function shareFile(file, { title } = {}) {
-  if (!canShareFiles(file)) throw new AppError(ErrorCode.SHARE_UNSUPPORTED, 'Browser ini tidak bisa membagikan gambar. Gambar diunduh sebagai gantinya.');
+  const files = Array.isArray(file) ? file : [file];
+  if (!canShareFiles(files)) throw new AppError(ErrorCode.SHARE_UNSUPPORTED, 'Browser ini tidak bisa membagikan gambar. Gambar diunduh sebagai gantinya.');
   try {
-    await navigator.share({ files: [file], title });
+    await navigator.share({ files, title });
     return 'shared';
   } catch (err) {
     if (err?.name === 'AbortError') throw new AppError(ErrorCode.SHARE_CANCELLED, 'Batal dibagikan.');
@@ -33,5 +35,14 @@ export function download(file) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  return 'downloaded';
+}
+
+/** Download several files one after another (browsers may ask once to allow multiple downloads). */
+export async function downloadAll(files) {
+  for (const f of files) {
+    download(f);
+    await new Promise(r => setTimeout(r, 250));
+  }
   return 'downloaded';
 }

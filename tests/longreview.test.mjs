@@ -1,0 +1,83 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  validateLongReview, isEmptyLongReview, bodyLines, paginateLines, planSlides, slideFileName,
+  HOOK_MAX, SECTIONS_MAX, LINES_WITH_HEADING, LINES_PER_SLIDE,
+} from '../app/js/logic/longreview.js';
+
+const mono = s => s.length * 20; // 20 px per character: a 832 px line holds 41 characters
+const sec = (title, body, extra = {}) => ({ title, body, rating: null, spoiler: false, ...extra });
+const fieldsOf = fn => {
+  try { fn(); } catch (e) { assert.equal(e.code, 'VALIDATION_FAILED'); return e.details.fields; }
+  assert.fail('expected VALIDATION_FAILED');
+};
+
+test('validateLongReview normalizes and keeps aspect ratings', () => {
+  const r = validateLongReview({ hook: '  Wajib tonton  ', pullQuote: '', theme: 'nope', sections: [sec(' Musik ', 'Bagus\r\nsekali', { rating: 95, spoiler: 'ya' })] });
+  assert.equal(r.hook, 'Wajib tonton');
+  assert.equal(r.theme, 'cover');
+  assert.deepEqual(r.sections[0], { id: 's1', title: 'Musik', body: 'Bagus\nsekali', rating: 95, spoiler: false });
+});
+
+test('validateLongReview rejects over-long fields, bad ratings, too many sections', () => {
+  const f = fieldsOf(() => validateLongReview({
+    hook: 'x'.repeat(HOOK_MAX + 1), pullQuote: '',
+    sections: [sec('a', 'b', { rating: 61.5 }), ...Array.from({ length: SECTIONS_MAX }, () => sec('a', 'b'))],
+  }));
+  assert.ok('hook' in f && 'sections' in f && 'sections.0.rating' in f);
+});
+
+test('isEmptyLongReview: rating-only section counts as content', () => {
+  assert.ok(isEmptyLongReview({ hook: ' ', pullQuote: '', sections: [sec('Cerita', '  ')] }));
+  assert.ok(!isEmptyLongReview({ hook: '', pullQuote: '', sections: [sec('Musik', '', { rating: 90 })] }));
+  assert.ok(isEmptyLongReview(null));
+});
+
+test('bodyLines keeps paragraphs apart and never exceeds the width', () => {
+  const lines = bodyLines('satu dua tiga\nempat\n\n\nlima', mono, 200);
+  assert.deepEqual(lines, ['satu dua', 'tiga empat', '', 'lima']);
+  assert.ok(lines.every(l => mono(l) <= 200));
+});
+
+test('paginateLines: first page smaller, no page starts or ends blank', () => {
+  const lines = ['a', 'b', '', 'c', 'd', 'e', '', 'f'];
+  const pages = paginateLines(lines, 2, 3);
+  assert.deepEqual(pages, [['a', 'b'], ['c', 'd', 'e'], ['f']]);
+});
+
+test('planSlides orders opening, sections, quote, spoiler warning, spoiler sections, closing', () => {
+  const r = validateLongReview({
+    hook: 'Hook', pullQuote: 'Kutipan',
+    sections: [sec('Cerita', 'isi'), sec('Akhir', 'rahasia', { spoiler: true }), sec('Kosong', ''), sec('Musik', 'enak', { rating: 95 })],
+  });
+  const s = planSlides(r, mono);
+  assert.deepEqual(s.map(x => x.kind + (x.title ? `:${x.title}` : '')),
+    ['open', 'section:Cerita', 'quote', 'section:Musik', 'spoiler', 'section:Akhir', 'close']);
+  assert.deepEqual(s.map(x => x.index), [1, 2, 3, 4, 5, 6, 7]);
+  assert.ok(s.every(x => x.total === 7));
+  assert.deepEqual(s.at(-1).aspects, [{ title: 'Musik', rating: 95 }]);
+});
+
+test('planSlides splits a long section over several slides', () => {
+  const body = Array.from({ length: 40 }, (_, i) => `kalimat nomor ${i} cukup panjang untuk satu baris.`).join(' ');
+  const s = planSlides(validateLongReview({ hook: '', pullQuote: '', sections: [sec('Cerita', body)] }), mono);
+  const parts = s.filter(x => x.kind === 'section');
+  assert.ok(parts.length >= 2);
+  assert.ok(parts[0].heading && !parts[1].heading);
+  assert.ok(parts[0].lines.length <= LINES_WITH_HEADING);
+  assert.ok(parts.slice(1).every(p => p.lines.length <= LINES_PER_SLIDE));
+  const words = parts.flatMap(p => p.lines).join(' ').split(/\s+/).filter(Boolean);
+  assert.equal(words.length, body.split(' ').length, 'no word lost or cut');
+});
+
+test('planSlides: rating-only section gets a heading slide; no sections still has open and close', () => {
+  const s = planSlides(validateLongReview({ hook: '', pullQuote: '', sections: [sec('Musik', '', { rating: 80 })] }), mono);
+  assert.deepEqual(s.map(x => x.kind), ['open', 'section', 'close']);
+  assert.deepEqual(s[1].lines, []);
+  const none = planSlides(validateLongReview({ hook: 'x', pullQuote: 'q', sections: [] }), mono);
+  assert.deepEqual(none.map(x => x.kind), ['open', 'quote', 'close']);
+});
+
+test('slideFileName pads the index', () => {
+  assert.equal(slideFileName('cinescope-frieren-2026-12-01.png', 3), 'cinescope-frieren-2026-12-01-03.png');
+});

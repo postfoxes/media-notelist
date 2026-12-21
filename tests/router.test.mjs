@@ -21,6 +21,8 @@ test('routes with params', () => {
   assert.deepEqual(parseRoute(`#/catatan/${ID}/ubah`), { name: 'entryEdit', params: { entryId: ID }, redirected: false });
   assert.deepEqual(parseRoute('#/anime/21'), { name: 'anime', params: { animeId: 21 }, redirected: false });
   assert.deepEqual(parseRoute(`#/story/${ID}`), { name: 'story', params: { entryId: ID }, redirected: false });
+  assert.deepEqual(parseRoute(`#/catatan/${ID}/ulasan`), { name: 'longReview', params: { entryId: ID }, redirected: false });
+  assert.deepEqual(parseRoute(`#/catatan/${ID}/ulasan/slide`), { name: 'slides', params: { entryId: ID }, redirected: false });
 });
 
 test('unknown or malformed routes redirect to diary', () => {
@@ -36,6 +38,7 @@ test('href is the inverse of parseRoute', () => {
     ['diary', {}], ['search', {}], ['settings', {}],
     ['entryNew', { animeId: 5 }], ['entryDetail', { entryId: ID }], ['entryEdit', { entryId: ID }],
     ['anime', { animeId: 5 }], ['story', { entryId: ID }],
+    ['longReview', { entryId: ID }], ['slides', { entryId: ID }],
   ];
   for (const [name, params] of cases) {
     const r = parseRoute(href(name, params));

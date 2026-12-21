@@ -109,17 +109,20 @@ export async function update(id, patch, animeRaw) {
  */
 export async function remove(id) {
   const c = await load();
-  const removed = await tx(['anime', 'entries'], 'readwrite', async (s) => {
+  const removed = await tx(['anime', 'entries', 'longReviews'], 'readwrite', async (s) => {
     const cur = await req(s.entries.get(id));
     if (!cur) throw new AppError(ErrorCode.ENTRY_NOT_FOUND, undefined, { id });
     await req(s.entries.delete(id));
+    // R9: the entry's long review goes with it (and comes back on undo).
+    const longReview = (await req(s.longReviews.get(id))) || null;
+    if (longReview) await req(s.longReviews.delete(id));
     const left = await req(s.entries.index('byAnime').count(cur.animeId));
     let anime = null;
     if (left === 0) { // R7 (rankings arrive in schema v2 and will be checked here)
       anime = await req(s.anime.get(cur.animeId));
       await req(s.anime.delete(cur.animeId));
     }
-    return { cur, anime };
+    return { cur, anime, longReview };
   });
   c.entries.delete(id);
   if (removed.anime) c.anime.delete(removed.anime.id);
@@ -132,9 +135,10 @@ export async function remove(id) {
     undo: async () => {
       if (used || Date.now() > expiresAt) throw new AppError(ErrorCode.ENTRY_NOT_FOUND, 'Waktu untuk mengurungkan sudah habis.');
       used = true;
-      await tx(['anime', 'entries'], 'readwrite', async (s) => {
+      await tx(['anime', 'entries', 'longReviews'], 'readwrite', async (s) => {
         if (removed.anime) await req(s.anime.put(removed.anime));
         await req(s.entries.put(removed.cur));
+        if (removed.longReview) await req(s.longReviews.put(removed.longReview));
       });
       if (removed.anime) c.anime.set(removed.anime.id, removed.anime);
       c.entries.set(id, removed.cur);
