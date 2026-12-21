@@ -1,11 +1,16 @@
 erDiagram
-  ANIME ||--o{ ENTRIES : "dicatat dalam"
+  TITLES ||--o{ ENTRIES : "dicatat dalam"
   ENTRIES ||--o| LONG_REVIEWS : "punya (v3)"
-  RANKINGS }o--o{ ANIME : "berisi (items[], v4)"
+  RANKINGS }o--o{ TITLES : "berisi (items[], v4)"
+  TITLES ||--o| CREDITS : "pemain dan kru (v5, Langkah 14)"
 
-  ANIME {
-    number id PK "ID AniList"
-    object title "romaji, english, native"
+  TITLES {
+    string id PK "anilist:id | tmdb-movie:id | tmdb-tv:id:musim | manual:uuid (v5)"
+    string kind "anime|film|series"
+    string source "anilist|tmdb|manual"
+    number sourceId "ID di sumber, nullable (manual)"
+    number seasonNumber "musim series, 0 = spesial, nullable"
+    object title "main, english, native"
     number year "nullable"
     string season "WINTER|SPRING|SUMMER|FALL, nullable"
     string format "TV, MOVIE, OVA, ... nullable"
@@ -17,7 +22,7 @@ erDiagram
 
   ENTRIES {
     string id PK "UUID"
-    number animeId FK "ke ANIME.id, index byAnime"
+    string titleId FK "ke TITLES.id, index byTitle (v5)"
     number rating "10-100 persepuluhan (1,0-10,0), nullable"
     string status "completed|watching|dropped"
     string watchedOn "YYYY-MM-DD lokal, index byWatched"
@@ -33,7 +38,7 @@ erDiagram
     string id PK "UUID, store versi 4 (List)"
     string title "maks 60"
     string kind "ranked|plain (podium/top lama = ranked)"
-    numberArray items "animeId berurutan, jumlah bebas"
+    stringArray items "titleId berurutan, jumlah bebas"
     number createdAt
     number updatedAt
   }
@@ -48,6 +53,13 @@ erDiagram
     string theme "cover|dark|light"
     number createdAt
     number updatedAt
+  }
+
+  CREDITS {
+    string titleId PK "ke TITLES.id, store versi 5, tidak ikut backup"
+    objectArray cast "diisi Langkah 14"
+    objectArray crew "diisi Langkah 14"
+    number fetchedAt
   }
 
   META {
