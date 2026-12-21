@@ -2,6 +2,11 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [2.2.1] - 2026-12-21
+
+### Diubah
+- Ikon app: huruf **CS** lebih kecil di tengah dan tidak lagi melebar ke kiri dan kanan.
+
 ## [2.2.0] - 2026-12-21
 
 ### Ditambahkan

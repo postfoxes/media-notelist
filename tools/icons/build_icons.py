@@ -1,7 +1,8 @@
 """Build the CS app icons as SVG (text converted to outlines, no webfont needed).
 
-The mark matches the header logo: Archivo at weight 900, width 125%, "C" in bar ink, "S" in lamp amber,
-on the dark bar colour. Writes:
+The mark uses the header logo's colours: Archivo at weight 900, "C" in bar ink, "S" in lamp amber, on the dark bar
+colour. The icon uses the font's narrowest width (100%), not the header's 125%, and a smaller word, so the letters do not look
+stretched on a phone home screen (revision 2026-12-21). Writes:
   app/icons/icon.svg              favicon + source of icon-192/512.png (rounded square)
   tools/icons/icon-maskable.svg   source of icon-maskable-192/512.png (full bleed, safe zone 80%)
 PNG files are rendered from these SVGs with a headless browser (see README.md).
@@ -20,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BAR, INK, LAMP = "#0c0d0f", "#e9eaec", "#f2b33d"
 TRACKING = -0.02  # em, as .bar-mark letter-spacing
 
-font = instantiateVariableFont(TTFont(ROOT / "app/fonts/archivo-latin-var.woff2"), {"wght": 900, "wdth": 125})
+font = instantiateVariableFont(TTFont(ROOT / "app/fonts/archivo-latin-var.woff2"), {"wght": 900, "wdth": 100})
 glyphs = font.getGlyphSet()
 cmap = font.getBestCmap()
 upem = font["head"].unitsPerEm
@@ -58,12 +59,12 @@ def svg(background, body, comment):
             f"  {background}\n{body}\n</svg>\n")
 
 
-body, w, h = word_paths(340, 256, 256)
+body, w, h = word_paths(204, 256, 256)
 (ROOT / "app/icons/icon.svg").write_text(svg(f'<rect width="512" height="512" rx="112" fill="{BAR}"/>', body,
     "CS mark, built by tools/icons/build_icons.py"), encoding="utf-8")
 print(f"icon.svg: word {w:.0f}x{h:.0f}")
 
-body, w, h = word_paths(340, 256, 256)
+body, w, h = word_paths(176, 256, 256)
 assert (w * w + h * h) ** 0.5 <= 409, "maskable mark leaves the 80% safe circle"
 (Path(__file__).parent / "icon-maskable.svg").write_text(svg(f'<rect width="512" height="512" fill="{BAR}"/>', body,
     "Maskable: full bleed, mark inside the central safe circle (diameter 409 = 80%). Built by build_icons.py"), encoding="utf-8")
