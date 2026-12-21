@@ -2,6 +2,11 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [1.2.1] - 2026-12-21
+
+### Diperbaiki
+- Menu bawah tidak lagi bergeser beberapa piksel saat membuka halaman panjang seperti Pengaturan di layar dengan scrollbar (desktop). Jalur scrollbar kini selalu disediakan.
+
 ## [1.2.0] - 2026-12-21
 
 ### Ditambahkan
