@@ -2,6 +2,18 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [0.8.0] - 2026-12-21
+
+### Ditambahkan
+- **Bisa dibuka offline**: setelah kunjungan pertama, semua file app disimpan oleh service worker. Diary, detail, editor, kartu Story, ulasan panjang, dan backup tetap jalan tanpa internet; cover yang pernah dilihat ikut tampil (thumbnail sampai 2.000 gambar, cover besar sampai 50). Pencarian AniList tetap butuh internet.
+- Label **Offline** di bar atas saat koneksi putus.
+- **Versi baru tersedia → Muat ulang**: pembaruan app tidak pernah memuat ulang halaman sendiri (tidak mengganggu saat menulis); data di perangkat tidak tersentuh.
+- **Pengaturan → Aplikasi**: tombol Pasang di perangkat (Chrome/Edge/Android), petunjuk Tambahkan ke Layar Utama untuk iPhone/iPad, status offline dan koneksi, Cek pembaruan.
+
+### Catatan pengembangan
+- Di server lokal (127.0.0.1/localhost) service worker mati secara bawaan supaya perubahan kode langsung terlihat; nyalakan dengan `?sw=1`, matikan dan hapus dengan `?sw=0`.
+- Daftar file pre-cache `app/sw-manifest.js` dibuat oleh `node scripts/gen-sw-manifest.mjs`; tes gagal bila daftar atau versinya tertinggal.
+
 ## [0.7.0] - 2026-12-21
 
 ### Ditambahkan

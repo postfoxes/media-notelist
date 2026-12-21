@@ -3,9 +3,10 @@ import { h, mount, icon } from './dom.js';
 import { startRouter, href } from './router.js';
 import { views } from './views/placeholders.js';
 import { APP_VERSION } from '../version.js';
-import { installGlobalHandlers } from './errorlog.js';
+import { installGlobalHandlers, logError } from './errorlog.js';
 import * as entries from './entries.js';
 import { ensurePersistOnce } from './backup.js';
+import { startPwa, onPwaChange, applyUpdate } from './pwa.js';
 
 installGlobalHandlers();
 
@@ -19,10 +20,15 @@ const titleEl = h('h1', { class: 'bar-title' });
 const mark = h('a', { class: 'bar-mark', href: href('diary'), title: 'Cinescope', 'aria-label': 'Cinescope, ke Diary' }, 'C', h('span', null, 'S'));
 const backBtn = h('button', { class: 'bar-back', type: 'button', 'aria-label': 'Kembali', onclick: () => history.length > 1 ? history.back() : (location.hash = href('diary')) }, icon('back'));
 const main = h('main', { id: 'view', tabindex: '-1' });
+const offlineTag = h('span', { class: 'bar-offline', hidden: true, role: 'status' }, 'Offline');
+const updateBar = h('div', { class: 'update-bar', hidden: true, role: 'status' },
+  h('p', null, 'Versi baru tersedia.'),
+  h('button', { class: 'btn btn-small', type: 'button', onclick: () => applyUpdate() }, 'Muat ulang'));
 const tabLinks = TABS.map(t => h('a', { href: href(t.name), class: 'tab', title: t.label, 'aria-label': t.label, dataset: { tab: t.name } }, icon(t.icon)));
 
 document.body.replaceChildren(
-  h('header', { class: 'bar' }, backBtn, mark, titleEl),
+  h('header', { class: 'bar' }, backBtn, mark, titleEl, offlineTag),
+  updateBar,
   main,
   h('nav', { class: 'tabs', 'aria-label': 'Navigasi utama' }, tabLinks),
 );
@@ -46,3 +52,7 @@ let persistTimer = null;
 const askPersist = () => { clearTimeout(persistTimer); persistTimer = setTimeout(() => ensurePersistOnce().catch(() => {}), 1500); };
 entries.onChange(askPersist);
 askPersist();
+
+// Offline label in the bar and "Versi baru tersedia" (desain 07 K10: never reloads by itself).
+onPwaChange(s => { offlineTag.hidden = s.online; updateBar.hidden = !s.waiting; });
+startPwa().catch(err => logError(err, { where: 'pwa.start' }));

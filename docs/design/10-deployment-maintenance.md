@@ -99,3 +99,4 @@ Tidak ada yang baru: GitHub Actions gratis untuk repo publik. Ringkasan biaya to
 ## Catatan revisi saat implementasi
 
 - **2026-12-21, Langkah 05 (ganti nama):** aplikasi berganti nama dari *Anime diary* menjadi **Cinescope**, ditampilkan sebagai **CS** di UI (judul tab, merek di top bar, `short_name` manifest). Nama cache service worker menjadi `cinescope-<APP_VERSION>`. Detail: [log Langkah 05](../implementation/logs/step-05-story-card-log.md).
+- **2026-12-21, Langkah 08:** setiap rilis yang mengubah `app/` wajib menaikkan `APP_VERSION` **dan** menjalankan `node scripts/gen-sw-manifest.mjs`; `npm test` gagal bila `app/sw-manifest.js` tertinggal, jadi pengecekan versi di CI (Langkah 09) ikut tertutup tes itu. Nama cache: `cinescope-<versi>` (file app), `cinescope-covers-medium`, `cinescope-covers-large`. Detail: [log Langkah 08](../implementation/logs/step-08-pwa-offline-log.md).

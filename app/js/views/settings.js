@@ -5,6 +5,7 @@ import { canShareFiles, shareFile, download } from '../share.js';
 import { listErrors, clearErrors, errorsAsText, logError, LOG_MAX } from '../errorlog.js';
 import { confirmDialog, toast } from './ui.js';
 import { getAuthor, setAuthor, AUTHOR_MAX } from '../prefs.js';
+import { pwaState, onPwaChange, promptInstall, checkForUpdate, applyUpdate, isIos } from '../pwa.js';
 
 const dateTime = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const number = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
@@ -206,7 +207,38 @@ export function settingsView() {
     authorTimer = setTimeout(() => { setAuthor(author.value); authorMsg.textContent = author.value.trim() ? 'Tersimpan.' : 'Tersimpan. Kartu dan slide tanpa nama.'; }, 400);
   });
 
+  // ---------- App (install, offline, updates) ----------
+  const appBox = h('div', { class: 'set-app' });
+  function renderApp(s = pwaState()) {
+    if (!appBox.isConnected && appBox.childNodes.length) { offPwa(); return; }
+    const install = s.standalone
+      ? h('p', { class: 'set-note' }, 'Terpasang di perangkat ini.')
+      : s.canInstall
+        ? h('button', { class: 'btn btn-wide', type: 'button', onclick: async () => { const r = await promptInstall(); if (r === 'accepted') toast('Cinescope dipasang.'); } }, icon('download'), 'Pasang di perangkat')
+        : h('p', { class: 'set-note' }, isIos()
+          ? 'Pasang lewat Safari: ketuk Bagikan, lalu Tambahkan ke Layar Utama. App yang terpasang juga tidak terkena penghapusan data otomatis Safari.'
+          : 'Pasang lewat menu browser (Instal aplikasi / Tambahkan ke layar utama) bila tersedia.');
+    const update = s.waiting
+      ? h('button', { class: 'btn btn-wide', type: 'button', onclick: () => applyUpdate() }, 'Muat ulang ke versi baru')
+      : s.enabled
+        ? h('button', { class: 'link-btn', type: 'button', onclick: async (ev) => {
+          ev.currentTarget.disabled = true;
+          const found = await checkForUpdate().catch(() => false);
+          if (!found) toast(s.online ? 'Sudah versi terbaru.' : 'Butuh internet untuk cek pembaruan.');
+          renderApp();
+        } }, 'Cek pembaruan')
+        : null;
+    mount(appBox,
+      install,
+      h('dl', { class: 'set-list' },
+        row('Bisa dibuka offline', s.enabled ? (s.registration?.active || navigator.serviceWorker?.controller ? 'Ya' : 'Menyiapkan…') : 'Tidak (server lokal)'),
+        row('Koneksi', s.online ? 'Online' : 'Offline')),
+      update);
+  }
+  const offPwa = onPwaChange(renderApp);
+
   mount(body,
+    section('Aplikasi', appBox),
     section('Kartu & slide',
       h('div', { class: 'field' }, h('label', { for: 'set-author', class: 'field-label' }, 'Nama di kartu'), author),
       h('p', { class: 'set-note' }, 'Tampil di kartu Story serta slide pembuka dan penutup ulasan panjang.'),
@@ -221,6 +253,7 @@ export function settingsView() {
     section('Kesehatan', healthList),
     section('Laporan error', errBox));
 
+  renderApp();
   prepare();
   refreshHealth();
   renderErrors();
