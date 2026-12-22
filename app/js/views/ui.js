@@ -96,6 +96,7 @@ export const formatDate = iso => dateFmt.format(parse(iso));
 export const formatMonth = ym => monthFmt.format(parse(`${ym}-01`));
 
 export const STATUS_LABEL = { completed: 'Selesai', watching: 'Lagi nonton', dropped: 'Drop' };
+export const WATCH_MODE_LABEL = { binge: 'Binge', live: 'Langsung' };
 
 /** Filled heart, labelled for screen readers. */
 export const heart = () => h('span', { class: 'heart', role: 'img', 'aria-label': 'Disukai' }, icon('heart'));

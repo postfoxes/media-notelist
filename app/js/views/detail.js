@@ -5,7 +5,8 @@ import * as entries from '../entries.js';
 import * as longReviews from '../longreviews.js';
 import { cover } from './cover.js';
 import { creditsSection } from './credits.js';
-import { score, heart, toast, confirmDialog, formatDate, STATUS_LABEL } from './ui.js';
+import { score, heart, toast, confirmDialog, formatDate, STATUS_LABEL, WATCH_MODE_LABEL } from './ui.js';
+import { watchModeFor } from '../logic/rules.js';
 import { displayTitle, sourceLink, KIND_LABEL } from '../logic/titles.js';
 
 /**
@@ -55,6 +56,12 @@ function hero(a) {
   return heroEl;
 }
 
+/** "Binge" / "Langsung" for a series entry that has it filled in, else null. */
+function watchModeTag(work, e) {
+  const mode = watchModeFor(work, e.watchMode);
+  return mode ? h('span', { class: 'tag' }, WATCH_MODE_LABEL[mode]) : null;
+}
+
 function reviewBlock(e) {
   if (!e.review) return null;
   const text = h('p', { class: 'review-text' }, e.review);
@@ -89,6 +96,7 @@ export function entryDetailView({ entryId }) {
         e.liked ? heart() : null,
         e.rewatch ? h('span', { title: 'Tonton ulang', role: 'img', 'aria-label': 'Tonton ulang' }, icon('rewatch')) : null,
         e.status !== 'completed' ? h('span', { class: 'tag' }, STATUS_LABEL[e.status]) : null,
+        watchModeTag(e.work, e),
         h('span', { class: 'when' }, formatDate(e.watchedOn))),
       reviewBlock(e),
       h('div', { class: 'actions' },
@@ -117,7 +125,8 @@ export function titleView({ titleId }) {
           score(e.rating),
           e.liked ? heart() : null,
           e.rewatch ? icon('rewatch') : null,
-          e.status !== 'completed' ? h('span', { class: 'tag' }, STATUS_LABEL[e.status]) : null)))),
+          e.status !== 'completed' ? h('span', { class: 'tag' }, STATUS_LABEL[e.status]) : null,
+          watchModeTag(work, e))))),
       h('div', { class: 'actions' },
         h('a', { class: 'btn', href: href('entryNew', { titleId }) }, icon('plus'), 'Catat lagi'),
         work.source === 'manual' ? h('a', { class: 'link-btn', href: href('titleEdit', { titleId }) }, icon('edit'), 'Ubah judul') : null),

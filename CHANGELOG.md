@@ -2,6 +2,11 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [2.3.0] - 2026-12-22
+
+### Ditambahkan
+- **Cara menonton** di catatan series: **Binge** (banyak episode sekaligus) atau **Langsung** (mengikuti episodenya saat tayang). Opsional, bisa diubah kapan saja, dan tampil di halaman catatan serta halaman judul. Ikut file backup. Catatan lama tetap "Tidak diisi".
+
 ## [2.2.1] - 2026-12-21
 
 ### Diubah

@@ -4,6 +4,10 @@ import { AppError, ErrorCode } from '../errors.js';
 import { isTitleId } from './titles.js';
 
 export const STATUSES = Object.freeze(['completed', 'watching', 'dropped']);
+/** How a TV series season was watched: many episodes at a time, or live as it aired. null = not filled in. */
+export const WATCH_MODES = Object.freeze(['binge', 'live']);
+/** Only series entries carry a watch mode; entries saved before 2.3.0 have none. */
+export const watchModeFor = (work, mode) => (work?.kind === 'series' && WATCH_MODES.includes(mode) ? mode : null);
 export const REVIEW_MAX = 10_000;
 export const TITLE_MAX = 500;
 export const SNAPSHOT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // R8
@@ -57,6 +61,11 @@ export function validateEntryInput(input, { today = todayLocal(), partial = fals
   if (has('status')) {
     if (STATUSES.includes(src.status)) out.status = src.status;
     else fields.status = `harus salah satu dari ${STATUSES.join(', ')}`;
+  }
+  if (has('watchMode')) {
+    if (src.watchMode == null) out.watchMode = null;
+    else if (WATCH_MODES.includes(src.watchMode)) out.watchMode = src.watchMode;
+    else fields.watchMode = `harus kosong atau salah satu dari ${WATCH_MODES.join(', ')}`;
   }
   if (has('watchedOn')) {
     if (!isIsoDate(src.watchedOn)) fields.watchedOn = 'harus tanggal YYYY-MM-DD';
