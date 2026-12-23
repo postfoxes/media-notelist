@@ -4,7 +4,7 @@ import { AppError, ErrorCode } from './errors.js';
 import {
   validateEntryInput, shouldReplaceTitle, compareDiary,
   filterEntries, paginate, averageRating, todayLocal,
-  FORMAT_LABEL,
+  FORMAT_LABEL, watchModeFor,
 } from './logic/rules.js';
 import { computeStats } from './logic/stats.js';
 import { candidates } from './logic/ranking.js';
@@ -48,7 +48,7 @@ function fallbackUuid() {
 
 /**
  * Create an entry for a title. Writes title snapshot + entry in one transaction (Q6).
- * @param {object} input EntryInput (rating, status, watchedOn, liked, review, spoiler, rewatch?)
+ * @param {object} input EntryInput (rating, status, watchedOn, liked, review, spoiler, rewatch?, watchMode? for series)
  * @param {object} workRaw title snapshot (from AniList, TMDB or the manual form)
  */
 export async function create(input, workRaw) {
@@ -68,6 +68,7 @@ export async function create(input, workRaw) {
       titleId: work.id,
       rating: fields.rating,
       status: fields.status,
+      watchMode: watchModeFor(work, fields.watchMode),
       watchedOn: fields.watchedOn,
       liked: fields.liked,
       rewatch: fields.rewatch ?? existing > 0, // R2
@@ -98,6 +99,7 @@ export async function update(id, patch, workRaw) {
     if (!cur) throw new AppError(ErrorCode.ENTRY_NOT_FOUND, undefined, { id });
     const next = { ...cur, ...fields, updatedAt: Date.now() };
     if (next.review === '') next.spoiler = false;
+    next.watchMode = watchModeFor(c.titles.get(cur.titleId), next.watchMode);
     await req(s.entries.put(next));
     let a = null;
     if (work && work.id === cur.titleId) {

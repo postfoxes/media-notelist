@@ -17,7 +17,7 @@ const title = (n, extra = {}) => T(anime(n, extra));
 const codeOf = fn => { try { fn(); } catch (e) { assert.ok(e instanceof AppError); return e.code; } assert.fail('expected AppError'); };
 
 test('round trip: built backup parses back to the same records', () => {
-  const data = { titles: [title(1), title(2)], entries: [E(entry('a-1', 1)), E(entry('a-2', 2, { rating: null, review: '', status: 'watching' }))], longReviews: [longReview('a-1')], rankings: [] };
+  const data = { titles: [title(1), title(2)], entries: [E(entry('a-1', 1, { watchMode: null })), E(entry('a-2', 2, { watchMode: null, rating: null, review: '', status: 'watching' }))], longReviews: [longReview('a-1')], rankings: [] };
   const p = parse(JSON.stringify(buildBackup(data, { schemaVersion: 5, appVersion: '2.0.0', now: new Date(2026, 11, 21, 9) })));
   assert.deepEqual(p.titles, data.titles);
   assert.deepEqual(p.entries, data.entries);
@@ -82,7 +82,7 @@ test('only known fields are copied; __proto__ keys do not pollute prototypes', (
   assert.equal({}.polluted, undefined);
   assert.equal({}.isAdmin, undefined);
   assert.equal({}.bad, undefined);
-  assert.deepEqual(Object.keys(p.entries[0]).sort(), ['createdAt', 'id', 'liked', 'rating', 'review', 'rewatch', 'spoiler', 'status', 'titleId', 'updatedAt', 'watchedOn']);
+  assert.deepEqual(Object.keys(p.entries[0]).sort(), ['createdAt', 'id', 'liked', 'rating', 'review', 'rewatch', 'spoiler', 'status', 'titleId', 'updatedAt', 'watchMode', 'watchedOn']);
   assert.equal(Object.getPrototypeOf(p.entries[0]), Object.prototype);
   assert.equal(p.titles[0].extra, undefined);
   assert.equal(p.entries[0].review, '<img src=x onerror=alert(1)>');   // kept as text; rendered with textContent only (S1)
@@ -169,4 +169,15 @@ test('planMerge adds rankings that are not stored, with their anime', () => {
   const plan = planMerge({ entryIds: new Set(), titleById: new Map(), longReviewIds: new Set(), rankingIds: new Set(['old']) }, parsed);
   assert.deepEqual(plan.rankings.map(r => r.id), ['new']);
   assert.deepEqual(plan.titles.map(a => a.id), ['anilist:2']);
+});
+
+test('watchMode survives a backup for series, and is dropped for other kinds or unknown values', () => {
+  const titles = [{ id: 'tmdb-tv:5:1', kind: 'series', title: { main: 'S' } }, { id: 'tmdb-movie:5', kind: 'film', title: { main: 'F' } }];
+  const v5 = (id, titleId, extra) => ({ id, titleId, status: 'completed', watchedOn: '2026-12-01', review: '', ...extra });
+  const p = parse(file({ titles, entries: [
+    v5('a', 'tmdb-tv:5:1', { watchMode: 'binge' }), v5('b', 'tmdb-tv:5:1', { watchMode: 'live' }),
+    v5('c', 'tmdb-tv:5:1', {}), v5('d', 'tmdb-tv:5:1', { watchMode: 'x' }), v5('e', 'tmdb-movie:5', { watchMode: 'binge' }),
+  ] }, { schemaVersion: 5 }));
+  assert.deepEqual(p.entries.map(e => e.watchMode), ['binge', 'live', null, null, null]);
+  assert.deepEqual(p.skipped, []);
 });

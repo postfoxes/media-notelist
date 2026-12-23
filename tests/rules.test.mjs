@@ -23,7 +23,7 @@ test('isIsoDate accepts real dates only', () => {
 
 test('valid entry input is normalized', () => {
   const v = validateEntryInput({ titleId: 'anilist:1', rating: 61, status: 'completed', watchedOn: TODAY, liked: true, review: '  bagus  ', spoiler: true }, { today: TODAY });
-  assert.deepEqual(v, { titleId: 'anilist:1', rating: 61, status: 'completed', watchedOn: TODAY, liked: true, review: 'bagus', spoiler: true });
+  assert.deepEqual(v, { titleId: 'anilist:1', rating: 61, status: 'completed', watchMode: null, watchedOn: TODAY, liked: true, review: 'bagus', spoiler: true });
   assert.equal(ratingToScore(v.rating), 6.1);
   assert.equal(formatRating(v.rating), '6,1');
   assert.equal(formatRating(100), '10,0');
@@ -48,6 +48,12 @@ test('spoiler is forced off when review is empty', () => {
 test('partial validation only touches given keys; rewatch null left to caller (R2)', () => {
   assert.deepEqual(validateEntryInput({ liked: true }, { partial: true }), { liked: true });
   assert.equal('rewatch' in validateEntryInput({ rewatch: null }, { partial: true }), false);
+});
+
+test('watchMode: binge, live or empty', () => {
+  const v = watchMode => validateEntryInput({ watchMode }, { partial: true });
+  assert.deepEqual([v('binge'), v('live'), v(null)].map(x => x.watchMode), ['binge', 'live', null]);
+  assert.deepEqual(Object.keys(fieldsOf(() => v('mingguan'))), ['watchMode']);
 });
 
 test('shouldReplaceTitle: new, newer, or stale (R8)', () => {

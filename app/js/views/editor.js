@@ -8,9 +8,9 @@ import { ErrorCode } from '../errors.js';
 import { REVIEW_MAX, SNAPSHOT_MAX_AGE_MS, todayLocal } from '../logic/rules.js';
 import { cover } from './cover.js';
 import { displayTitle, KIND_LABEL } from '../logic/titles.js';
-import { ratingInput, toast, STATUS_LABEL } from './ui.js';
+import { ratingInput, toast, STATUS_LABEL, WATCH_MODE_LABEL } from './ui.js';
 
-const FIELD_LABEL = { rating: 'Rating', status: 'Status', watchedOn: 'Tanggal', review: 'Review', liked: 'Suka', rewatch: 'Tonton ulang', spoiler: 'Spoiler' };
+const FIELD_LABEL = { rating: 'Rating', status: 'Status', watchMode: 'Cara menonton', watchedOn: 'Tanggal', review: 'Review', liked: 'Suka', rewatch: 'Tonton ulang', spoiler: 'Spoiler' };
 
 function workHeader(a) {
   const sub = a.title.english && a.title.english !== a.title.main ? a.title.english : a.title.native;
@@ -31,6 +31,14 @@ function form(work, initial, { isNew, entryId }) {
     Object.entries(STATUS_LABEL).map(([v, label]) => h('label', null,
       h('input', { type: 'radio', name: 'status', value: v, id: `f-status-${v}`, checked: initial.status === v }),
       h('span', null, label))));
+
+  // Series only: binge or live as it aired. Optional, so "Tidak diisi" can undo a choice.
+  const watchMode = work.kind === 'series'
+    ? h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Cara menonton' },
+      Object.entries({ '': 'Tidak diisi', ...WATCH_MODE_LABEL }).map(([v, label]) => h('label', null,
+        h('input', { type: 'radio', name: 'watchMode', value: v, id: `f-watch-${v || 'none'}`, checked: (initial.watchMode || '') === v }),
+        h('span', null, label))))
+    : null;
 
   const date = h('input', { type: 'date', id: 'f-date', class: 'input', value: initial.watchedOn, max: today, required: true });
   const dupWarn = h('p', { class: 'msg msg-warn', hidden: true }, 'Sudah ada catatan judul ini di tanggal ini.');
@@ -63,6 +71,8 @@ function form(work, initial, { isNew, entryId }) {
     workHeader(work),
     h('fieldset', { class: 'field' }, h('legend', null, 'Rating'), rating.el),
     h('fieldset', { class: 'field' }, h('legend', null, 'Status'), statusGroup),
+    watchMode && h('fieldset', { class: 'field' }, h('legend', null, 'Cara menonton'), watchMode,
+      h('p', { class: 'set-note' }, 'Binge = banyak episode sekaligus. Langsung = mengikuti saat tayang.')),
     h('div', { class: 'field' }, h('label', { for: 'f-date', class: 'field-label' }, 'Tanggal'), date, dupWarn),
     h('div', { class: 'field field-row' }, liked,
       h('label', { class: 'check' }, rewatch, h('span', null, icon('rewatch'), 'Tonton ulang'))),
@@ -83,6 +93,7 @@ function form(work, initial, { isNew, entryId }) {
     const fields = {
       rating: rating.value,
       status: el.querySelector('input[name=status]:checked')?.value,
+      watchMode: el.querySelector('input[name=watchMode]:checked')?.value || null,
       watchedOn: date.value,
       liked: liked.getAttribute('aria-pressed') === 'true',
       rewatch: rewatch.checked,
@@ -126,7 +137,7 @@ export function newEntryView({ titleId }) {
     }
     const count = (await entries.countsByTitle()).get(titleId) || 0;
     mount(body, form(work, {
-      rating: null, status: 'completed', watchedOn: todayLocal(), liked: false,
+      rating: null, status: 'completed', watchMode: null, watchedOn: todayLocal(), liked: false,
       rewatch: count > 0, review: '', spoiler: false,
     }, { isNew: true }));
   })();

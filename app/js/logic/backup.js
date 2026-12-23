@@ -4,7 +4,7 @@
 // objects, so "__proto__" keys cannot pollute prototypes), every field is type/length checked, and an
 // invalid record is skipped and reported instead of failing the whole import.
 import { AppError, ErrorCode } from '../errors.js';
-import { validateEntryInput, shouldReplaceTitle, todayLocal, REVIEW_MAX } from './rules.js';
+import { validateEntryInput, shouldReplaceTitle, todayLocal, watchModeFor, REVIEW_MAX } from './rules.js';
 import { normalizeTitle, anilistId } from './titles.js';
 import { animeToTitle } from './migrate.js';
 import { validateLongReview, isEmptyLongReview } from './longreview.js';
@@ -57,12 +57,12 @@ function migrateEntry(e, fromVersion) {
 // v1–v4 files link entries and lists to anime by AniList number; v5 by title id (Langkah 12).
 const linkId = (v, fromVersion) => (fromVersion < 5 ? (Number.isInteger(v) && v > 0 ? anilistId(v) : null) : v);
 
-function cleanEntry(raw, fromVersion, titleIds, today) {
+function cleanEntry(raw, fromVersion, titleById, today) {
   if (!isObj(raw)) return { reason: 'bukan objek' };
   const id = own(raw, 'id');
   if (typeof id !== 'string' || !ID_RE.test(id)) return { reason: 'id tidak valid' };
   const titleId = linkId(own(raw, fromVersion < 5 ? 'animeId' : 'titleId'), fromVersion);
-  if (!titleIds.has(titleId)) return { id, reason: 'judul tidak ada di file' };
+  if (!titleById.has(titleId)) return { id, reason: 'judul tidak ada di file' };
   const review = own(raw, 'review');
   let fields;
   try {
@@ -70,6 +70,7 @@ function cleanEntry(raw, fromVersion, titleIds, today) {
       titleId,
       rating: migrateEntry(raw, fromVersion) ?? null,
       status: own(raw, 'status'),
+      watchMode: watchModeFor(titleById.get(titleId), own(raw, 'watchMode')),   // unknown values: not filled in
       watchedOn: own(raw, 'watchedOn'),
       liked: own(raw, 'liked') ?? false,
       rewatch: own(raw, 'rewatch') ?? false,
@@ -83,7 +84,7 @@ function cleanEntry(raw, fromVersion, titleIds, today) {
   const createdAt = time(own(raw, 'createdAt')) ?? Date.now();
   return {
     entry: {
-      id, titleId: fields.titleId, rating: fields.rating, status: fields.status, watchedOn: fields.watchedOn,
+      id, titleId: fields.titleId, rating: fields.rating, status: fields.status, watchMode: fields.watchMode, watchedOn: fields.watchedOn,
       liked: fields.liked, rewatch: fields.rewatch ?? false, review: fields.review, spoiler: fields.spoiler,
       createdAt, updatedAt: time(own(raw, 'updatedAt')) ?? createdAt,
     },
