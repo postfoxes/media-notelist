@@ -32,3 +32,5 @@ Mata uang: USD per bulan, kecuali disebut lain. Estimasi berdasarkan harga publi
 | **Per tahun** | **$0** (atau ±$1–15 bila memakai domain sendiri) |
 
 Seluruh komponen berada di tier gratis. Catatan: ini estimasi dari harga dan batas publik saat ini, bukan quote final. Risiko biaya muncul hanya bila (1) GitHub mengubah kebijakan Pages/Actions untuk repo publik, (2) AniList mengubah syarat akses, atau (3) app berkembang ke sinkronisasi/banyak pengguna — ketiganya akan memicu peninjauan ulang dokumen ini.
+
+- **2026-12-26, Langkah 15 (blog publik):** repo publik dan GitHub Pages gratis; total tetap $0.

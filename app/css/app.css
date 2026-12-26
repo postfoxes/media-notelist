@@ -365,6 +365,17 @@ label.btn { cursor: pointer; }
 .set-title { margin: 0; padding-bottom: 10px; border-bottom: 2px solid var(--ink); font-stretch: 125%; font-weight: 800; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; }
 .set-app, .set-update { display: grid; gap: 14px; }
 .set-update { gap: 8px; }
+.set-blog { display: grid; gap: 16px; }
+.set-steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; }
+.set-more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.set-more summary::before { content: "+"; width: 20px; }
+.set-more[open] summary::before { content: "–"; }
+.blog { margin-top: 32px; display: grid; gap: 14px; }
+.blog-body { display: grid; gap: 14px; justify-items: start; }
+.blog-body .actions { margin: 0; }
+.blog-state { margin: 0; font-size: 15px; }
+.blog-list { list-style: none; margin: 0; padding: 0; }
+.blog-list li { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--rule); }
 .set-lead { margin: 0; font-size: 15px; line-height: 1.45; max-width: 56ch; }
 .set-note { margin: 0; color: var(--mute); font-size: 14px; }
 .set .msg { margin: 0; font-size: 14px; }

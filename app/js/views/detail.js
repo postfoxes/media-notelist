@@ -4,6 +4,8 @@ import { href } from '../router.js';
 import * as entries from '../entries.js';
 import * as longReviews from '../longreviews.js';
 import { cover } from './cover.js';
+import { blogSection } from './blog.js';
+import * as blog from '../blog.js';
 import { creditsSection } from './credits.js';
 import { score, heart, toast, confirmDialog, formatDate, STATUS_LABEL, WATCH_MODE_LABEL } from './ui.js';
 import { watchModeFor } from '../logic/rules.js';
@@ -75,7 +77,7 @@ function reviewBlock(e) {
 
 /** Delete with confirm, then toast with Urungkan (R6). */
 async function deleteEntry(e) {
-  if (!await confirmDialog({ title: 'Hapus catatan ini?', confirmLabel: 'Hapus', danger: true })) return;
+  if (!await confirmDialog({ title: 'Hapus catatan ini?', text: blog.stateOf(e) ? 'Review ini terbit di blog dan tetap bisa dibaca orang lain. Tarik dulu dari blog bila tidak ingin begitu.' : null, confirmLabel: 'Hapus', danger: true })) return;
   const { undo } = await entries.remove(e.id);
   location.replace(href('diary'));
   toast('Dihapus.', {
@@ -105,6 +107,7 @@ export function entryDetailView({ entryId }) {
         h('a', { class: 'link-btn', href: href('entryEdit', { entryId: e.id }) }, icon('edit'), 'Ubah'),
         h('button', { class: 'link-btn link-danger', type: 'button', onclick: () => deleteEntry(e).catch(err => toast(err.message)) }, icon('trash'), 'Hapus'),
         h('a', { class: 'link-btn', href: href('title', { titleId: e.titleId }) }, 'Semua catatan')),
+      blogSection(e),
       creditsSection(e.work),
     );
   }).catch(err => mount(body, notFound(err, h('a', { class: 'btn', href: href('diary') }, 'Ke Diary'))));

@@ -2,6 +2,13 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [2.6.0] - 2026-12-26
+
+### Ditambahkan
+- **Blog publik.** Review pendek pilihanmu bisa diterbitkan ke blog di GitHub Pages milikmu sendiri lewat tombol **Terbitkan** di halaman catatan. Tiap review punya tautan sendiri; review bertanda spoiler tertutup sampai pembaca membukanya.
+- Review yang sudah terbit bisa diperbarui, dibagikan tautannya, atau ditarik.
+- Pengaturan → Blog: panduan menyiapkan repo dan token GitHub, nama blog, dan daftar review yang terbit. Token hanya disimpan di perangkat ini.
+
 ## [2.5.0] - 2026-12-26
 
 ### Ditambahkan
