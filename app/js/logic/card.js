@@ -5,7 +5,7 @@ export const CARD_W = 1080;
 export const CARD_H = 1920;
 export const SAFE_TOP = 250;    // Instagram UI covers ±250 px at top and bottom (N9)
 export const SAFE_BOTTOM = 250;
-export const QUOTE_MAX = 280;
+export const QUOTE_MAX = 1000;   // more than 12 card lines hold; the line limit does the real cut
 export const THEMES = ['cover', 'dark', 'light'];
 
 /** Clip a review to `max` characters at a word boundary, adding "…". Whitespace is collapsed. */
@@ -47,6 +47,17 @@ export function wrapText(text, maxWidth, measure, maxLines = Infinity) {
   while (last && measure(`${last}…`) > maxWidth) last = last.slice(0, -1).trimEnd();
   kept[maxLines - 1] = `${last.replace(/[\s.,;:!?-]+$/, '')}…`;
   return kept;
+}
+
+/** Join short parts with `sep`, starting a new line instead of splitting a part ("SERIES · MUSIM 2" / "2025 · 10 EPS"). */
+export function wrapParts(parts, maxWidth, measure, sep = '  ·  ') {
+  const lines = [];
+  for (const p of parts.filter(Boolean)) {
+    const next = lines.length ? `${lines.at(-1)}${sep}${p}` : p;
+    if (lines.length && measure(next) <= maxWidth) lines[lines.length - 1] = next;
+    else lines.push(p);
+  }
+  return lines;
 }
 
 // ---------- colours ----------

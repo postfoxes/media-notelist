@@ -2,6 +2,11 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [2.4.0] - 2026-12-26
+
+### Diubah
+- **Ulasan di kartu Story bisa sampai 12 baris** (sebelumnya 5). Untuk ulasan lebih dari 5 baris, sampul mengecil dan judul, info, serta rating pindah ke sampingnya supaya ulasan mendapat ruang. Kartu dengan ulasan sampai 5 baris tidak berubah.
+
 ## [2.3.0] - 2026-12-22
 
 ### Ditambahkan
