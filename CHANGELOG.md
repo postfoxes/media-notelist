@@ -2,6 +2,15 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [2.5.0] - 2026-12-26
+
+### Ditambahkan
+- Pengaturan → Aplikasi: **versi terpasang** dan tombol **Cek versi terbaru**. Bila ada versi baru, tombolnya menjadi **Perbarui ke …**. Menggantikan tautan kecil "Cek pembaruan".
+
+### Diperbaiki
+- Cek versi menunggu sampai unduhan selesai, dan kegagalan tidak lagi dilaporkan sebagai "Sudah versi terbaru".
+- Versi baru terdeteksi segera setelah rilis, tidak tertahan cache browser sampai 10 menit.
+
 ## [2.4.0] - 2026-12-26
 
 ### Diubah
