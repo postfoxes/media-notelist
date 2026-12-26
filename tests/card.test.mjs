@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clipQuote, wrapText, themeColors, contrast, cardFileName, QUOTE_MAX } from '../app/js/logic/card.js';
+import { clipQuote, wrapText, wrapParts, themeColors, contrast, cardFileName, QUOTE_MAX } from '../app/js/logic/card.js';
 
 const mono = s => s.length * 10; // 10 px per character
 
@@ -10,11 +10,11 @@ test('clipQuote keeps short text, collapses whitespace', () => {
 });
 
 test('clipQuote cuts long text at a word boundary within the limit', () => {
-  const long = 'kata '.repeat(100);
+  const long = 'kata '.repeat(300);
   const q = clipQuote(long);
   assert.ok(q.length <= QUOTE_MAX, `length ${q.length}`);
   assert.ok(q.endsWith('kata…'));
-  const noSpaces = 'a'.repeat(400);
+  const noSpaces = 'a'.repeat(QUOTE_MAX + 100);
   assert.equal(clipQuote(noSpaces).length, QUOTE_MAX);
 });
 
@@ -33,6 +33,12 @@ test('wrapText adds an ellipsis when lines run out', () => {
   assert.equal(lines.length, 2);
   assert.ok(lines[1].endsWith('…'));
   assert.ok(mono(lines[1]) <= 100);
+});
+
+test('wrapParts breaks between parts, never inside one', () => {
+  assert.deepEqual(wrapParts(['SERIES', 'MUSIM 2', '2025', null, '10 EPS'], 200, mono), ['SERIES  ·  MUSIM 2', '2025  ·  10 EPS']);
+  assert.deepEqual(wrapParts(['TONTON ULANG'], 50, mono), ['TONTON ULANG']);
+  assert.deepEqual(wrapParts([''], 50, mono), []);
 });
 
 test('cover theme keeps white text readable for any cover colour', () => {

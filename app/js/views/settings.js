@@ -7,6 +7,7 @@ import { confirmDialog, toast } from './ui.js';
 import { getAuthor, setAuthor, AUTHOR_MAX, getTmdbToken, setTmdbToken } from '../prefs.js';
 import { tmdb, isTokenShape } from '../tmdb.js';
 import * as credits from '../credits.js';
+import { APP_VERSION } from '../../version.js';
 import { pwaState, onPwaChange, promptInstall, checkForUpdate, applyUpdate, isIos } from '../pwa.js';
 
 const dateTime = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -260,6 +261,24 @@ export function settingsView() {
 
   // ---------- App (install, offline, updates) ----------
   const appBox = h('div', { class: 'set-app' });
+  const updateMsg = h('p', { class: 'set-note', role: 'status' });
+  let checking = false;
+  const updateBtn = h('button', { class: 'btn btn-wide', type: 'button', onclick: async () => {
+    if (pwaState().waiting) { updateBtn.disabled = true; updateMsg.textContent = 'Memperbarui…'; applyUpdate(); return; }
+    if (!pwaState().online) { updateMsg.textContent = 'Butuh internet untuk cek versi terbaru.'; return; }
+    checking = true;
+    updateMsg.textContent = 'Mengecek versi terbaru…';
+    renderApp();
+    try {
+      const found = await checkForUpdate({ onDownload: () => { updateMsg.textContent = 'Mengunduh versi baru…'; } });
+      updateMsg.textContent = found ? 'Versi baru siap dipasang. Catatanmu tidak berubah.' : `Sudah versi terbaru. Dicek ${dateTime.format(new Date())}.`;
+    } catch (err) {
+      if (pwaState().online) logError(err, { where: 'pwa.check' });
+      updateMsg.textContent = pwaState().online ? 'Gagal mengecek versi terbaru. Coba lagi sebentar lagi.' : 'Butuh internet untuk cek versi terbaru.';
+    }
+    checking = false;
+    renderApp();
+  } });
   function renderApp(s = pwaState()) {
     if (!appBox.isConnected && appBox.childNodes.length) { offPwa(); return; }
     const install = s.standalone
@@ -269,22 +288,17 @@ export function settingsView() {
         : h('p', { class: 'set-note' }, isIos()
           ? 'Pasang lewat Safari: ketuk Bagikan, lalu Tambahkan ke Layar Utama. App yang terpasang juga tidak terkena penghapusan data otomatis Safari.'
           : 'Pasang lewat menu browser (Instal aplikasi / Tambahkan ke layar utama) bila tersedia.');
-    const update = s.waiting
-      ? h('button', { class: 'btn btn-wide', type: 'button', onclick: () => applyUpdate() }, 'Muat ulang ke versi baru')
-      : s.enabled
-        ? h('button', { class: 'link-btn', type: 'button', onclick: async (ev) => {
-          ev.currentTarget.disabled = true;
-          const found = await checkForUpdate().catch(() => false);
-          if (!found) toast(s.online ? 'Sudah versi terbaru.' : 'Butuh internet untuk cek pembaruan.');
-          renderApp();
-        } }, 'Cek pembaruan')
-        : null;
+    updateBtn.disabled = checking || !(s.waiting || s.registration);
+    mount(updateBtn, icon(s.waiting ? 'download' : 'rewatch'),
+      s.waiting ? `Perbarui ke ${s.newVersion || 'versi baru'}` : checking ? 'Mengecek…' : 'Cek versi terbaru');
     mount(appBox,
       install,
       h('dl', { class: 'set-list' },
+        row('Versi terpasang', APP_VERSION),
+        s.waiting ? row('Versi baru', s.newVersion || 'Tersedia') : null,
         row('Bisa dibuka offline', s.enabled ? (s.registration?.active || navigator.serviceWorker?.controller ? 'Ya' : 'Menyiapkan…') : 'Tidak (server lokal)'),
         row('Koneksi', s.online ? 'Online' : 'Offline')),
-      update);
+      s.enabled ? h('div', { class: 'set-update' }, updateBtn, updateMsg) : null);
   }
   const offPwa = onPwaChange(renderApp);
 

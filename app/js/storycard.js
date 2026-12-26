@@ -3,7 +3,7 @@
 // that Instagram covers with its own UI.
 import {
   CARD_W, CARD_H, SAFE_TOP, SAFE_BOTTOM, THEMES,
-  clipQuote, wrapText, themeColors, cardFileName, metaLine,
+  clipQuote, wrapText, wrapParts, themeColors, cardFileName, metaLine,
 } from './logic/card.js';
 import { formatRating } from './logic/rules.js';
 import { initials } from './views/cover.js';
@@ -11,7 +11,11 @@ import { getAuthor } from './prefs.js';
 import { displayTitle } from './logic/titles.js';
 
 const PAD = 88;
-const QUOTE_LINES = 5;   // review lines on the card (user request)
+const QUOTE_LINES = 5;   // up to here the cover stands above the title; a longer review uses the side layout
+const QUOTE_LINES_LONG = 12;   // most review lines on the card (user request)
+const QUOTE = { size: 42, line: 60 };
+const QUOTE_SMALL = { size: 38, line: 54 };   // from 10 lines on, so 12 lines leave room for the cover
+const COVER_SIDE_MAX = 480;   // cover height in the side layout
 const COVER_MIN = 260;   // smallest cover height before the text gives up lines
 const INNER = CARD_W - PAD * 2;
 const FAMILY = '"Archivo", system-ui, sans-serif';
@@ -149,7 +153,7 @@ function drawCover(ctx, x, y, w, h, bmp, anime) {
 }
 
 /** Lay out the text blocks; returns heights so the cover can take what is left. */
-function layoutText(ctx, entry, { titleLines = 3, engLines = 2 } = {}) {
+function layoutText(ctx, entry, quote, { titleLines = 3, engLines = 2 } = {}) {
   const a = entry.work;
   const m = (w, s, wide) => (font(ctx, w, s, wide), str => ctx.measureText(str).width);
 
@@ -163,16 +167,89 @@ function layoutText(ctx, entry, { titleLines = 3, engLines = 2 } = {}) {
     ? wrapText(a.title.english, INNER, m(500, 36), engLines) : [];
   const meta = metaLine(a);
 
-  const review = entry.spoiler ? '' : clipQuote(entry.review);
-  const quote = review ? wrapText(review, INNER - 40, m(400, 42), QUOTE_LINES) : [];
-
   const titleH = title.length * titleSize * 1.06;
   const engH = eng.length ? 14 + eng.length * 46 : 0;
   const metaH = meta ? 22 + 30 : 0;
   const hasBadges = entry.rating != null || entry.liked || entry.rewatch;
   const starsH = hasBadges ? 44 + (entry.rating != null ? 120 : 60) : 0;
-  const quoteH = quote.length ? 52 + quote.length * 60 : entry.spoiler && entry.review ? 52 + 30 : 0;
-  return { title, titleSize, eng, meta, quote, hasBadges, height: titleH + engH + metaH + starsH + quoteH };
+  const quoteH = quote.length ? 52 + quote.length * QUOTE.line : entry.spoiler && entry.review ? 52 + 30 : 0;
+  return { title, titleSize, eng, meta, hasBadges, height: titleH + engH + metaH + starsH + quoteH };
+}
+
+/** Review lines and their type size; no lines for a spoiler or an empty review. */
+function layoutQuote(ctx, entry) {
+  const review = entry.spoiler ? '' : clipQuote(entry.review);
+  if (!review) return { lines: [], ...QUOTE };
+  const wrap = (t, max) => { font(ctx, 400, t.size); return wrapText(review, INNER - 40, s => ctx.measureText(s).width, max); };
+  const lines = wrap(QUOTE);
+  if (lines.length <= 9) return { lines, ...QUOTE };
+  return { lines: wrap(QUOTE_SMALL, QUOTE_LINES_LONG), ...QUOTE_SMALL };
+}
+
+/** The review with its rule on the left; `y` is the top of the block. */
+function drawQuote(ctx, c, q, y) {
+  ctx.fillStyle = c.rule;
+  ctx.fillRect(PAD, y, 6, q.lines.length * q.line - 8);
+  font(ctx, 400, q.size); ctx.fillStyle = c.ink;
+  q.lines.forEach((line, i) => ctx.fillText(line, PAD + 40, y + i * q.line + q.size + 2));
+}
+
+/** Title, info and score next to the cover, for the side layout. Picks the largest title that fits `maxH`. */
+function layoutSide(ctx, entry, w, maxH) {
+  const a = entry.work;
+  const m = (wt, s, wide) => (font(ctx, wt, s, wide), str => ctx.measureText(str).width);
+  font(ctx, 700, 24, true); spacing(ctx, 24 * 0.14);
+  const meta = wrapParts([...metaLine(a).split('  ·  '), entry.rewatch && 'TONTON ULANG'], w, s => ctx.measureText(s).width);
+  spacing(ctx, 0);
+  const hasEng = a.title.english && a.title.english.toLowerCase() !== a.title.main.toLowerCase();
+  const metaH = meta.length ? 18 + meta.length * 36 : 0;
+  const scoreH = entry.rating != null ? 122 : entry.liked ? 84 : 0;
+  let L;
+  for (const [size, titleLines, engLines] of [[60, 3, 2], [60, 3, 1], [50, 4, 1], [42, 4, 1], [42, 4, 0], [36, 5, 0], [36, 3, 0]]) {
+    const measure = m(800, size, true);
+    const title = wrapText(a.title.main, w, measure, titleLines);
+    const whole = !title.at(-1).endsWith('…') && a.title.main.split(/\s+/).every(x => measure(x) <= w);
+    const eng = hasEng && engLines ? wrapText(a.title.english, w, m(500, 32), engLines) : [];
+    const height = title.length * size * 1.06 + (eng.length ? 10 + eng.length * 40 : 0) + metaH + scoreH;
+    L = { title, size, eng, meta, height };
+    if (whole && height <= maxH) break;
+  }
+  return L;
+}
+
+/** Long review: small cover with title, info and score beside it, the review below over the full width. */
+function drawSideLayout(ctx, c, entry, q, bmp, top, bottom) {
+  const quoteH = q.lines.length * q.line - 8;
+  const coverH = Math.min(COVER_SIDE_MAX, bottom - top - 56 - quoteH);
+  const coverW = Math.round(coverH / 1.42);
+  const y0 = top + (bottom - top - coverH - 56 - quoteH) / 2;
+  drawCover(ctx, PAD, y0, coverW, coverH, bmp, entry.work);
+
+  const x = PAD + coverW + 44;
+  const L = layoutSide(ctx, entry, CARD_W - PAD - x, coverH);
+  let y = y0 + Math.max(0, coverH - L.height);   // sits on the cover's bottom edge
+  font(ctx, 800, L.size, true); ctx.fillStyle = c.ink;
+  for (const line of L.title) { ctx.fillText(line, x, y + L.size * 0.9); y += L.size * 1.06; }
+  if (L.eng.length) {
+    y += 10; font(ctx, 500, 32); ctx.fillStyle = c.mute;
+    for (const line of L.eng) { ctx.fillText(line, x, y + 32); y += 40; }
+  }
+  if (L.meta.length) {
+    y += 18;
+    for (const line of L.meta) { caps(ctx, line, x, y + 26, c.mute, 24); y += 36; }
+  }
+  const base = y0 + coverH - 2;
+  let bx = x;
+  if (entry.rating != null) {
+    font(ctx, 800, 112, true); spacing(ctx, -4); ctx.fillStyle = c.ink;
+    const n = formatRating(entry.rating);
+    ctx.fillText(n, bx - 3, base); bx += ctx.measureText(n).width + 6;
+    spacing(ctx, 0);
+    bx += caps(ctx, '/10', bx, base, c.mute, 26) + 28;
+  }
+  if (entry.liked) { heartPath(ctx, bx, base - (entry.rating != null ? 64 : 50), 50); ctx.fillStyle = c.accent; ctx.fill(); }
+
+  drawQuote(ctx, c, q, y0 + coverH + 56);
 }
 
 /**
@@ -207,11 +284,16 @@ export async function render(entry, { theme = 'cover', author = getAuthor() } = 
   // Middle: cover takes the space the text does not need.
   const top = headY + 64;
   const bottom = footY - 76;
-  // The review always keeps its 5 lines; when space runs short the cover shrinks first,
+  const q = layoutQuote(ctx, entry);
+  if (q.lines.length > QUOTE_LINES) {
+    drawSideLayout(ctx, c, entry, q, bmp, top, bottom);
+    return canvas;
+  }
+  // The review always keeps its lines (up to 5 here); when space runs short the cover shrinks first,
   // then the English subtitle drops to 1 line, then the title to 2 lines.
   let L, coverH;
   for (const opts of [{}, { engLines: 1 }, { engLines: 1, titleLines: 2 }, { engLines: 0, titleLines: 2 }]) {
-    L = layoutText(ctx, entry, opts);
+    L = layoutText(ctx, entry, q.lines, opts);
     coverH = bottom - top - 60 - L.height;
     if (coverH >= COVER_MIN) break;
   }
@@ -250,13 +332,8 @@ export async function render(entry, { theme = 'cover', author = getAuthor() } = 
     yy += rowH;
   }
 
-  if (L.quote.length) {
-    yy += 52;
-    ctx.fillStyle = c.rule;
-    ctx.fillRect(PAD, yy - 4, 6, L.quote.length * 60 - 8);
-    font(ctx, 400, 42); ctx.fillStyle = c.ink;
-    let qy = yy - 4;
-    for (const line of L.quote) { qy += 44; ctx.fillText(line, PAD + 40, qy); qy += 16; }
+  if (q.lines.length) {
+    drawQuote(ctx, c, q, yy + 48);
   } else if (entry.spoiler && entry.review) {
     yy += 52 + 26;
     caps(ctx, 'REVIEW BERISI SPOILER', PAD, yy, c.mute, 24);
