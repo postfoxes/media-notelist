@@ -7,6 +7,8 @@ import * as entries from '../entries.js';
 import { KINDS, KIND_LABEL, LIST_TITLE_MAX, LIST_MAX, moveItem } from '../logic/ranking.js';
 import { cover } from './cover.js';
 import { score, toast, confirmDialog } from './ui.js';
+import { listBlogSection } from './blog.js';
+import { listState } from '../blog.js';
 import { logError } from '../errorlog.js';
 import { displayTitle, isTitleId, KIND_LABEL as TITLE_KIND_LABEL, TITLE_KINDS } from '../logic/titles.js';
 
@@ -96,7 +98,8 @@ export function rankingView({ rankingId }) {
   const body = h('div', { class: 'ranking' }, h('p', { class: 'msg' }, 'Memuat…'));
   let rec = null;
   let animeById = new Map();
-  let ratingById = new Map();
+  let sourceById = new Map();   // titleId → its latest entry: { rating, entryId }
+  let blogBlock = null;
   let saving = Promise.resolve();
 
   const titleIn = h('input', { id: 'rk-title', class: 'input rk-title-input', maxlength: LIST_TITLE_MAX, 'aria-label': 'Judul list', autocomplete: 'off' });
@@ -142,7 +145,7 @@ export function rankingView({ rankingId }) {
       cover(a, { className: 'cover cover-sm' }),
       h('span', { class: 'rk-slot-main' },
         h('a', { class: 'rk-slot-title', href: href('title', { titleId: id }) }, titleOf(a)),
-        ratingById.has(id) ? score(ratingById.get(id)) : h('span', { class: 'rk-slot-note' }, 'Tidak ada di koleksi')),
+        sourceById.has(id) ? score(sourceById.get(id).rating) : h('span', { class: 'rk-slot-note' }, 'Tidak ada di koleksi')),
       h('span', { class: 'rk-slot-actions' },
         btn(`Naikkan ${titleOf(a)}`, 'up', () => move(i, i - 1), i === 0),
         btn(`Turunkan ${titleOf(a)}`, 'down', () => move(i, i + 1), i === n - 1),
@@ -227,16 +230,19 @@ export function rankingView({ rankingId }) {
     storyBtn.toggleAttribute('aria-disabled', !rec.items.length);
     storyBtn.href = rec.items.length ? href('rankingStory', { rankingId }) : '#';
     storyBtn.onclick = rec.items.length ? null : (e) => { e.preventDefault(); toast('Tambahkan judul dulu.'); };
+    blogBlock?.update();
   }
 
   let titleTimer = null;
   titleIn.addEventListener('input', () => {
     clearTimeout(titleTimer);
-    titleTimer = setTimeout(() => {
-      const t = titleIn.value.replace(/\s+/g, ' ').trim();
-      if (t && t !== rec.title) commit({ title: t });
-    }, 400);
+    titleTimer = setTimeout(saveTitle, 400);
   });
+  function saveTitle() {
+    clearTimeout(titleTimer);
+    const t = titleIn.value.replace(/\s+/g, ' ').trim();
+    if (t && t !== rec.title) commit({ title: t });
+  }
   titleIn.addEventListener('blur', () => { if (!titleIn.value.trim()) titleIn.value = rec.title; });
 
   // Switching kind never removes anime: a ranked list keeps its order as ranks.
@@ -246,7 +252,7 @@ export function rankingView({ rankingId }) {
   });
 
   delBtn.addEventListener('click', async () => {
-    if (!(await confirmDialog({ title: 'Hapus list ini?', text: `"${rec.title}" akan dihapus. Catatan dan judul di koleksi tidak ikut terhapus.`, confirmLabel: 'Hapus', danger: true }))) return;
+    if (!(await confirmDialog({ title: 'Hapus list ini?', text: `"${rec.title}" akan dihapus. Catatan dan judul di koleksi tidak ikut terhapus.${listState(rankingId) ? ' Data List ini ada di blog dan tetap publik. Tarik dulu dari blog bila tidak ingin begitu.' : ''}`, confirmLabel: 'Hapus', danger: true }))) return;
     try {
       await saving;
       const { undo } = await rankings.remove(rankingId);
@@ -257,9 +263,10 @@ export function rankingView({ rankingId }) {
 
   Promise.all([rankings.get(rankingId), entries.rankCandidates()]).then(async ([r, can]) => {
     rec = { ...r, items: [...r.items] };
-    ratingById = new Map(can.map(c => [c.titleId, c.rating]));
+    sourceById = new Map(can.map(c => [c.titleId, c]));
     animeById = new Map(await Promise.all(rec.items.map(async id => [id, await entries.getTitle(id)])));
     titleIn.value = rec.title;
+    blogBlock = listBlogSection(() => ({ list: rec, titleById: animeById, sourceById }), saveTitle);
     mount(body,
       h('div', { class: 'rk-head' },
         h('label', { class: 'field-label', for: 'rk-title' }, 'Judul'), titleIn,
@@ -269,7 +276,8 @@ export function rankingView({ rankingId }) {
         h('h2', { class: 'set-title' }, 'Urutan'),
         h('p', { class: 'set-note' }, 'Seret ⠿ atau pakai ↑ ↓ untuk mengubah urutan. Jumlah judul bebas. Tersimpan otomatis.'),
         slots, live),
-      h('div', { class: 'editor-actions' }, storyBtn, delBtn));
+      h('div', { class: 'editor-actions' }, storyBtn, delBtn),
+      blogBlock.el);
     draw();
   }).catch(err => mount(body, h('section', { class: 'empty' },
     h('h2', null, 'List tidak ditemukan'), h('p', null, err.message),

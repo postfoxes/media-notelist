@@ -1,0 +1,186 @@
+{
+ "format": "cinescope-lists",
+ "version": 1,
+ "lists": [
+  {
+   "id": "00000001-2222-4222-8222-222222222222",
+   "slug": "anime-yang-paling-membekas-00000001",
+   "title": "Anime yang paling membekas",
+   "kind": "ranked",
+   "showRatings": false,
+   "items": [
+    {
+     "titleId": "anilist:154587",
+     "kind": "anime",
+     "title": "Sousou no Frieren",
+     "sub": "Frieren: Beyond Journey’s End",
+     "meta": "2023 · TV · 28 EPS",
+     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg",
+     "link": "https://anilist.co/anime/154587"
+    },
+    {
+     "titleId": "anilist:19",
+     "kind": "anime",
+     "title": "MONSTER",
+     "sub": null,
+     "meta": "2004 · TV · 74 EPS",
+     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx19-gtMC64182sm4.jpg",
+     "link": "https://anilist.co/anime/19"
+    },
+    {
+     "titleId": "anilist:128547",
+     "kind": "anime",
+     "title": "Odd Taxi",
+     "sub": null,
+     "meta": "2021 · TV · 13 EPS",
+     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx128547-nNekWTKqmvEi.jpg",
+     "link": "https://anilist.co/anime/128547"
+    },
+    {
+     "titleId": "anilist:437",
+     "kind": "anime",
+     "title": "PERFECT BLUE",
+     "sub": null,
+     "meta": "1998 · MOVIE · 1 EPS",
+     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx437-69NMlXKFeuse.jpg",
+     "link": "https://anilist.co/anime/437"
+    },
+    {
+     "titleId": "anilist:101348",
+     "kind": "anime",
+     "title": "VINLAND SAGA",
+     "sub": "Vinland Saga",
+     "meta": "2019 · TV · 24 EPS",
+     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101348-2fhDFPCuMNiz.jpg",
+     "link": "https://anilist.co/anime/101348"
+    },
+    {
+     "titleId": "anilist:130003",
+     "kind": "anime",
+     "title": "Bocchi the Rock!",
+     "sub": null,
+     "meta": "2022 · TV · 12 EPS",
+     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx130003-HTDmeL4RGeJ4.png",
+     "link": "https://anilist.co/anime/130003"
+    },
+    {
+     "titleId": "anilist:132126",
+     "kind": "anime",
+     "title": "Sonny Boy",
+     "sub": null,
+     "meta": "2021 · TV · 12 EPS",
+     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx132126-4ugVjXMQLAps.png",
+     "link": "https://anilist.co/anime/132126"
+    }
+   ],
+   "publishedAt": "2026-12-22T09:00:00.000Z",
+   "updatedAt": "2026-12-22T09:00:00.000Z"
+  },
+  {
+   "id": "00000002-2222-4222-8222-222222222222",
+   "slug": "cocok-untuk-malam-hujan-00000002",
+   "title": "Cocok untuk malam hujan",
+   "kind": "plain",
+   "showRatings": false,
+   "items": [
+    {
+     "titleId": "anilist:132126",
+     "kind": "anime",
+     "title": "Sonny Boy",
+     "sub": null,
+     "meta": "2021 · TV · 12 EPS",
+     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx132126-4ugVjXMQLAps.png",
+     "link": "https://anilist.co/anime/132126"
+    },
+    {
+     "titleId": "anilist:130003",
+     "kind": "anime",
+     "title": "Bocchi the Rock!",
+     "sub": null,
+     "meta": "2022 · TV · 12 EPS",
+     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx130003-HTDmeL4RGeJ4.png",
+     "link": "https://anilist.co/anime/130003"
+    },
+    {
+     "titleId": "anilist:128547",
+     "kind": "anime",
+     "title": "Odd Taxi",
+     "sub": null,
+     "meta": "2021 · TV · 13 EPS",
+     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx128547-nNekWTKqmvEi.jpg",
+     "link": "https://anilist.co/anime/128547"
+    },
+    {
+     "titleId": "anilist:437",
+     "kind": "anime",
+     "title": "PERFECT BLUE",
+     "sub": null,
+     "meta": "1998 · MOVIE · 1 EPS",
+     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx437-69NMlXKFeuse.jpg",
+     "link": "https://anilist.co/anime/437"
+    },
+    {
+     "titleId": "anilist:154587",
+     "kind": "anime",
+     "title": "Sousou no Frieren",
+     "sub": "Frieren: Beyond Journey’s End",
+     "meta": "2023 · TV · 28 EPS",
+     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg",
+     "link": "https://anilist.co/anime/154587"
+    },
+    {
+     "titleId": "anilist:101348",
+     "kind": "anime",
+     "title": "VINLAND SAGA",
+     "sub": "Vinland Saga",
+     "meta": "2019 · TV · 24 EPS",
+     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101348-2fhDFPCuMNiz.jpg",
+     "link": "https://anilist.co/anime/101348"
+    }
+   ],
+   "publishedAt": "2026-12-14T09:00:00.000Z",
+   "updatedAt": "2026-12-14T09:00:00.000Z"
+  },
+  {
+   "id": "00000003-2222-4222-8222-222222222222",
+   "slug": "tiga-teratas-tahun-ini-00000003",
+   "title": "Tiga teratas tahun ini",
+   "kind": "ranked",
+   "showRatings": true,
+   "items": [
+    {
+     "titleId": "anilist:154587",
+     "kind": "anime",
+     "title": "Sousou no Frieren",
+     "sub": "Frieren: Beyond Journey’s End",
+     "meta": "2023 · TV · 28 EPS",
+     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg",
+     "link": "https://anilist.co/anime/154587",
+     "rating": 92
+    },
+    {
+     "titleId": "anilist:19",
+     "kind": "anime",
+     "title": "MONSTER",
+     "sub": null,
+     "meta": "2004 · TV · 74 EPS",
+     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx19-gtMC64182sm4.jpg",
+     "link": "https://anilist.co/anime/19",
+     "rating": null
+    },
+    {
+     "titleId": "anilist:128547",
+     "kind": "anime",
+     "title": "Odd Taxi",
+     "sub": null,
+     "meta": "2021 · TV · 13 EPS",
+     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx128547-nNekWTKqmvEi.jpg",
+     "link": "https://anilist.co/anime/128547",
+     "rating": 88
+    }
+   ],
+   "publishedAt": "2026-12-05T09:00:00.000Z",
+   "updatedAt": "2026-12-05T09:00:00.000Z"
+  }
+ ]
+}

@@ -2,6 +2,18 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [2.7.0] - 2026-12-26
+
+### Ditambahkan
+- **List bisa diterbitkan ke blog**, diperbarui, dan ditarik dari halaman List. Pilihan **Sertakan rating** mati secara bawaan; bila dinyalakan, app menyebutkan dulu berapa rating yang berasal dari catatan yang reviewnya tidak diterbitkan.
+- Review dan List yang ditarik lewat app blog tampil sebagai **Disembunyikan di blog**. Pengaturan → Blog punya tombol **Muat ulang status**.
+
+### Diubah
+- **Halaman blog sekarang dibuat oleh app blog; Cinescope hanya mengirim data.** Judul, nama penulis, dan tampilan blog diatur di sana, jadi isian nama blog di Pengaturan dihapus.
+- Repo harus sudah disiapkan app blog. Pengguna blog 2.6.0 perlu menghubungkan ulang di Pengaturan → Blog. Catatan, List, dan token GitHub tidak berubah.
+- Riwayat repo blog tidak lagi memuat judul di pesan commit, dan memakai alamat email noreply GitHub.
+- Saat menarik, app menyebutkan bahwa isi lama masih bisa ditemukan di riwayat repo publik.
+
 ## [2.6.0] - 2026-12-26
 
 ### Ditambahkan

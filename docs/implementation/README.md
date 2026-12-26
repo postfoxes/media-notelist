@@ -25,6 +25,7 @@ Lingkungan uji user: **Windows, PowerShell** (skrip uji ditulis untuk PowerShell
 | 13 | [Film dan TV series](step-13-film-series.md) | F16: TMDB + input manual, series per musim, filter dan statistik per jenis, rilis 2.1.0 | Selesai | 2026-12-21 | [log](logs/step-13-film-series-log.md) |
 | 14 | [Pemain dan kru](step-14-credits.md) | F16: karakter/pemain dan kru di halaman catatan dan judul, dari AniList dan TMDB, rilis 2.2.0 | Selesai | 2026-12-21 | [log](logs/step-14-credits-log.md) |
 | 15 | [Blog publik](step-15-blog.md) | F17: terbitkan review pilihan ke GitHub Pages milik user, rilis 2.6.0 | Menunggu konfirmasi | – | – |
+| 16 | [Cinescope hanya mengirim data blog](step-16-blog-kirim-data.md) | F17: review dan List dikirim sebagai data, halaman dibuat app blog, rating di List hanya bila dipilih, rilis 2.7.0 | Menunggu konfirmasi | – | – |
 
 Status: Belum → Sedang dikerjakan → Menunggu konfirmasi → Selesai.
 

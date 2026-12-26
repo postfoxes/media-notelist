@@ -32,11 +32,12 @@ export function setTmdbToken(token) {
 
 export const hasTmdbToken = () => Boolean(getTmdbToken());
 
-// Public blog (F17, Langkah 15; desain 08). All on this device only and not in backups. The token is sent only
-// to api.github.com by blog.js.
+// Public blog (F17, Langkah 15 and 16; desain 08). All on this device only and not in backups. The token is sent
+// only to api.github.com by blog.js. The blog app shares this origin: its keys (bk.*) are never touched here.
 const GITHUB_KEY = 'cs.githubToken';
-const BLOG_KEY = 'cs.blog';            // { repo: "owner/name", title, hasPages }
-const BLOG_POSTS_KEY = 'cs.blogPosts'; // entry id → { slug, title, publishedAt, key }; rebuilt from the blog itself
+const BLOG_KEY = 'cs.blog';            // { v, repo: "owner/name", title, author, hasPages }; no `v` before 2.7.0
+const BLOG_POSTS_KEY = 'cs.blogPosts'; // entry id → { slug, title, publishedAt, hidden?, key }; rebuilt from the blog itself
+const BLOG_LISTS_KEY = 'cs.blogLists'; // list id → the same plus showRatings
 
 const readJson = key => { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v && typeof v === 'object' ? v : null; } catch { return null; } };
 const writeItem = (key, v) => { try { if (v) localStorage.setItem(key, v); else localStorage.removeItem(key); } catch { /* private mode */ } };
@@ -46,4 +47,6 @@ export const setGithubToken = token => writeItem(GITHUB_KEY, String(token ?? '')
 export const getBlog = () => readJson(BLOG_KEY);
 export const setBlog = v => writeItem(BLOG_KEY, v && JSON.stringify(v));
 export const getBlogPosts = () => readJson(BLOG_POSTS_KEY) || {};
-export const setBlogPosts = v => writeItem(BLOG_POSTS_KEY, JSON.stringify(v));
+export const setBlogPosts = v => writeItem(BLOG_POSTS_KEY, v && JSON.stringify(v));
+export const getBlogLists = () => readJson(BLOG_LISTS_KEY) || {};
+export const setBlogLists = v => writeItem(BLOG_LISTS_KEY, v && JSON.stringify(v));

@@ -77,7 +77,7 @@ function reviewBlock(e) {
 
 /** Delete with confirm, then toast with Urungkan (R6). */
 async function deleteEntry(e) {
-  if (!await confirmDialog({ title: 'Hapus catatan ini?', text: blog.stateOf(e) ? 'Review ini terbit di blog dan tetap bisa dibaca orang lain. Tarik dulu dari blog bila tidak ingin begitu.' : null, confirmLabel: 'Hapus', danger: true })) return;
+  if (!await confirmDialog({ title: 'Hapus catatan ini?', text: blog.stateOf(e) ? 'Data review ini ada di blog dan tetap publik. Tarik dulu dari blog bila tidak ingin begitu.' : null, confirmLabel: 'Hapus', danger: true })) return;
   const { undo } = await entries.remove(e.id);
   location.replace(href('diary'));
   toast('Dihapus.', {

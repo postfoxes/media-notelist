@@ -1,27 +1,27 @@
-// Public blog on the user's own GitHub Pages repository (F17, Langkah 15; desain 08).
-// One publish = one commit made through the Git Data API, so readers never see a half-written site.
+// Sends reviews and lists to the user's blog repository (F17, Langkah 15 and 16; desain 08). Data only:
+// the blog app turns it into pages. One action = one commit made through the Git Data API on top of the
+// latest tree, so files of the blog app come along untouched. Only cinescope/*.json is ever written.
 // The token goes only to api.github.com, in the Authorization header. fetch is injectable for tests.
 import { AppError, ErrorCode } from './errors.js';
-import { getBlog, getGithubToken, getBlogPosts, setBlogPosts, getAuthor } from './prefs.js';
+import { getBlog, setBlog, getGithubToken, setGithubToken, getBlogPosts, setBlogPosts, getBlogLists, setBlogLists } from './prefs.js';
 import {
-  parseRepo, siteUrl, parseSite, foreignFiles, postFromEntry, postKey, withPost, withoutPost, planFiles, DATA_FILE, FONT_FILE,
+  parseRepo, siteUrl, parseSite, parseData, serializeData, identityOf, postFromEntry, postKey, listKey, withRecord, withoutRecord,
+  REVIEWS, LISTS, SITE_FILE,
 } from './logic/blog.js';
 
 export const API = 'https://api.github.com';
 const TIMEOUT_MS = 30_000;
 const TRIES = 3;
 
-const toBase64 = bytes => {
-  let s = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(s);
-};
-const fromBase64 = b64 => new TextDecoder().decode(Uint8Array.from(atob(String(b64).replace(/\s/g, '')), c => c.charCodeAt(0)));
+const unusable = msg => new AppError(ErrorCode.BLOG_REPO_UNUSABLE, msg);
+function fromBase64(b64) {
+  const bytes = Uint8Array.from(atob(String(b64).replace(/\s/g, '')), c => c.charCodeAt(0));
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { throw unusable('Data di repo blog rusak. Blog tidak diubah.'); }
+}
 
 export function createBlogClient({
   fetch: doFetch = (...a) => globalThis.fetch(...a),
   isOnline = () => navigator.onLine !== false,
-  loadFont = async () => new Uint8Array(await (await globalThis.fetch('./fonts/archivo-latin-var.woff2')).arrayBuffer()),
   now = () => new Date().toISOString(),
 } = {}) {
   /** One API call. `ok` lists statuses besides 2xx that the caller handles itself. */
@@ -47,112 +47,176 @@ export function createBlogClient({
     if (limited) throw new AppError(ErrorCode.RATE_LIMITED, 'GitHub membatasi permintaan. Coba lagi beberapa menit lagi.');
     if (res.status === 401) throw new AppError(ErrorCode.BLOG_TOKEN_INVALID);
     if (res.status === 403) throw new AppError(ErrorCode.BLOG_TOKEN_INVALID, 'Token tidak boleh menulis ke repo ini. Beri izin Contents: Read and write.');
-    if (res.status === 404) throw new AppError(ErrorCode.BLOG_REPO_UNUSABLE, 'Repo tidak ditemukan, atau token tidak punya akses ke repo itu.');
+    if (res.status === 404) throw unusable('Repo tidak ditemukan, atau token tidak punya akses ke repo itu.');
     throw new AppError(ErrorCode.UPSTREAM_ERROR, 'GitHub sedang bermasalah. Coba lagi nanti.', { status: res.status });
   }
 
-  /** Current state of the repository: branch head and the blog in it (site is null when there is none yet). */
+  /** Current state of the repository. Refuses one that the blog app did not prepare. */
   async function read(token, repo) {
     const r = `/repos/${repo.owner}/${repo.name}`;
     const info = (await call(token, 'GET', r)).data;
-    if (info.private) throw new AppError(ErrorCode.BLOG_REPO_UNUSABLE, 'Repo blog harus publik supaya bisa dibaca orang lain.');
-    if (info.archived) throw new AppError(ErrorCode.BLOG_REPO_UNUSABLE, 'Repo ini diarsipkan, jadi tidak bisa ditulis.');
+    if (info.private) throw unusable('Repo blog harus publik supaya bisa dibaca orang lain.');
+    if (info.archived) throw unusable('Repo ini diarsipkan, jadi tidak bisa ditulis.');
     const branch = info.default_branch || 'main';
     const ref = await call(token, 'GET', `${r}/git/ref/heads/${encodeURIComponent(branch)}`, null, [404, 409]);
-    if (ref.status !== 200) return { r, branch, head: null, tree: null, names: [], site: null, hasPages: Boolean(info.has_pages) };
+    if (ref.status !== 200) throw unusable('Repo ini belum disiapkan oleh app blog.');   // empty repository
     const head = ref.data.object.sha;
     const tree = (await call(token, 'GET', `${r}/git/commits/${head}`)).data.tree.sha;
-    const list = (await call(token, 'GET', `${r}/git/trees/${tree}`)).data.tree;
-    const names = list.map(x => x.path);
-    const foreign = foreignFiles(names);
-    if (foreign.length) throw new AppError(ErrorCode.BLOG_REPO_UNUSABLE, `Repo ini sudah berisi hal lain (${foreign.slice(0, 3).join(', ')}). Pakai repo baru khusus blog.`);
-    const file = list.find(x => x.path === DATA_FILE);
-    const site = file ? parseSite(fromBase64((await call(token, 'GET', `${r}/git/blobs/${file.sha}`)).data.content)) : null;
-    return { r, branch, head, tree, names, site, hasPages: Boolean(info.has_pages) };
+
+    const folder = async sha => {
+      const t = (await call(token, 'GET', `${r}/git/trees/${sha}`)).data;
+      if (t.truncated) throw unusable('Isi repo blog terlalu banyak untuk dibaca. Blog tidak diubah.');
+      return new Map(t.tree.map(x => [x.path, x]));
+    };
+    const root = await folder(tree);
+    /** Text of "folder/name", or null when it is not there. */
+    const file = async path => {
+      const [dir, name] = path.split('/');
+      const d = root.get(dir);
+      if (d && d.type !== 'tree') throw unusable(`"${dir}" di repo blog bukan folder. Blog tidak diubah.`);
+      const f = d && (await folder(d.sha)).get(name);
+      if (!f) return null;
+      if (f.type !== 'blob') throw unusable(`"${path}" di repo blog bukan file. Blog tidak diubah.`);
+      return fromBase64((await call(token, 'GET', `${r}/git/blobs/${f.sha}`)).data.content);
+    };
+    const site = parseSite(await file(SITE_FILE));
+    const reviews = parseData(REVIEWS, await file(REVIEWS.path));
+    const lists = parseData(LISTS, await file(LISTS.path));
+    return { r, branch, head, tree, site, reviews, lists, hasPages: Boolean(info.has_pages) };
   }
 
-  /** Read the blog, change it with `edit`, and write the result as one commit. Starts over when the branch moved meanwhile. */
-  async function commit(token, repo, meta, message, edit) {
+  /**
+   * Read the blog, change one file with `edit`, and write it as one commit. Starts over from reading when
+   * the branch moved meanwhile. `edit(data)` returns the new data, or null when there is nothing to do.
+   */
+  async function commit(token, repo, type, message, edit) {
+    const slot = type === REVIEWS ? 'reviews' : 'lists';
+    let who = null;
     for (let i = 1; ; i++) {
-      let s = await read(token, repo);
-      if (!s.head) {   // an empty repository has no branch to build on
-        await call(token, 'PUT', `${s.r}/contents/README.md`, { message: 'Mulai blog', content: toBase64(new TextEncoder().encode('# Blog review\n\nDiisi otomatis oleh Cinescope.\n')) });
-        s = await read(token, repo);
-        if (!s.head) throw new AppError(ErrorCode.UPSTREAM_ERROR, 'Repo blog belum siap. Coba lagi sebentar lagi.');
+      const s = await read(token, repo);
+      const next = edit(s[slot]);
+      if (!next) return s;
+      const content = serializeData(type, next);
+      if (!who) {
+        who = identityOf((await call(token, 'GET', '/user')).data);
+        if (!who) throw new AppError(ErrorCode.UPSTREAM_ERROR, 'Akun GitHub tidak bisa dikenali. Blog tidak diubah.');
       }
-      const next = { ...edit(s.site || { posts: [] }), ...meta };
-      const { write, remove } = planFiles(s.site, next, siteUrl(repo));
-      const files = [
-        ...write.map(f => ({ path: f.path, mode: '100644', type: 'blob', content: f.content })),
-        ...remove.map(path => ({ path, mode: '100644', type: 'blob', sha: null })),
-      ];
-      if (!s.names.includes(FONT_FILE)) {
-        const blob = (await call(token, 'POST', `${s.r}/git/blobs`, { content: toBase64(await loadFont()), encoding: 'base64' })).data;
-        files.push({ path: FONT_FILE, mode: '100644', type: 'blob', sha: blob.sha });
-      }
-      const tree = (await call(token, 'POST', `${s.r}/git/trees`, { base_tree: s.tree, tree: files })).data.sha;
-      const made = (await call(token, 'POST', `${s.r}/git/commits`, { message, tree, parents: [s.head] })).data.sha;
+      const tree = (await call(token, 'POST', `${s.r}/git/trees`, { base_tree: s.tree, tree: [{ path: type.path, mode: '100644', type: 'blob', content }] })).data.sha;
+      const made = (await call(token, 'POST', `${s.r}/git/commits`, { message, tree, parents: [s.head], author: who, committer: who })).data.sha;
       const moved = await call(token, 'PATCH', `${s.r}/git/refs/heads/${encodeURIComponent(s.branch)}`, { sha: made, force: false }, [409, 422]);
-      if (moved.status === 200) return next;
+      if (moved.status === 200) return { ...s, [slot]: next };
       if (i >= TRIES) throw new AppError(ErrorCode.UPSTREAM_ERROR, 'Blog sedang diubah dari tempat lain. Coba lagi.');
     }
   }
 
+  // Messages are general on purpose: the history is public and stays after something is taken down.
+  const put = (type, message) => (token, repo, record) => commit(token, repo, type, message, data => withRecord(type, data, record, now()));
+  const drop = (type, message) => (token, repo, id) => commit(token, repo, type, message,
+    data => (data[type.key].some(x => x.id === id) ? withoutRecord(type, data, id) : null));
+
   return {
+    read,
     /**
      * Check token and repository before they are saved. Writing one unused blob is the only way to learn
      * whether the token may write; it is not part of any commit.
      */
     async test(token, repo) {
       const s = await read(token, repo);
-      await call(token, 'POST', `${s.r}/git/blobs`, { content: 'cinescope', encoding: 'utf-8' }, [409]);   // 409: empty repository
-      return { posts: s.site?.posts || [], title: s.site?.title || '', hasPages: s.hasPages };
+      await call(token, 'POST', `${s.r}/git/blobs`, { content: '', encoding: 'utf-8' });
+      return s;
     },
-    publish: (token, repo, meta, post) => commit(token, repo, meta, `Terbitkan: ${post.title}`.slice(0, 120), site => withPost(site, post, now())),
-    unpublish: (token, repo, meta, id) => commit(token, repo, meta, 'Tarik satu review', site => withoutPost(site, id)),
+    publishReview: put(REVIEWS, 'Perbarui review'),
+    unpublishReview: drop(REVIEWS, 'Tarik review'),
+    publishList: put(LISTS, 'Perbarui List'),
+    unpublishList: drop(LISTS, 'Tarik List'),
   };
 }
 
 const client = createBlogClient();
 
+// ---------- the blog of this device ----------
+
+// `v` marks a connection to a repository of the blog app. Settings saved by 2.6.0 have none: that version made
+// the pages itself, in a repository this version refuses, so the user connects again (the token is kept).
+const CONNECTION = 2;
+const connection = () => { const b = getBlog(); return b?.v === CONNECTION && parseRepo(b.repo) ? b : null; };
+
+/** Settings left by 2.6.0, or null. */
+export const oldConnection = () => { const b = getBlog(); return b && !connection() ? b : null; };
+export const isSet = () => Boolean(connection() && getGithubToken());
+export const blogUrl = () => { const b = connection(); return b ? siteUrl(parseRepo(b.repo)) : null; };
+
 // What is on the blog, remembered on this device so pages can show it without asking GitHub.
-export function remember(posts) {
-  setBlogPosts(Object.fromEntries(posts.map(p => [p.id, { slug: p.slug, title: p.title, publishedAt: p.publishedAt, key: postKey(p) }])));
+function remember(repo, s) {
+  const table = (records, hidden, extra) => Object.fromEntries(records.map(x => [x.id, { slug: x.slug, title: x.title, publishedAt: x.publishedAt, ...(hidden.has(x.id) ? { hidden: true } : {}), ...extra(x) }]));
+  setBlog({ v: CONNECTION, repo: `${repo.owner}/${repo.name}`, title: s.site.title, author: s.site.author, hasPages: s.hasPages });
+  setBlogPosts(table(s.reviews.posts, s.site.hidden.reviews, p => ({ key: postKey(p) })));
+  setBlogLists(table(s.lists.lists, s.site.hidden.lists, l => ({ key: listKey(l), showRatings: l.showRatings })));
 }
 
-function config() {
-  const blog = getBlog();
-  const repo = parseRepo(blog?.repo);
-  const token = getGithubToken();
-  if (!repo || !token) throw new AppError(ErrorCode.BLOG_NOT_SET);
-  return { repo, token, meta: { title: blog.title, author: getAuthor() } };
+// One at a time, so an older answer never replaces what a newer one remembered.
+let queue = Promise.resolve();
+let readAt = 0;
+function run(action) {
+  const job = queue.then(async () => {
+    const b = connection();
+    const token = getGithubToken();
+    if (!b || !token) throw new AppError(ErrorCode.BLOG_NOT_SET);
+    const repo = parseRepo(b.repo);
+    const s = await action(token, repo);
+    if (connection()?.repo === b.repo) { remember(repo, s); readAt = Date.now(); }   // not when disconnected meanwhile
+  });
+  queue = job.catch(() => {});
+  return job;
 }
 
-export const isSet = () => Boolean(parseRepo(getBlog()?.repo) && getGithubToken());
-export const blogUrl = () => { const r = parseRepo(getBlog()?.repo); return r ? siteUrl(r) : null; };
-export const test = (token, repo) => client.test(token, repo);
+/** Check and save the connection. An empty token means the one already stored. */
+export async function connect(token, repo) {
+  const s = await client.test(token, repo);
+  setGithubToken(token);
+  remember(repo, s);
+  readAt = Date.now();
+  return { reviews: s.reviews.posts.length, lists: s.lists.lists.length };
+}
+
+export function disconnect() { setGithubToken(''); setBlog(null); setBlogPosts(null); setBlogLists(null); }
+
+/** Read the blog again: it may have changed from another device, or been hidden in the blog app. */
+export const refresh = () => run(client.read);
+const FRESH_MS = 60_000;
+export const isStale = () => isSet() && Date.now() - readAt > FRESH_MS;
+
+function state(map, id, dir) {
+  const p = map[id];
+  const base = blogUrl();
+  return p && base ? { ...p, id, hidden: Boolean(p.hidden), url: `${base}${dir}/${p.slug}/` } : null;
+}
+const all = (map, dir) => Object.keys(map).map(id => state(map, id, dir)).filter(Boolean).sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1));
 
 /** Blog state of an entry: null when not published, else its address and whether the diary has newer text. */
 export function stateOf(entry) {
-  const p = getBlogPosts()[entry.id];
-  const base = blogUrl();
-  if (!p || !base) return null;
-  return { url: `${base}r/${p.slug}/`, publishedAt: p.publishedAt, changed: p.key !== postKey(postFromEntry(entry)) };
+  const s = state(getBlogPosts(), entry.id, 'r');
+  return s && { ...s, changed: s.key !== postKey(postFromEntry(entry)) };
 }
+export const listState = id => state(getBlogLists(), id, 'l');
 
-/** Everything on the blog, newest first, including reviews whose entry was deleted. */
-export const published = () => Object.entries(getBlogPosts())
-  .map(([id, p]) => ({ id, ...p, url: `${blogUrl()}r/${p.slug}/` }))
-  .sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1));
+/** Can readers see the review of this entry? */
+export const isPublic = entryId => { const s = state(getBlogPosts(), entryId, 'r'); return Boolean(s) && !s.hidden; };
+
+/** Everything on the blog, newest first, including records that were deleted in the app. */
+export const publishedReviews = () => all(getBlogPosts(), 'r');
+export const publishedLists = () => all(getBlogLists(), 'l');
 
 export async function publish(entry) {
   const post = postFromEntry(entry);
   if (!post.review) throw new AppError(ErrorCode.VALIDATION_FAILED, 'Tulis review dulu sebelum menerbitkan.');
-  const { token, repo, meta } = config();
-  remember((await client.publish(token, repo, meta, post)).posts);
+  await run((token, repo) => client.publishReview(token, repo, post));
 }
+export const unpublish = id => run((token, repo) => client.unpublishReview(token, repo, id));
 
-export async function unpublish(id) {
-  const { token, repo, meta } = config();
-  remember((await client.unpublish(token, repo, meta, id)).posts);
+/** @param {object} list from listFromRanking() */
+export async function publishList(list) {
+  if (!list.items.length) throw new AppError(ErrorCode.VALIDATION_FAILED, 'Tambahkan judul dulu.');
+  await run((token, repo) => client.publishList(token, repo, list));
 }
+export const unpublishList = id => run((token, repo) => client.unpublishList(token, repo, id));

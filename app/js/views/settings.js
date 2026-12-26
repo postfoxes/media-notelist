@@ -308,7 +308,7 @@ export function settingsView() {
     section('Film & series (TMDB)', tmdbBox),
     section('Kartu & slide',
       h('div', { class: 'field' }, h('label', { for: 'set-author', class: 'field-label' }, 'Nama di kartu'), author),
-      h('p', { class: 'set-note' }, 'Tampil di kartu Story, slide pembuka dan penutup ulasan panjang, serta blog.'),
+      h('p', { class: 'set-note' }, 'Tampil di kartu Story, slide pembuka, dan slide penutup ulasan panjang.'),
       authorMsg),
     section('Blog', blogSettings()),
     section('Backup',

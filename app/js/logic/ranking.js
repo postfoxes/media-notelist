@@ -56,7 +56,7 @@ export function removedIds(before, after) {
 
 /**
  * Candidates for a list: every title in the collection with its latest rating, best first.
- * @param {Array<{titleId:string, rating:number|null, watchedOn:string, createdAt:number}>} entries
+ * @param {Array<{id:string, titleId:string, rating:number|null, watchedOn:string, createdAt:number}>} entries
  */
 export function candidates(entries) {
   const best = new Map();
@@ -65,7 +65,7 @@ export function candidates(entries) {
     if (!prev || e.watchedOn > prev.watchedOn || (e.watchedOn === prev.watchedOn && e.createdAt > prev.createdAt)) best.set(e.titleId, e);
   }
   return [...best.values()]
-    .map(e => ({ titleId: e.titleId, rating: e.rating, watchedOn: e.watchedOn }))
+    .map(e => ({ titleId: e.titleId, entryId: e.id, rating: e.rating, watchedOn: e.watchedOn }))
     .sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1) || (b.watchedOn > a.watchedOn ? 1 : b.watchedOn < a.watchedOn ? -1 : 0));
 }
 

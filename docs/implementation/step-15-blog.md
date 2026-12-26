@@ -2,6 +2,8 @@ Status: MENUNGGU KONFIRMASI
 
 # Langkah 15 — Blog publik
 
+> Sejak 2.7.0, halaman blog dibuat oleh app blog dan Cinescope hanya mengirim data: lihat [Langkah 16](step-16-blog-kirim-data.md). Bagian di bawah menjelaskan versi 2.6.0.
+
 Permintaan user (2026-12-26): review pendek (bukan ulasan panjang) bisa dibaca orang lain di tempat seperti blog. User memilih blog publik yang terisi langsung dari app, dibanding berbagi sebagai teks.
 
 ## Cara kerja
