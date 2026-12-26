@@ -6,6 +6,7 @@ import { listErrors, clearErrors, errorsAsText, logError, LOG_MAX } from '../err
 import { confirmDialog, toast } from './ui.js';
 import { getAuthor, setAuthor, AUTHOR_MAX, getTmdbToken, setTmdbToken } from '../prefs.js';
 import { tmdb, isTokenShape } from '../tmdb.js';
+import { blogSettings } from './blog.js';
 import * as credits from '../credits.js';
 import { APP_VERSION } from '../../version.js';
 import { pwaState, onPwaChange, promptInstall, checkForUpdate, applyUpdate, isIos } from '../pwa.js';
@@ -307,8 +308,9 @@ export function settingsView() {
     section('Film & series (TMDB)', tmdbBox),
     section('Kartu & slide',
       h('div', { class: 'field' }, h('label', { for: 'set-author', class: 'field-label' }, 'Nama di kartu'), author),
-      h('p', { class: 'set-note' }, 'Tampil di kartu Story serta slide pembuka dan penutup ulasan panjang.'),
+      h('p', { class: 'set-note' }, 'Tampil di kartu Story, slide pembuka dan penutup ulasan panjang, serta blog.'),
       authorMsg),
+    section('Blog', blogSettings()),
     section('Backup',
       h('p', { class: 'set-lead' }, 'Semua catatan hanya ada di perangkat ini. Simpan file backup di tempat lain supaya tidak hilang saat data browser terhapus.'),
       lastBackup,

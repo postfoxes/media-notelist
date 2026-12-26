@@ -29,12 +29,13 @@ flowchart TB
       storycard["storycard<br/>(Canvas 2D 1080×1920)"]
       slidesm["slides + longreviews<br/>(carousel 1080×1920, maks 20)"]
       share["share<br/>(Web Share / unduh PNG, banyak file)"]
+      blogm["blog<br/>(terbitkan / tarik review, satu commit)"]
       backup["backup<br/>(ekspor/impor JSON berversi)"]
     end
     subgraph data["Penyimpanan lokal"]
       direction LR
       idb[("IndexedDB cinescope v5<br/>(titles, entries, longReviews, rankings, credits, meta)")]
-      ls[("localStorage<br/>(preferensi, token TMDB, log error)")]
+      ls[("localStorage<br/>(preferensi, token TMDB & GitHub, log error)")]
       swc[("Cache service worker<br/>(app shell, cover)")]
     end
     sw["Service worker<br/>(offline, cache cover)"]
@@ -46,6 +47,8 @@ flowchart TB
     cdn["AniList CDN<br/>(gambar cover, CORS)"]
     tmdbapi["TMDB API<br/>(cari film & series, musim)"]
     tmdbcdn["TMDB CDN<br/>(poster, CORS)"]
+    ghapi["GitHub REST API<br/>(repo blog milik user)"]
+    blogsite["Blog publik<br/>(GitHub Pages, tanpa skrip)"]
     pages["GitHub Pages<br/>(hosting statis HTTPS)"]
     impfile[/"File backup JSON<br/>(Drive / Files)"/]
   end
@@ -56,6 +59,8 @@ flowchart TB
     ig["Instagram<br/>(editor Story)"]
     tt["TikTok<br/>(postingan foto)"]
   end
+
+  reader(["Pembaca blog<br/>(siapa saja)"])
 
   gha["GitHub Actions<br/>(tes, cek keamanan, deploy app/)"]
 
@@ -76,6 +81,10 @@ flowchart TB
   lrview -->|PNG bernomor| share
   setting -->|ekspor / impor| backup
   setting -->|preferensi, log| ls
+  editor -->|review pilihan| blogm
+  blogm <-->|Git Data + token user| ghapi
+  ghapi -->|commit, deploy| blogsite
+  blogsite -->|baca| reader
 
   entries -->|transaksi readwrite| idb
   backup -->|baca / tulis semua store| idb

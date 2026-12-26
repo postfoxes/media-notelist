@@ -24,7 +24,7 @@ export function routeShape(hash = location.hash) {
 }
 
 /** Never keep a token in the log, whatever an error message carries (S8; TMDB token, Langkah 13). */
-export const redact = s => s.replace(/Bearer\s+\S+/gi, 'Bearer [token]').replace(/eyJ[\w-]{8,}\.[\w-]+\.[\w-]+/g, '[token]');
+export const redact = s => s.replace(/Bearer\s+\S+/gi, 'Bearer [token]').replace(/github_pat_\w+/g, '[token]').replace(/eyJ[\w-]{8,}\.[\w-]+\.[\w-]+/g, '[token]');
 
 export function logError(err, { where } = {}) {
   try {

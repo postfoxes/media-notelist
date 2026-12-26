@@ -31,3 +31,19 @@ export function setTmdbToken(token) {
 }
 
 export const hasTmdbToken = () => Boolean(getTmdbToken());
+
+// Public blog (F17, Langkah 15; desain 08). All on this device only and not in backups. The token is sent only
+// to api.github.com by blog.js.
+const GITHUB_KEY = 'cs.githubToken';
+const BLOG_KEY = 'cs.blog';            // { repo: "owner/name", title, hasPages }
+const BLOG_POSTS_KEY = 'cs.blogPosts'; // entry id → { slug, title, publishedAt, key }; rebuilt from the blog itself
+
+const readJson = key => { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v && typeof v === 'object' ? v : null; } catch { return null; } };
+const writeItem = (key, v) => { try { if (v) localStorage.setItem(key, v); else localStorage.removeItem(key); } catch { /* private mode */ } };
+
+export function getGithubToken() { try { return localStorage.getItem(GITHUB_KEY) || ''; } catch { return ''; } }
+export const setGithubToken = token => writeItem(GITHUB_KEY, String(token ?? '').trim());
+export const getBlog = () => readJson(BLOG_KEY);
+export const setBlog = v => writeItem(BLOG_KEY, v && JSON.stringify(v));
+export const getBlogPosts = () => readJson(BLOG_POSTS_KEY) || {};
+export const setBlogPosts = v => writeItem(BLOG_POSTS_KEY, JSON.stringify(v));
