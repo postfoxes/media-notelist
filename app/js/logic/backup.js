@@ -100,7 +100,7 @@ function cleanLongReview(raw, entryIds) {
     // validateLongReview copies only known fields into new objects.
     data = validateLongReview({
       mode: own(raw, 'mode'), hook: own(raw, 'hook') ?? '', pullQuote: own(raw, 'pullQuote') ?? '',
-      theme: own(raw, 'theme'), sections: own(raw, 'sections') ?? [], slides: own(raw, 'slides') ?? [],
+      theme: own(raw, 'theme'), format: own(raw, 'format'), sections: own(raw, 'sections') ?? [], slides: own(raw, 'slides') ?? [],
     });
   } catch (err) {
     if (err instanceof AppError) return { id: entryId, reason: Object.keys(err.details?.fields || {}).join(', ') || 'tidak valid' };

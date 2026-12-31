@@ -114,9 +114,9 @@ function byline(ctx, name, x, y, maxW, color, size, align = 'right') {
   return caps(ctx, t, x, y, color, size, align);
 }
 
-function background(ctx, c, theme, bmp, veil = 0.66) {
+function background(ctx, c, theme, bmp, veil = 0.66, height = CARD_H) {
   ctx.fillStyle = c.bg;
-  ctx.fillRect(0, 0, CARD_W, CARD_H);
+  ctx.fillRect(0, 0, CARD_W, height);
   if (theme === 'cover' && bmp) {
     // Cheap cross-browser blur: shrink to a tiny canvas, then scale back up with smoothing.
     const tiny = document.createElement('canvas');
@@ -124,8 +124,8 @@ function background(ctx, c, theme, bmp, veil = 0.66) {
     tiny.getContext('2d').drawImage(bmp, 0, 0, 18, 24);
     ctx.save();
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(tiny, -80, -80, CARD_W + 160, CARD_H + 160);
-    ctx.globalAlpha = veil; ctx.fillStyle = c.bg; ctx.fillRect(0, 0, CARD_W, CARD_H);
+    ctx.drawImage(tiny, -80, -80, CARD_W + 160, height + 160);
+    ctx.globalAlpha = veil; ctx.fillStyle = c.bg; ctx.fillRect(0, 0, CARD_W, height);
     ctx.restore();
   }
 }

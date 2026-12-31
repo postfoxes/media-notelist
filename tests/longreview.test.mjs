@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import {
   validateLongReview, isEmptyLongReview, bodyLines, paginateLines, planSlides, slideFileName,
   slideFit, sectionsToSlides, isShareable,
-  HOOK_MAX, SECTIONS_MAX, SLIDE_ITEMS_MAX, LINES_WITH_HEADING, LINES_PER_SLIDE,
+  HOOK_MAX, SECTIONS_MAX, SLIDE_ITEMS_MAX, FORMATS, BODY_LINE,
 } from '../app/js/logic/longreview.js';
+
+const { lines: LINES_PER_SLIDE, linesWithHeading: LINES_WITH_HEADING } = FORMATS['9:16'];
 
 const mono = s => s.length * 20; // 20 px per character: a 832 px line holds 41 characters
 const sec = (title, body, extra = {}) => ({ title, body, rating: null, spoiler: false, ...extra });
@@ -133,4 +135,46 @@ test('sectionsToSlides splits each section like the automatic layout and every s
 
 test('isEmptyLongReview looks at own slides too', () => {
   assert.ok(!isEmptyLongReview({ hook: '', pullQuote: '', sections: [], slides: [own('', 'isi')] }));
+});
+
+test('format: old or unknown values fall back to 9:16, 3:4 is kept', () => {
+  const base = { hook: '', pullQuote: '', sections: [] };
+  for (const format of [undefined, null, '1:1', 'toString', 34]) assert.equal(validateLongReview({ ...base, format }).format, '9:16');
+  assert.equal(validateLongReview({ ...base, format: '3:4' }).format, '3:4');
+  assert.equal(FORMATS['9:16'].height, 1920);
+  assert.equal(FORMATS['3:4'].height, 1440);
+});
+
+test('3:4 slides use their own line width and capacity, and lose no words', () => {
+  const f = FORMATS['3:4'];
+  const r = validateLongReview({ hook: '', pullQuote: '', format: '3:4', sections: [sec('Cerita', longText(40))] });
+  const parts = planSlides(r, mono).filter(x => x.kind === 'section');
+  assert.ok(parts.length >= 2);
+  assert.ok(parts[0].lines.length <= f.linesWithHeading && parts.slice(1).every(p => p.lines.length <= f.lines));
+  const all = parts.flatMap(p => p.lines);
+  assert.ok(all.every(l => mono(l) <= f.bodyW) && all.some(l => mono(l) > FORMATS['9:16'].bodyW));
+  assert.equal(all.join(' ').split(/\s+/).filter(Boolean).length, longText(40).split(' ').length);
+  const own = sectionsToSlides(r.sections, mono, () => 'p', '3:4');
+  assert.ok(own.every(s => slideFit(s, mono, '3:4').over === 0));
+});
+
+test('own slides that fit 9:16 still fit 3:4; a full 3:4 slide is flagged in 9:16', () => {
+  for (let n = 1; n < 25; n++) for (const title of ['', 'Judul']) {
+    const s = own(title, longText(n));
+    if (!slideFit(s, mono, '9:16').over) assert.equal(slideFit(s, mono, '3:4').over, 0);
+  }
+  const full = Array.from({ length: 17 }, () => 'x'.repeat(43)).join(' ');
+  const plan = format => planSlides(validateLongReview({ mode: 'slides', hook: '', pullQuote: '', sections: [], format, slides: [own('', full)] }), mono);
+  assert.ok(isShareable(plan('3:4')));
+  assert.ok(!isShareable(plan('9:16')));
+});
+
+test('a full 3:4 body stays above the bottom margin', () => {
+  const f = FORMATS['3:4'];
+  assert.ok(f.top + 70 + 60 + f.lines * BODY_LINE <= f.bottom);
+});
+
+test('slideFileName marks 3:4 images so both sizes can sit in one gallery', () => {
+  assert.equal(slideFileName('cinescope-a-2026-12-01.png', 2, '3:4'), 'cinescope-a-2026-12-01-3x4-02.png');
+  assert.equal(slideFileName('cinescope-a-2026-12-01.png', 2, '9:16'), 'cinescope-a-2026-12-01-02.png');
 });

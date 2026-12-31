@@ -7,7 +7,7 @@ import { animeToTitle, entryToV5 } from '../app/js/logic/migrate.js';
 const TODAY = '2026-12-21';
 const anime = (id, extra = {}) => ({ id, title: { romaji: `Anime ${id}`, english: null, native: null }, year: 2023, season: 'FALL', format: 'TV', episodes: 12, genres: ['Drama'], cover: { medium: null, large: null, color: '#112233' }, fetchedAt: 1000, ...extra });
 const entry = (id, animeId, extra = {}) => ({ id, animeId, rating: 80, status: 'completed', watchedOn: '2026-12-01', liked: false, rewatch: false, review: 'Bagus.', spoiler: false, createdAt: 5000, updatedAt: 5000, ...extra });
-const longReview = (entryId, extra = {}) => ({ entryId, mode: 'sections', hook: 'Pembuka', pullQuote: '', theme: 'dark', sections: [{ id: 's1', title: 'Cerita', body: 'Isi.', rating: 90, spoiler: false }], slides: [], createdAt: 6000, updatedAt: 6000, ...extra });
+const longReview = (entryId, extra = {}) => ({ entryId, mode: 'sections', hook: 'Pembuka', pullQuote: '', theme: 'dark', format: '3:4', sections: [{ id: 's1', title: 'Cerita', body: 'Isi.', rating: 90, spoiler: false }], slides: [], createdAt: 6000, updatedAt: 6000, ...extra });
 const file = (data, extra = {}) => JSON.stringify({ format: BACKUP_FORMAT, schemaVersion: 3, appVersion: '0.7.0', exportedAt: '2026-12-21T09:00:00+07:00', data, ...extra });
 const parse = (text, v = 5) => parseBackup(text, { schemaVersion: v, today: TODAY });
 // What a v1–v4 record becomes after import (same conversion as the v5 migration).

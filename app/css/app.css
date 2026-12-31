@@ -314,8 +314,8 @@ main:focus-visible { outline: none; }   /* focus moves here on every route chang
 .lr-own-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .lr-lines { font-stretch: 125%; font-weight: 700; font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
 .lr-lines.is-over { color: var(--curtain); }
-.lr-thumb { display: block; width: 108px; height: 192px; border-radius: 4px; background: var(--screen-2); box-shadow: 0 10px 24px -14px rgb(0 0 0 / .6); }
-@media (max-width: 380px) { .lr-own-body { grid-template-columns: 1fr 84px; } .lr-thumb { width: 84px; height: 149px; } }
+.lr-thumb { display: block; width: 108px; height: auto; aspect-ratio: 9 / 16; border-radius: 4px; background: var(--screen-2); box-shadow: 0 10px 24px -14px rgb(0 0 0 / .6); }
+@media (max-width: 380px) { .lr-own-body { grid-template-columns: 1fr 84px; } .lr-thumb { width: 84px; } }
 
 /* ---------- Carousel preview (Langkah 06) ---------- */
 .slides { display: grid; gap: 24px; }
@@ -323,6 +323,7 @@ main:focus-visible { outline: none; }   /* focus moves here on every route chang
 .slides-strip:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
 .slide { margin: 0; scroll-snap-align: start; display: grid; gap: 6px; }
 .slide-img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; background: var(--screen-2); box-shadow: 0 16px 40px -20px rgb(0 0 0 / .55); }
+.slide-img.is-3x4, .lr-thumb.is-3x4 { aspect-ratio: 3 / 4; }
 .slide-img:not([src]) { animation: pulse 1.2s ease-in-out infinite alternate; }
 .slide figcaption { font-stretch: 125%; font-weight: 700; font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
 .slides .story-side { max-width: 480px; }

@@ -1,4 +1,4 @@
-// #/catatan/<id>/ulasan/slide: carousel preview, theme, Bagikan / Unduh semua (Langkah 06).
+// #/catatan/<id>/ulasan/slide: carousel preview, image size, theme, Bagikan / Unduh semua (Langkah 06).
 import { h, icon, mount } from '../dom.js';
 import { href } from '../router.js';
 import * as entries from '../entries.js';
@@ -7,11 +7,12 @@ import { ErrorCode } from '../errors.js';
 import { plan, renderAll } from '../slides.js';
 import { THEMES } from '../storycard.js';
 import { canShareFiles, shareFile, downloadAll } from '../share.js';
-import { validateLongReview, SLIDES_MAX, isShareable } from '../logic/longreview.js';
+import { validateLongReview, SLIDES_MAX, isShareable, FORMATS, SLIDE_W, formatOf } from '../logic/longreview.js';
 import { toast } from './ui.js';
 import { displayTitle } from '../logic/titles.js';
 
 const THEME_LABEL = { cover: 'Warna cover', dark: 'Gelap', light: 'Terang' };
+const FORMAT_LABEL = { '9:16': '9:16 (vertikal)', '3:4': '3:4 (1080×1440)' };
 
 export function slidesView({ entryId }) {
   const body = h('div', { class: 'slides' }, h('p', { class: 'msg' }, 'Memuat…'));
@@ -38,15 +39,21 @@ export function slidesView({ entryId }) {
         h('input', { type: 'radio', name: 'slide-theme', value: t, id: `st-${t}`, checked: t === theme }),
         h('span', null, THEME_LABEL[t]))));
 
+    const formats = h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Ukuran gambar' },
+      Object.keys(FORMATS).map(f => h('label', null,
+        h('input', { type: 'radio', name: 'slide-format', value: f, id: `sf-${f.replace(':', 'x')}`, checked: f === review.format }),
+        h('span', null, FORMAT_LABEL[f]))));
+
     const release = () => { urls.forEach(u => URL.revokeObjectURL(u)); urls = []; };
 
     async function draw() {
       const my = ++busy;
       files = null; shareBtn.disabled = dlBtn.disabled = true;
+      const { height } = formatOf(review.format);
       const slides = await plan(review);
       if (my !== busy) return;
       release();
-      const imgs = slides.map(s => h('img', { class: 'slide-img', width: 1080, height: 1920, alt: `Slide ${s.index} dari ${s.total}` }));
+      const imgs = slides.map(s => h('img', { class: review.format === '3:4' ? 'slide-img is-3x4' : 'slide-img', width: SLIDE_W, height, alt: `Slide ${s.index} dari ${s.total}` }));
       mount(strip, imgs.map((img, i) => h('figure', { class: 'slide' }, img, h('figcaption', null, `${i + 1}/${slides.length}`))));
       const full = slides.filter(s => s.overflow).map(s => s.index);
       const blocked = !isShareable(slides);
@@ -72,18 +79,15 @@ export function slidesView({ entryId }) {
         shareBtn.hidden = !canShare;
         dlBtn.className = canShare ? 'btn btn-ghost btn-wide' : 'btn btn-wide';
         shareBtn.disabled = blocked; dlBtn.disabled = blocked;
-        if (!blocked) status.textContent = canShare ? `${out.length} slide siap.` : `${out.length} slide. Unduh, lalu unggah dari galeri di TikTok (mode foto).`;
+        if (!blocked) status.textContent = canShare ? `${out.length} slide siap.` : `${out.length} slide. ${review.format === '3:4' ? 'Unduh, lalu unggah dari galeri.' : 'Unduh, lalu unggah dari galeri di TikTok (mode foto).'}`;
       } catch (err) {
         if (my === busy) status.textContent = `Gagal membuat slide: ${err.message}`;
       }
     }
 
-    themes.addEventListener('change', ev => {
-      theme = ev.target.value;
-      review.theme = theme;
-      longReviews.save(entryId, { ...stored, ...review }).catch(() => {});
-      draw();
-    });
+    const saveAndDraw = () => { longReviews.save(entryId, { ...stored, ...review }).catch(() => {}); draw(); };
+    themes.addEventListener('change', ev => { theme = ev.target.value; review.theme = theme; saveAndDraw(); });
+    formats.addEventListener('change', ev => { review.format = ev.target.value; saveAndDraw(); });
 
     shareBtn.addEventListener('click', () => {
       if (!files) return;
@@ -100,6 +104,7 @@ export function slidesView({ entryId }) {
     mount(body,
       strip,
       h('div', { class: 'story-side' },
+        h('fieldset', { class: 'field' }, h('legend', null, 'Ukuran gambar'), formats),
         h('fieldset', { class: 'field' }, h('legend', null, 'Tema'), themes),
         status,
         h('div', { class: 'editor-actions' }, shareBtn, dlBtn),
@@ -111,5 +116,5 @@ export function slidesView({ entryId }) {
     }).observe(document.body, { childList: true, subtree: true });
   }).catch(err => mount(body, h('section', { class: 'empty' }, h('h2', null, 'Catatan tidak ada'), h('p', null, err.message), h('a', { class: 'btn', href: href('diary') }, 'Ke Diary'))));
 
-  return { title: 'Slide TikTok', back: true, body };
+  return { title: 'Slide ulasan', back: true, body };
 }

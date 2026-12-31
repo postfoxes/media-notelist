@@ -12,7 +12,7 @@ import { plan, ready, renderSlide } from '../slides.js';
 import { displayTitle } from '../logic/titles.js';
 import {
   HOOK_MAX, QUOTE_MAX_LONG, SECTION_TITLE_MAX, SECTION_BODY_MAX, SECTIONS_MAX, SLIDES_MAX, DEFAULT_TITLES,
-  SLIDE_ITEMS_MAX, SLIDE_BODY_MAX, validateLongReview, slideFit, sectionsToSlides, isShareable, sectionHasContent,
+  SLIDE_ITEMS_MAX, SLIDE_BODY_MAX, validateLongReview, slideFit, sectionsToSlides, isShareable, sectionHasContent, formatOf,
 } from '../logic/longreview.js';
 
 const SAVE_DELAY = 800;
@@ -133,11 +133,11 @@ export function longReviewView({ entryId }) {
 
     // ---------- Per slide ----------
     function ownSlideEl(s, i) {
-      const canvas = h('canvas', { class: 'lr-thumb', width: 216, height: 384, role: 'img', 'aria-label': 'Pratinjau slide' });
+      const canvas = h('canvas', { class: state.format === '3:4' ? 'lr-thumb is-3x4' : 'lr-thumb', width: 216, height: formatOf(state.format).height / 5, role: 'img', 'aria-label': 'Pratinjau slide' });
       const counter = h('span', { class: 'lr-lines', 'aria-live': 'polite' });
       thumbs.set(s.id, { canvas, counter });
       const countLines = () => {
-        const fit = slideFit({ title: s.title.trim(), body: s.body }, measure);
+        const fit = slideFit({ title: s.title.trim(), body: s.body }, measure, state.format);
         counter.textContent = fit.over ? `${fit.used}/${fit.capacity} baris · kelebihan ${fit.over}` : `${fit.used}/${fit.capacity} baris`;
         counter.classList.toggle('is-over', fit.over > 0);
       };
@@ -198,7 +198,7 @@ export function longReviewView({ entryId }) {
       if (state.mode === 'slides' && !state.slides.length) {
         const filled = state.sections.filter(s => s.body.trim() || s.rating != null);
         if (filled.length) {
-          state.slides = sectionsToSlides(validateLongReview(state).sections.filter(sectionHasContent), measure, () => newId('p'));
+          state.slides = sectionsToSlides(validateLongReview(state).sections.filter(sectionHasContent), measure, () => newId('p'), state.format);
           toast(`Tulisan per bagian dibagi jadi ${state.slides.length} slide. Versi per bagian tetap tersimpan.`, { duration: 7000 });
         } else {
           state.slides = [{ id: newId('p'), title: '', body: '', spoiler: false }];
@@ -219,7 +219,7 @@ export function longReviewView({ entryId }) {
     mount(body,
       h('div', { class: 'lr-anime' },
         cover(a, { size: 'medium', className: 'cover cover-sm' }),
-        h('div', null, h('h2', null, displayTitle(a)), h('p', { class: 'muted' }, 'Ulasan panjang · carousel TikTok'))),
+        h('div', null, h('h2', null, displayTitle(a)), h('p', { class: 'muted' }, 'Ulasan panjang · carousel foto'))),
       h('fieldset', { class: 'field' }, h('legend', null, 'Cara menulis'), modes),
       h('datalist', { id: 'lr-titles' }, DEFAULT_TITLES.map(t => h('option', { value: t }))),
       h('div', { class: 'field' }, h('label', { for: 'lr-hook', class: 'field-label' }, 'Pembuka'), hook),

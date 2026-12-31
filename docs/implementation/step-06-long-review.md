@@ -102,3 +102,18 @@ Atas permintaan user ditambahkan cara menulis kedua. Di atas editor ada pilihan 
 - **Per bagian**: seperti rancangan di atas (bagian dengan rating aspek, dipecah otomatis).
 - **Per slide**: setiap kartu tulisan = tepat satu slide, urut sesuai tulisan. Setiap slide punya judul opsional, isi (≤ 1.500 karakter), dan tanda spoiler; maksimal 16 slide sendiri (20 dikurangi pembuka, kutipan, peringatan, penutup). Penanda kapasitas "12/17 baris" (14 baris bila ada judul) berubah merah bila kepenuhan; teks tidak dipotong diam-diam, dan Bagikan/Unduh dinonaktifkan sampai semua slide muat. Pratinjau kecil tiap slide di editor. Peringatan spoiler muncul tepat sebelum slide spoiler pertama; urutan tidak diubah. Pembuka, kutipan (setelah slide pertama), dan penutup tetap otomatis; penutup tanpa daftar rating aspek.
 - Pindah ke Per slide pertama kali membagi tulisan per bagian (urut sesuai tulisan) menjadi slide awal yang muat. Kedua versi disimpan (`sections` dan `slides`), field baru `mode`, jadi bisa pindah balik tanpa kehilangan isi. Tidak perlu migrasi skema: record lama tanpa `mode` dibaca sebagai `sections`.
+
+## Revisi 2026-12-31: ukuran gambar (2.8.0)
+
+Atas permintaan user, halaman slide punya pilihan **Ukuran gambar**. Field baru `format` di record `longReviews`; record lama tanpa `format` dibaca sebagai `9:16`, jadi tidak perlu migrasi skema.
+
+| | `9:16` (bawaan) | `3:4` |
+|---|---|---|
+| Ukuran | 1080×1920 | 1080×1440 |
+| Batas isi | area aman TikTok: atas 220, bawah 500, kanan 160 px | margin biasa: kiri dan kanan 88, bawah 90 px |
+| Lebar teks isi | 832 px | 868 px |
+| Baris per slide (dengan judul / tanpa) | 14 / 17 | 14 / 18 |
+
+- Angka tata letak ada di `FORMATS` (`logic/longreview.js`); `planSlides`, `slideFit`, dan `slides.js` membacanya dari situ.
+- Slide sendiri yang muat di 9:16 selalu muat di 3:4. Sebaliknya bisa kepenuhan; pesan dan pemblokiran Bagikan/Unduh yang sudah ada berlaku.
+- Nama file 3:4: `cinescope-<slug>-<tanggal>-3x4-01.png`.

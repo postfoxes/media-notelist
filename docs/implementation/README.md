@@ -32,3 +32,4 @@ Status: Belum → Sedang dikerjakan → Menunggu konfirmasi → Selesai.
 ## Catatan perubahan rencana
 
 - **2026-12-21:** fitur baru *Ulasan Panjang* (permintaan user setelah Langkah 05) disisipkan sebagai Langkah 06. Langkah lama 06–10 bergeser menjadi 07–11 (file diganti nama). Dokumen rencana dan log lama yang menyebut "Langkah 06–10" memakai penomoran lama.
+- **2026-12-31, revisi F15 (2.8.0):** gambar ulasan panjang bisa dibuat 9:16 atau 3:4. Detail: [Langkah 06](step-06-long-review.md).

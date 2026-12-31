@@ -1,10 +1,9 @@
-// TikTok carousel slides, 1080×1920 each (Langkah 06). Layout plan comes from logic/longreview.planSlides;
-// this module only draws. Content stays clear of TikTok's top tabs, right-hand buttons and bottom caption.
+// Long review slides, 1080×1920 (9:16) or 1080×1440 (3:4) each (Langkah 06). Layout plan comes from
+// logic/longreview.planSlides; this module only draws. Content stays inside the safe zone of the format (FORMATS).
 import { wrapText, themeColors, cardFileName, metaLine } from './logic/card.js';
 import { formatRating } from './logic/rules.js';
 import {
-  SLIDE_W, SLIDE_H, TT_SAFE_TOP, TT_SAFE_BOTTOM, TT_SAFE_RIGHT, TT_PAD, TEXT_W, BODY_FONT, BODY_LINE,
-  planSlides, slideFileName,
+  SLIDE_W, SLIDE_PAD, BODY_FONT, BODY_LINE, formatOf, planSlides, slideFileName,
 } from './logic/longreview.js';
 import {
   font, spacing, fontsReady, loadCover, caps, byline, background, drawCover, heartPath, longDate, STATUS,
@@ -12,10 +11,12 @@ import {
 import { getAuthor } from './prefs.js';
 import { displayTitle } from './logic/titles.js';
 
-const RIGHT = SLIDE_W - TT_SAFE_RIGHT;      // right edge of text (TikTok buttons beyond)
-const TOP = TT_SAFE_TOP + 70;              // header baseline
-const ZONE_TOP = TOP + 70;                 // content starts here
-const ZONE_BOTTOM = SLIDE_H - TT_SAFE_BOTTOM;
+/** Edges of a format: header baseline, content top and bottom, right edge and width of text. */
+function zoneOf(format) {
+  const f = formatOf(format);
+  const right = SLIDE_W - f.right;
+  return { height: f.height, header: f.top, top: f.top + 70, bottom: f.bottom, right, textW: right - SLIDE_PAD };
+}
 
 let canvas = null;
 let measureCtx = null;
@@ -39,17 +40,17 @@ export async function plan(review) {
   return planSlides(review, measureBody());
 }
 
-function header(ctx, c, slide, entry) {
+function header(ctx, c, z, slide, entry) {
   if (slide.kind === 'open') {
-    const w = caps(ctx, 'CINESCOPE', TT_PAD, TOP, c.ink, 26);
-    ctx.fillStyle = c.star; ctx.fillRect(TT_PAD + w + 14, TOP - 19, 10, 10);
+    const w = caps(ctx, 'CINESCOPE', SLIDE_PAD, z.header, c.ink, 26);
+    ctx.fillStyle = c.star; ctx.fillRect(SLIDE_PAD + w + 14, z.header - 19, 10, 10);
   } else {
     // Anime title as a running head, clipped to fit next to the page number.
     font(ctx, 700, 24, true);
-    const t = wrapText(displayTitle(entry.work).toUpperCase(), RIGHT - TT_PAD - 160, s => (spacing(ctx, 3.4), ctx.measureText(s).width), 1)[0];
-    caps(ctx, t, TT_PAD, TOP, c.mute, 24);
+    const t = wrapText(displayTitle(entry.work).toUpperCase(), z.right - SLIDE_PAD - 160, s => (spacing(ctx, 3.4), ctx.measureText(s).width), 1)[0];
+    caps(ctx, t, SLIDE_PAD, z.header, c.mute, 24);
   }
-  caps(ctx, `${slide.index}/${slide.total}`, RIGHT, TOP, c.ink, 26, 'right');
+  caps(ctx, `${slide.index}/${slide.total}`, z.right, z.header, c.ink, 26, 'right');
 }
 
 function bigScore(ctx, c, rating, x, base, size) {
@@ -61,151 +62,153 @@ function bigScore(ctx, c, rating, x, base, size) {
   return w + caps(ctx, '/10', x + w + 8, base, c.mute, Math.round(size * 0.22)) + 8;
 }
 
-function drawOpen(ctx, c, entry, review, bmp, author) {
+function drawOpen(ctx, c, z, entry, review, bmp, author) {
   const a = entry.work;
   font(ctx, 800, 72, true);
-  const title = wrapText(a.title.main, TEXT_W, s => ctx.measureText(s).width, 3);   // season is in the info line
+  const title = wrapText(a.title.main, z.textW, s => ctx.measureText(s).width, 3);   // season is in the info line
   font(ctx, 600, 46);
-  const hook = review.hook ? wrapText(review.hook, TEXT_W, s => ctx.measureText(s).width, 4) : [];
+  const hook = review.hook ? wrapText(review.hook, z.textW, s => ctx.measureText(s).width, 4) : [];
   const meta = metaLine(a);
   const textH = title.length * 78 + (meta ? 56 : 0) + (author ? 46 : 0) + (entry.rating != null ? 190 : 0) + (hook.length ? 40 + hook.length * 62 : 0);
-  const coverH = Math.max(300, Math.min(600, ZONE_BOTTOM - ZONE_TOP - 56 - textH));
+  const coverH = Math.max(300, Math.min(600, z.bottom - z.top - 56 - textH));
   const coverW = Math.round(coverH / 1.42);
-  let y = ZONE_TOP + Math.max(0, (ZONE_BOTTOM - ZONE_TOP - 56 - textH - coverH) * 0.4);
-  drawCover(ctx, TT_PAD, y, coverW, coverH, bmp, a);
+  let y = z.top + Math.max(0, (z.bottom - z.top - 56 - textH - coverH) * 0.4);
+  drawCover(ctx, SLIDE_PAD, y, coverW, coverH, bmp, a);
   y += coverH + 56;
   font(ctx, 800, 72, true); spacing(ctx, -1); ctx.fillStyle = c.ink;
-  for (const l of title) { y += 66; ctx.fillText(l, TT_PAD, y); y += 12; }
+  for (const l of title) { y += 66; ctx.fillText(l, SLIDE_PAD, y); y += 12; }
   spacing(ctx, 0);
-  if (meta) { y += 46; caps(ctx, meta, TT_PAD, y, c.mute, 24); y += 10; }
-  if (author) { y += 46; byline(ctx, `ULASAN ${author}`, TT_PAD, y, TEXT_W, c.ink, 24, 'left'); }
+  if (meta) { y += 46; caps(ctx, meta, SLIDE_PAD, y, c.mute, 24); y += 10; }
+  if (author) { y += 46; byline(ctx, `ULASAN ${author}`, SLIDE_PAD, y, z.textW, c.ink, 24, 'left'); }
   if (entry.rating != null) {
     y += 170;
-    const w = bigScore(ctx, c, entry.rating, TT_PAD, y, 150);
-    if (entry.liked) { heartPath(ctx, TT_PAD + w + 30, y - 80, 56); ctx.fillStyle = c.accent; ctx.fill(); }
+    const w = bigScore(ctx, c, entry.rating, SLIDE_PAD, y, 150);
+    if (entry.liked) { heartPath(ctx, SLIDE_PAD + w + 30, y - 80, 56); ctx.fillStyle = c.accent; ctx.fill(); }
     y += 20;
   }
   if (hook.length) {
     y += 40; font(ctx, 600, 46); ctx.fillStyle = c.ink;
-    for (const l of hook) { y += 50; ctx.fillText(l, TT_PAD, y); y += 12; }
+    for (const l of hook) { y += 50; ctx.fillText(l, SLIDE_PAD, y); y += 12; }
   }
 }
 
-function drawSection(ctx, c, slide) {
-  let y = ZONE_TOP;
+function drawSection(ctx, c, z, slide) {
+  let y = z.top;
   if (slide.heading) {
-    if (slide.spoiler) { y += 30; caps(ctx, 'SPOILER', TT_PAD, y, c.accent, 24); y += 20; }
+    if (slide.spoiler) { y += 30; caps(ctx, 'SPOILER', SLIDE_PAD, y, c.accent, 24); y += 20; }
     font(ctx, 800, 64, true);
-    const t = wrapText(slide.title || 'Ulasan', TEXT_W, s => ctx.measureText(s).width, 2);
+    const t = wrapText(slide.title || 'Ulasan', z.textW, s => ctx.measureText(s).width, 2);
     spacing(ctx, -1); ctx.fillStyle = c.ink;
-    for (const l of t) { y += 60; ctx.fillText(l, TT_PAD, y); y += 12; }
+    for (const l of t) { y += 60; ctx.fillText(l, SLIDE_PAD, y); y += 12; }
     spacing(ctx, 0);
-    if (slide.rating != null) { y += 74; bigScore(ctx, c, slide.rating, TT_PAD, y, 68); }
+    if (slide.rating != null) { y += 74; bigScore(ctx, c, slide.rating, SLIDE_PAD, y, 68); }
     y += 40;
   } else if (slide.own) {
     // A slide written by hand without a title: text starts where a continuation label would sit.
-    if (slide.spoiler) caps(ctx, 'SPOILER', TT_PAD, y + 30, c.accent, 24);
+    if (slide.spoiler) caps(ctx, 'SPOILER', SLIDE_PAD, y + 30, c.accent, 24);
     y += 60;
   } else {
     y += 30;
-    caps(ctx, `${(slide.title || 'Ulasan').toUpperCase()} · LANJUTAN`, TT_PAD, y, c.mute, 24);
+    caps(ctx, `${(slide.title || 'Ulasan').toUpperCase()} · LANJUTAN`, SLIDE_PAD, y, c.mute, 24);
     y += 30;
   }
   if (!slide.lines.length) return;
   ctx.fillStyle = c.rule;
   const blocks = slide.lines.length * BODY_LINE;
-  ctx.fillRect(TT_PAD, y + 8, 6, blocks - 14);
+  ctx.fillRect(SLIDE_PAD, y + 8, 6, blocks - 14);
   font(ctx, 400, BODY_FONT); ctx.fillStyle = c.ink;
-  for (const l of slide.lines) { y += BODY_LINE; if (l) ctx.fillText(l, TT_PAD + 36, y - 14); }
+  for (const l of slide.lines) { y += BODY_LINE; if (l) ctx.fillText(l, SLIDE_PAD + 36, y - 14); }
 }
 
-function drawQuote(ctx, c, slide) {
+function drawQuote(ctx, c, z, slide) {
   font(ctx, 700, 66);
-  const lines = wrapText(slide.text, TEXT_W - 20, s => ctx.measureText(s).width, 8);
+  const lines = wrapText(slide.text, z.textW - 20, s => ctx.measureText(s).width, 8);
   const h = 150 + lines.length * 84;
-  let y = ZONE_TOP + Math.max(0, (ZONE_BOTTOM - ZONE_TOP - h) / 2);
+  let y = z.top + Math.max(0, (z.bottom - z.top - h) / 2);
   font(ctx, 800, 220, true); ctx.fillStyle = c.star;
-  ctx.fillText('“', TT_PAD - 8, y + 170);
+  ctx.fillText('“', SLIDE_PAD - 8, y + 170);
   y += 150;
   font(ctx, 700, 66); ctx.fillStyle = c.ink;
-  for (const l of lines) { y += 72; ctx.fillText(l, TT_PAD, y); y += 12; }
+  for (const l of lines) { y += 72; ctx.fillText(l, SLIDE_PAD, y); y += 12; }
 }
 
-function drawSpoiler(ctx, c) {
-  let y = ZONE_TOP + (ZONE_BOTTOM - ZONE_TOP) / 2 - 200;
+function drawSpoiler(ctx, c, z) {
+  let y = z.top + (z.bottom - z.top) / 2 - 200;
   font(ctx, 800, 150, true); spacing(ctx, -4); ctx.fillStyle = c.accent;
-  ctx.fillText('SPOILER', TT_PAD - 6, y);
+  ctx.fillText('SPOILER', SLIDE_PAD - 6, y);
   spacing(ctx, 0);
   font(ctx, 600, 48); ctx.fillStyle = c.ink;
-  y += 110; ctx.fillText('Slide berikutnya', TT_PAD, y);
-  y += 62; ctx.fillText('berisi spoiler.', TT_PAD, y);
-  y += 100; caps(ctx, 'BELUM NONTON? BERHENTI DI SINI', TT_PAD, y, c.mute, 24);
+  y += 110; ctx.fillText('Slide berikutnya', SLIDE_PAD, y);
+  y += 62; ctx.fillText('berisi spoiler.', SLIDE_PAD, y);
+  y += 100; caps(ctx, 'BELUM NONTON? BERHENTI DI SINI', SLIDE_PAD, y, c.mute, 24);
 }
 
-function drawClose(ctx, c, slide, entry, author) {
+function drawClose(ctx, c, z, slide, entry, author) {
   const a = entry.work;
-  let y = ZONE_TOP + 30;
-  caps(ctx, 'NILAI AKHIR', TT_PAD, y, c.mute, 24);
+  let y = z.top + 30;
+  caps(ctx, 'NILAI AKHIR', SLIDE_PAD, y, c.mute, 24);
   font(ctx, 800, 60, true);
-  const title = wrapText(displayTitle(a), TEXT_W, s => ctx.measureText(s).width, 2);
+  const title = wrapText(displayTitle(a), z.textW, s => ctx.measureText(s).width, 2);
   spacing(ctx, -1); ctx.fillStyle = c.ink;
   y += 20;
-  for (const l of title) { y += 58; ctx.fillText(l, TT_PAD, y); y += 10; }
+  for (const l of title) { y += 58; ctx.fillText(l, SLIDE_PAD, y); y += 10; }
   spacing(ctx, 0);
   if (entry.rating != null) {
     y += 210;
-    const w = bigScore(ctx, c, entry.rating, TT_PAD, y, 200);
-    if (entry.liked) { heartPath(ctx, TT_PAD + w + 30, y - 110, 64); ctx.fillStyle = c.accent; ctx.fill(); }
+    const w = bigScore(ctx, c, entry.rating, SLIDE_PAD, y, 200);
+    if (entry.liked) { heartPath(ctx, SLIDE_PAD + w + 30, y - 110, 64); ctx.fillStyle = c.accent; ctx.fill(); }
   } else {
-    y += 80; caps(ctx, 'TANPA RATING', TT_PAD, y, c.mute, 30);
+    y += 80; caps(ctx, 'TANPA RATING', SLIDE_PAD, y, c.mute, 30);
   }
   y += 40;
   // All aspects stay; rows get tighter (86 → 56 px) to leave room for the date and author lines.
   const rows = slide.aspects.slice(0, 8);
   if (rows.length) {
-    const room = ZONE_BOTTOM - (author ? 130 : 90) - y;
+    const room = z.bottom - (author ? 130 : 90) - y;
     const rowH = Math.max(56, Math.min(86, Math.floor(room / rows.length)));
     const small = rowH < 76;
     for (const r of rows) {
-      ctx.fillStyle = c.rule; ctx.globalAlpha = 0.35; ctx.fillRect(TT_PAD, y, TEXT_W, 2); ctx.globalAlpha = 1;
+      ctx.fillStyle = c.rule; ctx.globalAlpha = 0.35; ctx.fillRect(SLIDE_PAD, y, z.textW, 2); ctx.globalAlpha = 1;
       y += rowH - 24;
       font(ctx, 500, small ? 34 : 40); ctx.fillStyle = c.ink;
-      const name = wrapText(r.title, TEXT_W - 200, s => ctx.measureText(s).width, 1)[0];
-      ctx.fillText(name, TT_PAD, y);
+      const name = wrapText(r.title, z.textW - 200, s => ctx.measureText(s).width, 1)[0];
+      ctx.fillText(name, SLIDE_PAD, y);
       font(ctx, 800, small ? 38 : 44, true); ctx.textAlign = 'right';
-      ctx.fillText(formatRating(r.rating), RIGHT, y);
+      ctx.fillText(formatRating(r.rating), z.right, y);
       ctx.textAlign = 'left';
       y += 24;
     }
   }
   const [yy, mo, d] = entry.watchedOn.split('-').map(Number);
   const status = STATUS[entry.status] ? `  ·  ${STATUS[entry.status]}` : '';
-  caps(ctx, `DITONTON ${longDate.format(new Date(yy, mo - 1, d)).toUpperCase()}${status}`, TT_PAD, ZONE_BOTTOM - 40, c.mute, 22);
-  if (author) byline(ctx, `ULASAN ${author}`, TT_PAD, ZONE_BOTTOM - 84, TEXT_W, c.ink, 24, 'left');
+  caps(ctx, `DITONTON ${longDate.format(new Date(yy, mo - 1, d)).toUpperCase()}${status}`, SLIDE_PAD, z.bottom - 40, c.mute, 22);
+  if (author) byline(ctx, `ULASAN ${author}`, SLIDE_PAD, z.bottom - 84, z.textW, c.ink, 24, 'left');
 }
 
 /**
  * Draw one slide. Returns the shared canvas (copy it before drawing the next slide).
  * @param {object} slide from planSlides
  * @param {object} entry entry with `.work`
- * @param {object} review normalized long review
+ * @param {object} review normalized long review; its `format` sets the image size
  * @param {{ theme?: string }} [opts]
  */
 export async function renderSlide(slide, entry, review, { theme = review.theme || 'cover', author = getAuthor() } = {}) {
   const a = entry.work;
   const [bmp] = await Promise.all([loadCover(a.cover?.large || a.cover?.medium), fontsReady()]);
-  if (!canvas) { canvas = document.createElement('canvas'); canvas.width = SLIDE_W; canvas.height = SLIDE_H; }
+  const z = zoneOf(review.format);
+  if (!canvas) { canvas = document.createElement('canvas'); canvas.width = SLIDE_W; }
+  if (canvas.height !== z.height) canvas.height = z.height;
   const ctx = canvas.getContext('2d');
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, SLIDE_W, SLIDE_H);
+  ctx.clearRect(0, 0, SLIDE_W, z.height);
   const c = themeColors(theme, a.cover?.color);
-  background(ctx, c, theme, bmp, 0.86);   // text-heavy slides need a darker veil than the Story card
-  header(ctx, c, slide, entry);
-  if (slide.kind === 'open') drawOpen(ctx, c, entry, review, bmp, author);
-  else if (slide.kind === 'section') drawSection(ctx, c, slide);
-  else if (slide.kind === 'quote') drawQuote(ctx, c, slide);
-  else if (slide.kind === 'spoiler') drawSpoiler(ctx, c);
-  else drawClose(ctx, c, slide, entry, author);
+  background(ctx, c, theme, bmp, 0.86, z.height);   // text-heavy slides need a darker veil than the Story card
+  header(ctx, c, z, slide, entry);
+  if (slide.kind === 'open') drawOpen(ctx, c, z, entry, review, bmp, author);
+  else if (slide.kind === 'section') drawSection(ctx, c, z, slide);
+  else if (slide.kind === 'quote') drawQuote(ctx, c, z, slide);
+  else if (slide.kind === 'spoiler') drawSpoiler(ctx, c, z);
+  else drawClose(ctx, c, z, slide, entry, author);
   return canvas;
 }
 
@@ -221,7 +224,7 @@ export async function renderAll(slides, entry, review, { theme, onSlide, isCance
   for (const s of slides) {
     if (isCancelled?.()) return null;
     const blob = await toBlob(await renderSlide(s, entry, review, { theme }));
-    files.push(new File([blob], slideFileName(base, s.index), { type: 'image/png' }));
+    files.push(new File([blob], slideFileName(base, s.index, review.format), { type: 'image/png' }));
     onSlide?.(files.at(-1), files.length - 1, slides.length);
   }
   return files;

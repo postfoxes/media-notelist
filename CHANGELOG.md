@@ -2,6 +2,12 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti semver (lihat `docs/design/10-deployment-maintenance.md`).
 
+## [2.8.0] - 2026-12-31
+
+### Ditambahkan
+- **Ukuran gambar ulasan panjang bisa dipilih** di halaman slide: **9:16** (1080×1920, tetap jadi bawaan) atau **3:4** (1080×1440). Pilihan disimpan per ulasan dan ikut file backup. Ulasan lama tetap 9:16.
+- Slide 3:4 memakai lebar penuh karena tidak perlu menghindari tombol TikTok. Pembagian teks, penghitung baris, dan pratinjau di editor mengikuti ukuran yang dipilih. Nama file 3:4 diberi tanda `-3x4`.
+
 ## [2.7.0] - 2026-12-26
 
 ### Ditambahkan
